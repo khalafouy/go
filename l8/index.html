@@ -3,21 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Haskell – Lecture 8 Practice</title>
+<title>أسئلة تدريب – Haskell Lecture 8: Recursion on Lists</title>
 <script>
-  // ⬇️ غيّر اللينك ده بس عشان الـ QR يحوّل لمكان جديد. سيبه فاضي "" لو لسه مفيش لينك.
-  var TARGET = "https://docs.google.com/document/d/1R9MWyGDvDF-A8M6TcTNiaIILHOFayVlGFHATgi1YdBo/view";
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
   if (TARGET) { window.location.replace(TARGET); }
 </script>
 <style>
-  body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;padding:24px}
-  h1{font-size:1.6rem;margin:0 0 .5rem} p{color:#94a3b8}
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
 </style>
 </head>
 <body>
-  <div>
-    <h1>أسئلة محاضرة ٨: Recursion on Lists</h1>
-    <p>الأسئلة هتنزل هنا قريب، ارجع للينك ده تاني.</p>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 8 – Recursion on Lists</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
   </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 8 · Recursion on Lists</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {title:"الجزء الأول: اختيار من متعدد", qs:[
+  {q:"ناتج <code>1 : [2,3]</code> هو:", o:["[[1],2,3]","[1,2,3]","[1,[2,3]]","Error"], a:1, e:"الـ cons <code>:</code> بتحط العنصر في أول الـ list، فـ <code>1 : [2,3] = [1,2,3]</code>."},
+  {q:"أي تعبير بيساوي <code>[4,5]</code>؟", o:["4 : 5","[4] : [5]","4 : 5 : []","[4] ++ 5"], a:2, e:"أي list آخرها list فاضية: <code>4 : 5 : [] = [4,5]</code>. و <code>4 : 5</code> غلط لأن الشمال لازم يبقى list."},
+  {q:"في الـ pattern <code>(x:xs)</code> لما ننادي الـ function على <code>[7]</code>، قيمة <code>xs</code> هي:", o:["7","[7]","[]","الـ pattern مش هيطابق"], a:2, e:"<code>[7] = 7 : []</code>، فـ <code>x = 7</code> و <code>xs = []</code>."},
+  {q:"الـ pattern <code>(x:xs)</code> بيطابق الـ list الفاضية <code>[]</code>؟", o:["أيوه","لأ"], a:1, e:"الـ list الفاضية ملهاش head، علشان كده بنكتب لها base case لوحدها."},
+  {q:"الـ base case المناسب لـ <code>product'</code> هو:", o:["product' [] = 0","product' [] = 1","product' [] = []","مش محتاجة base case"], a:1, e:"لو خليناه 0 هيبقى الناتج دايمًا 0، لأن أي حاجة في صفر بصفر. الـ 1 مبيغيرش حاصل الضرب."},
+  {q:"ليه بنكتب <code>_</code> في <code>length' (_:xs)</code>؟", o:["علشان الـ head لازم يبقى رقم","علشان قيمة الـ head مش مهمة","علشان الـ list فاضية","علشان نعمل error"], a:1, e:"إحنا بنعدّ بس، فمش محتاجين قيمة أول عنصر."},
+  {q:"ناتج <code>down_from 0</code> هو:", o:["[0]","[]","[1,0]","مش هتخلص"], a:1, e:"ده الـ base case: <code>down_from 0 = []</code>."},
+  {q:"ناتج <code>take' 3 [5,6]</code>:", o:["[5,6]","Error","[5,6,0]","[]"], a:0, e:"الـ list خلصت قبل ما ناخد 3، فدخلنا في الـ base case التاني <code>take' n [] = []</code>."},
+  {q:"ناتج <code>drop' 0 [1,2,3]</code>:", o:["[]","[2,3]","[1,2,3]","[1]"], a:2, e:"<code>drop' 0 list = list</code>، يعني مش هنشيل حاجة."},
+  {q:"ناتج <code>elem' 4 []</code>:", o:["True","False","Error","[]"], a:1, e:"الـ list الفاضية مفيهاش أي عنصر، فالـ base case بيرجع <code>False</code>."},
+  {q:"في <code>maximum'</code>، الحالة اللي بتوقف الـ recursion فعلًا هي:", o:["maximum' []","maximum' [x]","maximum' (x:xs)"], a:1, e:"الـ recursion بيقف عند عنصر واحد. الحالة <code>[]</code> بتطلع error بس لو حد ناداها على list فاضية من الأول."},
+  {q:"في <code>reverse' (x:xs) = reverse' xs ++ [x]</code>، ليه كتبنا <code>[x]</code> مش <code>x</code>؟", o:["علشان ++ بتلزق list في list","علشان x ممكن يبقى سالب","مش فارقة"], a:0, e:"<code>++</code> الاتنين اللي حواليها لازم يبقوا lists."},
+  {q:"الـ pattern <code>(x:y:xs)</code> بيطابق list أقل طول ليها:", o:["0","1","2","3"], a:2, e:"محتاج عنصرين على الأقل: <code>x</code> و <code>y</code>، و <code>xs</code> ممكن تبقى فاضية."},
+  {q:"ناتج <code>add_next [1,2]</code>:", o:["[3]","[1,2]","Error","[3,2]"], a:0, e:"بتطابق الحالة <code>add_next [x,y] = [x+y]</code>."},
+  {q:"ناتج <code>group 3 [1..7]</code>:", o:["[[1,2,3],[4,5,6]]","[[1,2,3],[4,5,6],[7]]","Error","[[1,2,3,4,5,6,7]]"], a:1, e:"آخر مجموعة فيها العنصر اللي فاضل بس، لأن <code>take 3 [7] = [7]</code>."}
+ ]},
+ {title:"الجزء التاني: تتبع وصحح", qs:[
+  {q:"ناتج <code>sum' [4,5,6]</code>؟", o:["15","120","[4,5,6]","0"], a:0, sol:"sum' [4,5,6]\n→ 4 + sum' [5,6]\n→ 4 + 5 + sum' [6]\n→ 4 + 5 + 6 + sum' []\n→ 4 + 5 + 6 + 0\n→ 15"},
+  {q:"ناتج <code>square_list [1,3]</code>؟", o:["[1,3]","[1,9]","[2,6]","10"], a:1, sol:"square_list [1,3]\n→ 1 : square_list [3]\n→ 1 : (9 : square_list [])\n→ 1 : (9 : [])\n→ [1,9]"},
+  {q:"ناتج <code>mystery [3,6,7,8,10]</code>؟ (mystery من المحاضرة)", o:["[3,7]","[6,8,10]","[3,6,7,8,10]","[]"], a:1, e:"<code>mystery</code> بتسيب الأرقام الزوجية بس."},
+  {q:"ناتج <code>mystery2 \"ab\"</code>؟", o:["\"ab\"","\"abab\"","\"aabb\"","\"ba\""], a:2, e:"<code>mystery2</code> بتكرر كل عنصر مرتين، والـ String هي list من الحروف."},
+  {q:"ناتج <code>add_adjacent [10,20,30,40]</code>؟", o:["[30,50,70]","[30,70]","[100]","Error"], a:1, e:"بتجمع كل عنصرين: 10+20 و 30+40."},
+  {q:"ناتج <code>add_adjacent [1,2,3]</code>؟", o:["[3,3]","[3]","Error: Odd number of elements","[1,2,3]"], a:2, e:"بعد ما ناخد 1 و 2 بيفضل <code>[3]</code> لوحده، فبيطابق حالة الـ error."},
+  {q:"ناتج <code>reverse' \"abc\"</code>؟", o:["\"abc\"","\"cba\"","\"bca\"","Error"], a:1, sol:"reverse' \"abc\"\n→ reverse' \"bc\" ++ \"a\"\n→ reverse' \"c\" ++ \"b\" ++ \"a\"\n→ reverse' \"\" ++ \"c\" ++ \"b\" ++ \"a\"\n→ \"cba\""},
+  {q:"إيه المشكلة في الكود ده؟<pre>count_down n = n : count_down (n-1)</pre>", o:["مفيش مشكلة","مفيش base case، فمش هتخلص أبدًا","لازم نستخدم ++ مش :","n لازم يبقى list"], a:1, e:"الحل: نضيف <code>count_down 0 = []</code> قبل السطر ده."},
+  {q:"إيه المشكلة في الكود ده؟<pre>len []     = 0\nlen (x:xs) = 1 + len (x:xs)</pre>", o:["الـ base case غلط","الـ recursive call على نفس الـ list مش على xs، فمش هتخلص","لازم نكتب _ مكان x","مفيش مشكلة"], a:1, e:"المشكلة مش بتصغر. الصح: <code>len (x:xs) = 1 + len xs</code>."}
+ ]},
+ {title:"الجزء التالت: اكتب الكود", qs:[
+  {code:true, q:"اكتب <code>double_list</code> اللي بتضرب كل عنصر في 2.", sol:"double_list []     = []\ndouble_list (x:xs) = 2*x : double_list xs"},
+  {code:true, q:"اكتب <code>count_evens</code> اللي بتعد الأرقام الزوجية في list.", sol:"count_evens [] = 0\ncount_evens (x:xs)\n    | x `mod` 2 == 0 = 1 + count_evens xs\n    | otherwise      =     count_evens xs"},
+  {code:true, q:"اكتب <code>last'</code> اللي بترجع آخر عنصر في list (و error لو فاضية).", sol:"last' []     = error \"empty list\"\nlast' [x]    = x\nlast' (_:xs) = last' xs"},
+  {code:true, q:"اكتب <code>replicate' n x</code> اللي بتطلع list فيها x متكرر n مرة. مثال: <code>replicate' 3 'a' = \"aaa\"</code>", sol:"replicate' 0 x = []\nreplicate' n x = x : replicate' (n-1) x"},
+  {code:true, q:"اكتب <code>up_to n</code> اللي بترجع <code>[1..n]</code> بالـ recursion بس (من غير ranges).", sol:"up_to n = helper 1 n\n\nhelper i n\n    | i > n     = []\n    | otherwise = i : helper (i+1) n"},
+  {code:true, q:"اكتب <code>remove_all e list</code> اللي بتشيل كل مرات ظهور e.", sol:"remove_all e [] = []\nremove_all e (x:xs)\n    | x == e    =     remove_all e xs\n    | otherwise = x : remove_all e xs"},
+  {code:true, q:"اكتب <code>swap_pairs</code> اللي بتبدل كل عنصرين جنب بعض. مثال: <code>swap_pairs [1,2,3,4] = [2,1,4,3]</code>", sol:"swap_pairs []       = []\nswap_pairs [x]      = [x]\nswap_pairs (x:y:xs) = y : x : swap_pairs xs"},
+  {code:true, q:"اكتب <code>is_sorted</code> اللي بترجع True لو الـ list مترتبة تصاعدي.", sol:"is_sorted []       = True\nis_sorted [_]      = True\nis_sorted (x:y:xs) = x <= y && is_sorted (y:xs)"},
+  {code:true, q:"(*) اكتب <code>zip_lists</code> اللي بتاخد اتنين lists وترجع list of pairs. مثال: <code>zip_lists [1,2,3] \"ab\" = [(1,'a'),(2,'b')]</code>", sol:"zip_lists [] _          = []\nzip_lists _ []          = []\nzip_lists (x:xs) (y:ys) = (x,y) : zip_lists xs ys"}
+ ]}
+];
+
+const KEY = "haskell-l8-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم الـ recursion على الـ lists كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
 </body>
 </html>
