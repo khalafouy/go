@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 10: Caesar Cipher</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 10 – Caesar Cipher</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 10 · Caesar Cipher</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "بعد ما نعمل <code>import Data.Char</code>، ناتج <code>ord &#x27;a&#x27;</code> في ghci؟",
+    "o": [
+     "97",
+     "65",
+     "0",
+     "1"
+    ],
+    "a": 0,
+    "e": "<code>ord</code> بترجّع رقم الحرف في جدول ASCII، والـ <code>'a'</code> رقمها 97."
+   },
+   {
+    "q": "ناتج <code>chr 100</code>؟",
+    "o": [
+     "'d'",
+     "'c'",
+     "'e'",
+     "100"
+    ],
+    "a": 0,
+    "e": "<code>chr</code> عكس <code>ord</code>: 97 هي <code>'a'</code> يبقى 100 هي <code>'d'</code>."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)</pre>ناتج <code>char2int &#x27;x&#x27;</code>؟",
+    "o": [
+     "23",
+     "24",
+     "120",
+     "'x'"
+    ],
+    "a": 0,
+    "e": "<code>ord 'x' - ord 'a'</code> = 120 - 97 = 23."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)</pre>ناتج <code>int2char 2</code>؟",
+    "o": [
+     "'c'",
+     "'b'",
+     "'2'",
+     "99"
+    ],
+    "a": 0,
+    "e": "<code>chr (2 + 97)</code> = <code>chr 99</code> = <code>'c'</code>."
+   },
+   {
+    "q": "ناتج <code>(-3) `mod` 26</code> في Haskell؟",
+    "o": [
+     "23",
+     "-3",
+     "3",
+     "Error"
+    ],
+    "a": 0,
+    "e": "الـ <code>mod</code> في Haskell بترجّع رقم موجب لما المقسوم عليه موجب، فبنلف من آخر الحروف."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c</pre>ناتج <code>shift &#x27;y&#x27; 3</code>؟",
+    "o": [
+     "'b'",
+     "'|'",
+     "'a'",
+     "'v'"
+    ],
+    "a": 0,
+    "e": "y رقمها 24، و 24 + 3 = 27، و 27 <code>mod</code> 26 = 1 يعني <code>'b'</code>."
+   },
+   {
+    "q": "بنفس الـ functions:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c</pre>ناتج <code>shift &#x27;!&#x27; 5</code>؟",
+    "o": [
+     "'!'",
+     "'&'",
+     "Error",
+     "'e'"
+    ],
+    "a": 0,
+    "e": "<code>'!'</code> مش حرف small، فـ <code>is_lower</code> بتبقى False وبنرجّع الحرف زي ما هو."
+   },
+   {
+    "q": "بنفس الـ functions:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c</pre>ناتج <code>shift &#x27;A&#x27; 1</code>؟",
+    "o": [
+     "'A'",
+     "'B'",
+     "'b'",
+     "Error"
+    ],
+    "a": 0,
+    "e": "<code>char2int 'A'</code> = 65 - 97 = -32، يعني مش بين 0 و 25، فالحرف بيرجع زي ما هو. علشان كده تمرين ٢ بيطلب نضيف الـ capitals."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset</pre>ناتج <code>caesar_enc &quot;abc&quot; 1</code>؟",
+    "o": [
+     "\"bcd\"",
+     "\"abc\"",
+     "\"zab\"",
+     "\"bbb\""
+    ],
+    "a": 0,
+    "e": "كل حرف بيتزق خطوة واحدة لقدام."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_dec [] _ = []\ncaesar_dec (x:xs) offset = shift x (-offset) : caesar_dec xs offset</pre>ناتج <code>caesar_dec &quot;bqq&quot; 2</code>؟",
+    "o": [
+     "\"zoo\"",
+     "\"dss\"",
+     "\"boo\"",
+     "\"zqq\""
+    ],
+    "a": 0,
+    "e": "بنرجّع كل حرف خطوتين لورا: b → z، q → o."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset</pre>ناتج <code>caesar_enc (caesar_enc &quot;hi&quot; 13) 13</code>؟",
+    "o": [
+     "\"hi\"",
+     "\"uv\"",
+     "\"hi\" بس معكوسة",
+     "Error"
+    ],
+    "a": 0,
+    "e": "ده ROT13: 13 + 13 = 26 لفة كاملة، فالتشفير مرتين بيرجّع الكلام الأصلي."
+   },
+   {
+    "q": "لو شلنا السطر <code>caesar_dec [] _ = []</code> من الكود ده:<pre>caesar_dec [] _ = []\ncaesar_dec (x:xs) offset = shift x (-offset) : caesar_dec xs offset</pre>إيه اللي هيحصل لما ننادي <code>caesar_dec &quot;ab&quot; 1</code>؟",
+    "o": [
+     "هتشتغل عادي",
+     "Error: Non-exhaustive patterns لما توصل لـ []",
+     "هترجّع \"\"",
+     "هتلف للأبد"
+    ],
+    "a": 1,
+    "e": "الـ recursion بيوصل في الآخر لـ <code>[]</code>، ومفيش pattern يطابقها، فبيحصل error. علشان كده الـ base case لازم."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>count _ [] = 0\ncount c (x:xs)\n    | c == x    = 1 + rest\n    | otherwise = rest\n    where rest = count c xs</pre>ناتج <code>count &#x27;l&#x27; &quot;hello&quot;</code>؟",
+    "o": [
+     "2",
+     "1",
+     "3",
+     "0"
+    ],
+    "a": 0,
+    "e": "فيه حرفين <code>l</code> في <code>\"hello\"</code>."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>count _ [] = 0\ncount c (x:xs)\n    | c == x    = 1 + rest\n    | otherwise = rest\n    where rest = count c xs\n\nfreq c list = fromIntegral (count c list) / fromIntegral (length list)</pre>ناتج <code>freq &#x27;l&#x27; &quot;hello&quot;</code>؟",
+    "o": [
+     "0.4",
+     "2",
+     "0.2",
+     "2.5"
+    ],
+    "a": 0,
+    "e": "2 من 5 حروف = 0.4."
+   },
+   {
+    "q": "في الكود ده:<pre>freq c list = fromIntegral (count c list) / fromIntegral (length list)</pre>ليه استخدمنا <code>fromIntegral</code>؟",
+    "o": [
+     "علشان نقرّب الناتج",
+     "علشان count و length بيرجّعوا Int، والقسمة بـ / محتاجة أرقام كسرية",
+     "علشان نحوّل الحرف لرقم",
+     "مش لازمة"
+    ],
+    "a": 1,
+    "e": "الـ <code>/</code> بتشتغل على أنواع كسرية بس، فلازم نحوّل الـ Int الأول."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>chi_squared []     []     = 0\nchi_squared (x:xs) (y:ys) = (x - y)**2/y + chi_squared xs ys</pre>ناتج <code>chi_squared [0.2,0.8] [0.5,0.5]</code>؟ (تقريبًا)",
+    "o": [
+     "0.36",
+     "0",
+     "0.6",
+     "1.0"
+    ],
+    "a": 0,
+    "e": "(0.2-0.5)²/0.5 + (0.8-0.5)²/0.5 = 0.18 + 0.18 = 0.36."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\ncount _ [] = 0\ncount c (x:xs)\n    | c == x    = 1 + rest\n    | otherwise = rest\n    where rest = count c xs\n\nfreq c list = fromIntegral (count c list) / fromIntegral (length list)\n\nget_freqs _      26 = []\nget_freqs string c = freq (int2char c) string : get_freqs string (c + 1)</pre>ناتج <code>length (get_freqs &quot;abc&quot; 0)</code>؟",
+    "o": [
+     "26",
+     "3",
+     "25",
+     "0"
+    ],
+    "a": 0,
+    "e": "بتحسب تكرار كل حرف من a لـ z، يعني 26 رقم دايمًا مهما كان طول الكلام."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>get_best [(score, string)] = (score, string)\nget_best ((score, string):xs) =\n    let (tail_score, tail_string) = get_best xs\n    in if score &lt; tail_score\n       then (score, string)\n       else (tail_score, tail_string)</pre>ناتج <code>get_best [(3.0,&quot;x&quot;),(1.5,&quot;y&quot;),(2.0,&quot;z&quot;)]</code>؟",
+    "o": [
+     "(1.5,\"y\")",
+     "(3.0,\"x\")",
+     "(2.0,\"z\")",
+     "(6.5,\"xyz\")"
+    ],
+    "a": 0,
+    "e": "بترجّع الـ pair اللي الـ score بتاعها أقل حاجة."
+   },
+   {
+    "q": "الـ chi-squared score بتاع كلام مفكوك طلع صغير جدًا. ده معناه إيه؟",
+    "o": [
+     "الكلام ده بعيد عن الإنجليزي",
+     "توزيع الحروف فيه قريب من الإنجليزي العادي، فغالبًا ده الفك الصح",
+     "الكلام قصير",
+     "الـ offset كان صفر"
+    ],
+    "a": 1,
+    "e": "كل ما الـ score يقل، كل ما تكرارات الحروف تقرب من تكرارات الإنجليزي."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>chi_squared_list _ 26 = []\nchi_squared_list string i =\n    let decoded = caesar_dec string i\n        score   = chi_squared_string decoded\n    in (score, decoded) : chi_squared_list string (i+1)</pre>الـ <code>chi_squared_list string 0</code> بتجرّب كام offset؟",
+    "o": [
+     "26",
+     "25",
+     "1",
+     "على حسب طول الكلام"
+    ],
+    "a": 0,
+    "e": "بتبدأ من 0 وتقف لما i توصل 26، يعني offsets من 0 لـ 25."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: تتبع وصحح",
+  "qs": [
+   {
+    "q": "عندنا الـ functions دي:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset</pre>ناتج <code>caesar_enc &quot;zoo&quot; 2</code>؟",
+    "o": [
+     "\"bqq\"",
+     "\"\\\\qq\"",
+     "\"xmm\"",
+     "\"zoo\""
+    ],
+    "a": 0,
+    "sol": "caesar_enc \"zoo\" 2\n→ shift 'z' 2 : caesar_enc \"oo\" 2\n→ 'b' : shift 'o' 2 : caesar_enc \"o\" 2\n→ 'b' : 'q' : shift 'o' 2 : caesar_enc \"\" 2\n→ 'b' : 'q' : 'q' : []\n→ \"bqq\""
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>count _ [] = 0\ncount c (x:xs)\n    | c == x    = 1 + rest\n    | otherwise = rest\n    where rest = count c xs\n\nfreq c list = fromIntegral (count c list) / fromIntegral (length list)\n\nchar2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nget_freqs _      26 = []\nget_freqs string c = freq (int2char c) string : get_freqs string (c + 1)</pre>ناتج <code>take 3 (get_freqs &quot;abba&quot; 0)</code>؟",
+    "o": [
+     "[0.5,0.5,0.0]",
+     "[2,2,0]",
+     "[0.25,0.25,0.0]",
+     "[0.5,0.5]"
+    ],
+    "a": 0,
+    "sol": "get_freqs \"abba\" 0\n→ freq 'a' \"abba\" : get_freqs \"abba\" 1\n→ 0.5 : freq 'b' \"abba\" : get_freqs \"abba\" 2\n→ 0.5 : 0.5 : freq 'c' \"abba\" : ...\n→ 0.5 : 0.5 : 0.0 : ...\nوالـ take 3 بتاخد أول 3 بس"
+   },
+   {
+    "q": "الكود ده فيه غلطة:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nbad_shift c offset = int2char (char2int c + offset)</pre>ناتج <code>bad_shift &#x27;z&#x27; 1</code>؟",
+    "o": [
+     "'{'",
+     "'a'",
+     "'z'",
+     "Error"
+    ],
+    "a": 0,
+    "e": "من غير <code>`mod` 26</code> الرقم بيعدّي 25، فبنطلع برّه الحروف: <code>chr 123</code> = <code>'{'</code>."
+   },
+   {
+    "q": "عندنا كود الكسر كامل:<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset\n\ncaesar_dec [] _ = []\ncaesar_dec (x:xs) offset = shift x (-offset) : caesar_dec xs offset\n\ncount _ [] = 0\ncount c (x:xs)\n    | c == x    = 1 + rest\n    | otherwise = rest\n    where rest = count c xs\n\nfreq c list = fromIntegral (count c list) / fromIntegral (length list)\n\nget_freqs _      26 = []\nget_freqs string c = freq (int2char c) string : get_freqs string (c + 1)\n\nchi_squared []     []     = 0\nchi_squared (x:xs) (y:ys) = (x - y)**2/y + chi_squared xs ys\n\neng_freqs = [0.0855, 0.0160, 0.0316, 0.0387, 0.1210, 0.0218, 0.0209,\n             0.0496, 0.0733, 0.0022, 0.0081, 0.0421, 0.0253, 0.0717,\n             0.0747, 0.0207, 0.0010, 0.0633, 0.0673, 0.0894, 0.0268,\n             0.0106, 0.0183, 0.0019, 0.0172, 0.0011] :: [Float]\n\nchi_squared_string string =\n    let string_freqs = get_freqs string 0\n    in chi_squared string_freqs eng_freqs\n\nchi_squared_list _ 26 = []\nchi_squared_list string i =\n    let decoded = caesar_dec string i\n        score   = chi_squared_string decoded\n    in (score, decoded) : chi_squared_list string (i+1)\n\nget_best [(score, string)] = (score, string)\nget_best ((score, string):xs) =\n    let (tail_score, tail_string) = get_best xs\n    in if score &lt; tail_score\n       then (score, string)\n       else (tail_score, tail_string)\n\ncaesar_crack string =\n    let scores        = chi_squared_list string 0\n        (score, best) = get_best scores\n    in best</pre>ناتج <code>caesar_crack &quot;wklv lv d vhfuhw phvvdjh&quot;</code>؟",
+    "o": [
+     "\"this is a secret message\"",
+     "\"wklv lv d vhfuhw phvvdjh\"",
+     "\"znoy oy g ykixkz skyygmk\"",
+     "\"ujkt jt b tfdsfu nfttbhf\""
+    ],
+    "a": 0,
+    "e": "جرّبنا الـ 26 offset، والـ offset 3 هو اللي ادّى أقل score، فده الفك. (ملحوظة: مع كلام قصير أوي ممكن الطريقة دي تغلط، لأن التكرارات مش بتبان)"
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود (تمارين المحاضرة وزيادة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين ١) جرّب الكود في ghci. اكتب <code>rot13 string</code> باستخدام <code>caesar_enc</code>، واتأكد إن <code>rot13 (rot13 \"hello\") == \"hello\"</code>.<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset</pre>",
+    "sol": "rot13 string = caesar_enc string 13"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٢) عدّل <code>shift</code> علشان تشفّر الحروف الـ capital كمان، والحرف الـ capital يفضل capital. مثال: <code>caesar_enc \"Hello World\" 3 = \"Khoor Zruog\"</code><pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset</pre>",
+    "sol": "shift c offset\n    | c >= 'a' && c <= 'z' = rot 'a'\n    | c >= 'A' && c <= 'Z' = rot 'A'\n    | otherwise            = c\n    where rot base = chr ((ord c - ord base + offset) `mod` 26 + ord base)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٣) اكتب <code>caesar_enc2 string even_off odd_off</code> اللي بتشفّر الأماكن الزوجية (0، 2، ...) بـ <code>even_off</code> والفردية بـ <code>odd_off</code>، وكمان <code>caesar_dec2</code>. مثال: <code>caesar_enc2 \"aaaa\" 1 2 = \"bcbc\"</code><pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c</pre>",
+    "sol": "caesar_enc2 [] _ _ = []\ncaesar_enc2 (x:xs) even_off odd_off =\n    shift x even_off : caesar_enc2 xs odd_off even_off\n\ncaesar_dec2 string even_off odd_off =\n    caesar_enc2 string (-even_off) (-odd_off)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٤) عدّل كود الكسر علشان يرجّع الـ offset بدل الكلام المفكوك. اكتب <code>crack_offset string</code>. مثال: <code>crack_offset (caesar_enc \"you will never decode this\" 3) = 3</code><pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset\n\ncaesar_dec [] _ = []\ncaesar_dec (x:xs) offset = shift x (-offset) : caesar_dec xs offset\n\ncount _ [] = 0\ncount c (x:xs)\n    | c == x    = 1 + rest\n    | otherwise = rest\n    where rest = count c xs\n\nfreq c list = fromIntegral (count c list) / fromIntegral (length list)\n\nget_freqs _      26 = []\nget_freqs string c = freq (int2char c) string : get_freqs string (c + 1)\n\nchi_squared []     []     = 0\nchi_squared (x:xs) (y:ys) = (x - y)**2/y + chi_squared xs ys\n\neng_freqs = [0.0855, 0.0160, 0.0316, 0.0387, 0.1210, 0.0218, 0.0209,\n             0.0496, 0.0733, 0.0022, 0.0081, 0.0421, 0.0253, 0.0717,\n             0.0747, 0.0207, 0.0010, 0.0633, 0.0673, 0.0894, 0.0268,\n             0.0106, 0.0183, 0.0019, 0.0172, 0.0011] :: [Float]\n\nchi_squared_string string =\n    let string_freqs = get_freqs string 0\n    in chi_squared string_freqs eng_freqs\n\nchi_squared_list _ 26 = []\nchi_squared_list string i =\n    let decoded = caesar_dec string i\n        score   = chi_squared_string decoded\n    in (score, decoded) : chi_squared_list string (i+1)\n\nget_best [(score, string)] = (score, string)\nget_best ((score, string):xs) =\n    let (tail_score, tail_string) = get_best xs\n    in if score &lt; tail_score\n       then (score, string)\n       else (tail_score, tail_string)\n\ncaesar_crack string =\n    let scores        = chi_squared_list string 0\n        (score, best) = get_best scores\n    in best</pre>",
+    "sol": "offset_list _ 26 = []\noffset_list string i =\n    (chi_squared_string (caesar_dec string i), i) : offset_list string (i+1)\n\ncrack_offset string = snd (get_best (offset_list string 0))"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٥ ★) عدّل الكسر علشان يشتغل على كلام فيه حروف small و capital. فكرة: استخدم <code>shift</code> بتاعة تمرين ٢ في الفك، وحوّل الكلام لـ small قبل ما تحسب الـ score. اكتب <code>to_lower</code> كمان. مثال: <code>caesar_crack \"Brx Zloo Qhyhu Ghfrgh Wklv\" = \"You Will Never Decode This\"</code><pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_enc [] _ = []\ncaesar_enc (x:xs) offset = shift x offset : caesar_enc xs offset\n\ncaesar_dec [] _ = []\ncaesar_dec (x:xs) offset = shift x (-offset) : caesar_dec xs offset\n\ncount _ [] = 0\ncount c (x:xs)\n    | c == x    = 1 + rest\n    | otherwise = rest\n    where rest = count c xs\n\nfreq c list = fromIntegral (count c list) / fromIntegral (length list)\n\nget_freqs _      26 = []\nget_freqs string c = freq (int2char c) string : get_freqs string (c + 1)\n\nchi_squared []     []     = 0\nchi_squared (x:xs) (y:ys) = (x - y)**2/y + chi_squared xs ys\n\neng_freqs = [0.0855, 0.0160, 0.0316, 0.0387, 0.1210, 0.0218, 0.0209,\n             0.0496, 0.0733, 0.0022, 0.0081, 0.0421, 0.0253, 0.0717,\n             0.0747, 0.0207, 0.0010, 0.0633, 0.0673, 0.0894, 0.0268,\n             0.0106, 0.0183, 0.0019, 0.0172, 0.0011] :: [Float]\n\nchi_squared_string string =\n    let string_freqs = get_freqs string 0\n    in chi_squared string_freqs eng_freqs\n\nchi_squared_list _ 26 = []\nchi_squared_list string i =\n    let decoded = caesar_dec string i\n        score   = chi_squared_string decoded\n    in (score, decoded) : chi_squared_list string (i+1)\n\nget_best [(score, string)] = (score, string)\nget_best ((score, string):xs) =\n    let (tail_score, tail_string) = get_best xs\n    in if score &lt; tail_score\n       then (score, string)\n       else (tail_score, tail_string)\n\ncaesar_crack string =\n    let scores        = chi_squared_list string 0\n        (score, best) = get_best scores\n    in best</pre>",
+    "sol": "to_lower [] = []\nto_lower (c:cs)\n    | c >= 'A' && c <= 'Z' = chr (ord c + 32) : to_lower cs\n    | otherwise            = c : to_lower cs\n\n-- caesar_dec هنا بتستخدم shift بتاعة تمرين ٢\nchi_squared_list _ 26 = []\nchi_squared_list string i =\n    let decoded = caesar_dec string i\n        score   = chi_squared_string (to_lower decoded)\n    in (score, decoded) : chi_squared_list string (i+1)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٦ ★) اكسر كلام متشفّر بـ <code>caesar_enc2</code> (اتنين offsets). فكرة: افصل الحروف اللي في الأماكن الزوجية عن الفردية، واكسر كل جزء لوحده بـ <code>crack_offset</code> من تمرين ٤، وبعدين فك بـ <code>caesar_dec2</code>.",
+    "sol": "evens [] = []\nevens (x:xs) = x : odds xs\n\nodds [] = []\nodds (_:xs) = evens xs\n\ncaesar_crack2 string =\n    caesar_dec2 string (crack_offset (evens string))\n                       (crack_offset (odds string))"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>caesar_enc</code> تاني باستخدام list comprehension بدل الـ recursion.<pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c</pre>",
+    "sol": "caesar_enc string offset = [shift x offset | x <- string]"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>count</code> باستخدام list comprehension و <code>length</code>. مثال: <code>count 'l' \"hello\" = 2</code>",
+    "sol": "count c list = length [x | x <- list, x == c]"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>all_shifts string</code> اللي بترجّع list فيها الكلام مفكوك بكل الـ 26 offset. مثال: <code>take 3 (all_shifts \"bcd\") = [\"bcd\",\"abc\",\"zab\"]</code><pre>char2int c = ord c - ord &#x27;a&#x27;\nint2char i = chr (i + ord &#x27;a&#x27;)\n\nshift c offset =\n    let\n        converted = char2int c\n        is_lower  = converted &gt;= 0 &amp;&amp; converted &lt; 26\n    in\n        if is_lower\n        then int2char ((converted + offset) `mod` 26)\n        else c\n\ncaesar_dec [] _ = []\ncaesar_dec (x:xs) offset = shift x (-offset) : caesar_dec xs offset</pre>",
+    "sol": "all_shifts string = [caesar_dec string i | i <- [0..25]]"
+   }
+  ]
+ }
+];
+
+const KEY = "haskell-l10-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم where والـ recursion المعقد كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
