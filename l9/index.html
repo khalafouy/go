@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 9: More Complex Recursion</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 9 – More Complex Recursion</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 9 · More Complex Recursion</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "عندنا الـ function دي:<pre>remove_twos [] = []\nremove_twos (x:xs)\n    | x == 2    = rest\n    | otherwise = x : rest\n    where rest = remove_twos xs</pre>ناتج <code>remove_twos [2,2,5,2,7]</code>؟",
+    "o": [
+     "[5,7]",
+     "[2,2,2]",
+     "[2,5,7]",
+     "[]"
+    ],
+    "a": 0,
+    "e": "كل اتنين بيترمي وبنرجّع <code>rest</code> بس، والباقي بيتحط قبل <code>rest</code>."
+   },
+   {
+    "q": "الـ function دي:<pre>remove_twos [] = []\nremove_twos (x:xs)\n    | x == 2    = rest\n    | otherwise = x : rest\n    where rest = remove_twos xs</pre>الاسم <code>rest</code> معرّف فين؟",
+    "o": [
+     "جوه الـ guard الأول بس",
+     "جوه الـ guard التاني بس",
+     "في الـ function كلها، الاتنين guards يقدروا يستخدموه",
+     "لازم نكتب let علشان نستخدمه"
+    ],
+    "a": 2,
+    "e": "الأسامي اللي في <code>where</code> متاحة في الـ function كلها، وده اللي بيخليها مفيدة مع الـ guards."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>initials first last = [f] ++ &quot;. &quot; ++ [l] ++ &quot;.&quot;\n    where (f:_) = first\n          (l:_) = last</pre>ناتج <code>initials &quot;Mona&quot; &quot;Ali&quot;</code>؟",
+    "o": [
+     "\"M. A.\"",
+     "\"MA\"",
+     "\"Mona. Ali.\"",
+     "\"M.A.\""
+    ],
+    "a": 0,
+    "e": "<code>(f:_) = first</code> بتخلي <code>f = 'M'</code>، و <code>l = 'A'</code>، وبعدين بنلزق <code>\". \"</code> و <code>\".\"</code>."
+   },
+   {
+    "q": "ناتج التعبير ده في ghci؟<pre>(let a = 1 in a) + (let a = 2 in a)</pre>",
+    "o": [
+     "2",
+     "3",
+     "4",
+     "Error"
+    ],
+    "a": 1,
+    "e": "كل <code>let</code> هي expression لوحدها وليها <code>a</code> بتاعتها: 1 + 2 = 3."
+   },
+   {
+    "q": "أنهي جملة صح عن <code>where</code> و <code>let</code>؟",
+    "o": [
+     "الاتنين expressions",
+     "let هي expression، و where هي syntax في آخر الـ function",
+     "where ممكن تتكتب جوه أي expression",
+     "let بتيجي مرة واحدة بس في آخر الـ function"
+    ],
+    "a": 1,
+    "e": "الـ <code>let</code> ليها قيمة وتتحط في أي حتة، أما <code>where</code> فهي syntax، واحدة لكل function."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>add_lists _ [] = []\nadd_lists [] _ = []\nadd_lists (x:xs) (y:ys) = x+y : add_lists xs ys</pre>ناتج <code>add_lists [1,2] [10,20,30]</code>؟",
+    "o": [
+     "[11,22,30]",
+     "[11,22]",
+     "[11,22,33]",
+     "Error"
+    ],
+    "a": 1,
+    "e": "أول ما الـ list الأولى تفضى، الـ base case التاني بيرجّع <code>[]</code>، فالـ 30 بتتجاهل."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>list_equal [] [] = True\nlist_equal _ [] = False\nlist_equal [] _ = False\nlist_equal (x:xs) (y:ys)\n    | x == y    = list_equal xs ys\n    | otherwise = False</pre>ناتج <code>list_equal [1,2] [1,2,3]</code>؟",
+    "o": [
+     "True",
+     "False",
+     "Error",
+     "[1,2]"
+    ],
+    "a": 1,
+    "e": "بعد ما نقارن 1 و 2 الأولى بتفضى والتانية فيها <code>[3]</code>، فبتطابق <code>list_equal [] _ = False</code>."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>gt_10 [] = ([], [])\ngt_10 (x:xs)\n    | x &gt; 10    = (x:gt, lt)\n    | otherwise = (gt, x:lt)\n    where (gt, lt) = gt_10 xs</pre>ناتج <code>gt_10 [12,3,15]</code>؟",
+    "o": [
+     "([12,15],[3])",
+     "([3],[12,15])",
+     "([15,12],[3])",
+     "([12,3,15],[])"
+    ],
+    "a": 0,
+    "e": "12 و 15 أكبر من 10 فبيروحوا في الأولى بنفس الترتيب، و 3 في التانية."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>zip&#x27; [] _ = []\nzip&#x27; _ [] = []\nzip&#x27; (x:xs) (y:ys) = (x, y) : zip&#x27; xs ys</pre>ناتج <code>zip&#x27; &quot;abc&quot; [1,2]</code>؟",
+    "o": [
+     "[('a',1),('b',2)]",
+     "[('a',1),('b',2),('c',0)]",
+     "Error",
+     "[(1,'a'),(2,'b')]"
+    ],
+    "a": 0,
+    "e": "الـ zip بتقف عند الـ list الأقصر، وأول عنصر في كل pair جاي من الـ list الأولى."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>mystery []       = ([], [])\nmystery [_]      = error &quot;Error&quot;\nmystery (x:y:xs) = (x:first, y:second)\n    where (first, second) = mystery xs</pre>ناتج <code>mystery [1,2,3,4,5,6]</code>؟",
+    "o": [
+     "([1,3,5],[2,4,6])",
+     "([2,4,6],[1,3,5])",
+     "([1,2,3],[4,5,6])",
+     "Error"
+    ],
+    "a": 0,
+    "e": "بتاخد عنصرين في المرة: الأول للـ list الأولى والتاني للتانية."
+   },
+   {
+    "q": "بنفس الـ function:<pre>mystery []       = ([], [])\nmystery [_]      = error &quot;Error&quot;\nmystery (x:y:xs) = (x:first, y:second)\n    where (first, second) = mystery xs</pre>ناتج <code>mystery [1,2,3]</code>؟",
+    "o": [
+     "([1,3],[2])",
+     "([1],[2,3])",
+     "Error",
+     "([1,3],[2,3])"
+    ],
+    "a": 2,
+    "e": "بعد ما ناخد 1 و 2 بيفضل <code>[3]</code> لوحده، فبيطابق <code>mystery [_] = error \"Error\"</code>."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>mystery2 [] [] = True\nmystery2 [] _  = False\nmystery2 _ []  = False\nmystery2 _ [_] = False\nmystery2 (x:xs) (y1:y2:ys)\n    | x == y1 &amp;&amp; x == y2 = mystery2 xs ys\n    | otherwise          = False</pre>ناتج <code>mystery2 [3,4] [3,3,4,4]</code>؟",
+    "o": [
+     "True",
+     "False",
+     "Error",
+     "[3,4]"
+    ],
+    "a": 0,
+    "e": "كل عنصر في الأولى متكرر مرتين ورا بعض في التانية."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>even&#x27; 0 = True\neven&#x27; n = odd&#x27; (n-1)\n\nodd&#x27; 0 = False\nodd&#x27; n = even&#x27; (n-1)</pre>إيه اللي هيحصل لو ناديت <code>even&#x27; (-2)</code>؟",
+    "o": [
+     "True",
+     "False",
+     "Error على طول",
+     "مش هتقف أبدًا"
+    ],
+    "a": 3,
+    "e": "كل خطوة بتنقص واحد: -3، -4، ... عمرها ما هتوصل لصفر. يعني مش بنقرّب من الـ base case."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>even&#x27; 0 = True\neven&#x27; n = odd&#x27; (n-1)\n\nodd&#x27; 0 = False\nodd&#x27; n = even&#x27; (n-1)</pre>ناتج <code>odd&#x27; 3</code>؟",
+    "o": [
+     "True",
+     "False",
+     "Error",
+     "3"
+    ],
+    "a": 0,
+    "e": "odd' 3 → even' 2 → odd' 1 → even' 0 → True."
+   },
+   {
+    "q": "عندنا الـ functions دي:<pre>evens [] = []\nevens (x:xs) = x : odds xs\n\nodds [] = []\nodds (x:xs) = evens xs</pre>ناتج <code>evens [1..7]</code>؟",
+    "o": [
+     "[1,3,5,7]",
+     "[2,4,6]",
+     "[1,2,3]",
+     "[]"
+    ],
+    "a": 0,
+    "e": "evens بتاخد العنصر و odds بترميه، بالتبادل."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>fib 0 = 0\nfib 1 = 1\nfib n = fib (n-1) + fib (n-2)</pre>لما نحسب <code>fib 3</code>، كام مرة <code>fib 1</code> بتتنادي؟",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "a": 1,
+    "e": "fib 3 = fib 2 + fib 1، و fib 2 = fib 1 + fib 0. يعني fib 1 اتنادت مرتين."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>fast_fib_help 1 = [1, 0]\nfast_fib_help n = x + y : (x:y:xs)\n    where (x:y:xs) = fast_fib_help (n-1)</pre>ناتج <code>fast_fib_help 4</code>؟",
+    "o": [
+     "[3,2,1,1,0]",
+     "[0,1,1,2,3]",
+     "[2,1,1,0]",
+     "[5,3,2,1,1,0]"
+    ],
+    "a": 0,
+    "e": "[1,0] → [1,1,0] → [2,1,1,0] → [3,2,1,1,0]."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>split pivot [] = ([], [])\nsplit pivot (x:xs)\n    | x &lt; pivot = (x : lower, upper)\n    | otherwise = (lower, x : upper)\n    where (lower, upper) = split pivot xs</pre>ناتج <code>split 3 [3,1,4,1,5]</code>؟",
+    "o": [
+     "([1,1],[3,4,5])",
+     "([1,1,3],[4,5])",
+     "([1,1],[4,5])",
+     "([3,1,1],[4,5])"
+    ],
+    "a": 0,
+    "e": "الـ 3 مش أصغر من الـ pivot، فبتروح في upper مع 4 و 5."
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>qs&#x27; [] = []\nqs&#x27; (x:xs) = qs&#x27; lower ++ [x] ++ qs&#x27; upper\n    where lower = [e | e &lt;- xs, e &lt;  x]\n          upper = [e | e &lt;- xs, e &gt;= x]</pre>ناتج <code>qs&#x27; [3,1,2,3]</code>؟",
+    "o": [
+     "[1,2,3]",
+     "[1,2,3,3]",
+     "[3,3,2,1]",
+     "Error"
+    ],
+    "a": 1,
+    "e": "العناصر المتكررة مش بتضيع، لأن upper فيها اللي أكبر من أو يساوي الـ pivot."
+   },
+   {
+    "q": "أنهي function من دول فيها multiple recursion (بتنادي نفسها أكتر من مرة في نفس الـ rule)؟",
+    "o": [
+     "add_lists",
+     "evens",
+     "qs",
+     "gt_10"
+    ],
+    "a": 2,
+    "e": "<code>qs lower ++ [x] ++ qs upper</code> فيها ندائين لـ qs. أما evens فهي mutual recursion."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: تتبع وصحح",
+  "qs": [
+   {
+    "q": "عندنا الـ functions دي:<pre>split pivot [] = ([], [])\nsplit pivot (x:xs)\n    | x &lt; pivot = (x : lower, upper)\n    | otherwise = (lower, x : upper)\n    where (lower, upper) = split pivot xs\n\nqs [] = []\nqs (x:xs) = qs lower ++ [x] ++ qs upper\n    where (lower, upper) = split x xs</pre>ناتج <code>qs [4,2,5,1]</code>؟",
+    "o": [
+     "[1,2,4,5]",
+     "[5,4,2,1]",
+     "[4,2,5,1]",
+     "[2,1,4,5]"
+    ],
+    "a": 0,
+    "sol": "qs [4,2,5,1]\n→ qs [2,1] ++ [4] ++ qs [5]\n→ (qs [1] ++ [2] ++ qs []) ++ [4] ++ [5]\n→ ([1] ++ [2] ++ []) ++ [4] ++ [5]\n→ [1,2,4,5]"
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>gt_10 [] = ([], [])\ngt_10 (x:xs)\n    | x &gt; 10    = (x:gt, lt)\n    | otherwise = (gt, x:lt)\n    where (gt, lt) = gt_10 xs</pre>ناتج <code>gt_10 [11,5,20]</code>؟",
+    "o": [
+     "([11,20],[5])",
+     "([20,11],[5])",
+     "([5],[11,20])",
+     "([11,5,20],[])"
+    ],
+    "a": 0,
+    "sol": "gt_10 []         = ([],      [])\ngt_10 [20]       = ([20],    [])\ngt_10 [5,20]     = ([20],    [5])\ngt_10 [11,5,20]  = ([11,20], [5])"
+   },
+   {
+    "q": "عندنا الـ function دي:<pre>add_lists _ [] = []\nadd_lists [] _ = []\nadd_lists (x:xs) (y:ys) = x+y : add_lists xs ys</pre>ناتج <code>add_lists [5,6,7] [1,1,1]</code>؟",
+    "o": [
+     "[6,7,8]",
+     "[5,6,7,1,1,1]",
+     "18",
+     "[6,7]"
+    ],
+    "a": 0,
+    "sol": "add_lists [5,6,7] [1,1,1]\n→ 6 : add_lists [6,7] [1,1]\n→ 6 : 7 : add_lists [7] [1]\n→ 6 : 7 : 8 : add_lists [] []\n→ [6,7,8]"
+   },
+   {
+    "q": "إيه المشكلة في الكود ده؟<pre>my_even 0 = True\nmy_even n = my_odd n\n\nmy_odd 0 = False\nmy_odd n = my_even n</pre>",
+    "o": [
+     "مفيش مشكلة",
+     "مفيش تقدم ناحية الـ base case (n مش بيقل)، فمش هتقف لأي n غير 0",
+     "لازم function واحدة بس",
+     "الـ base cases غلط"
+    ],
+    "a": 1,
+    "e": "لازم نكتب <code>(n-1)</code> في الندائين علشان نقرّب من الصفر."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود (تمارين المحاضرة وزيادة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "استخدم <code>where</code> واكتب <code>only_twos_threes list</code> اللي بترجّع العناصر اللي بتساوي 2 أو 3 بس. مثال: <code>only_twos_threes [1,2,3,4,3] = [2,3,3]</code>",
+    "sol": "only_twos_threes [] = []\nonly_twos_threes (x:xs)\n    | x == 2 || x == 3 = x : rest\n    | otherwise        = rest\n    where rest = only_twos_threes xs"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>product_lists list1 list2</code> اللي مكان i فيها = <code>list1 !! i * list2 !! i</code>. مثال: <code>product_lists [1,2,3] [4,5,6] = [4,10,18]</code>",
+    "sol": "product_lists _ [] = []\nproduct_lists [] _ = []\nproduct_lists (x:xs) (y:ys) = x*y : product_lists xs ys"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>list_gt list1 list2</code> اللي بتشوف هل <code>list1 !! i &gt; list2 !! i</code> لكل i. مثال: <code>list_gt [5,6,7] [1,2,3] = True</code>",
+    "sol": "list_gt [] _ = True\nlist_gt _ [] = True\nlist_gt (x:xs) (y:ys)\n    | x > y     = list_gt xs ys\n    | otherwise = False"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>caps_and_smalls string</code> اللي بترجّع pair: الأولى فيها الحروف الصغيرة، والتانية الحروف الكبيرة. مثال: <code>caps_and_smalls \"HeLLo!\" = (\"eo\",\"HLL\")</code>",
+    "sol": "caps_and_smalls [] = ([], [])\ncaps_and_smalls (c:cs)\n    | c >= 'a' && c <= 'z' = (c:small, caps)\n    | c >= 'A' && c <= 'Z' = (small, c:caps)\n    | otherwise            = (small, caps)\n    where (small, caps) = caps_and_smalls cs"
+   },
+   {
+    "code": true,
+    "q": "استخدم mutual recursion واكتب <code>thirds list</code> اللي بترجّع العناصر اللي مكانها بيقبل القسمة على 3. مثال: <code>thirds [0..10] = [0,3,6,9]</code>",
+    "sol": "thirds [] = []\nthirds (x:xs) = x : skip1 xs\n\nskip1 [] = []\nskip1 (_:xs) = skip2 xs\n\nskip2 [] = []\nskip2 (_:xs) = thirds xs"
+   },
+   {
+    "code": true,
+    "q": "(*) اكتب <code>mult_by_pos list</code> اللي بتضرب كل عنصر في رقم مكانه. استخدم <code>zip</code> و helper. مثال: <code>mult_by_pos [5,5,5,5] = [0,5,10,15]</code>",
+    "sol": "mult_by_pos list = helper (zip [0..] list)\n\nhelper [] = []\nhelper ((i, x):rest) = i * x : helper rest"
+   },
+   {
+    "code": true,
+    "q": "(*) اكتب <code>merge list1 list2</code> اللي بتاخد اتنين lists مترتبين وترجّع list واحدة مترتبة. مثال: <code>merge [1,4,6] [2,3,7] = [1,2,3,4,6,7]</code>",
+    "sol": "merge [] ys = ys\nmerge xs [] = xs\nmerge (x:xs) (y:ys)\n    | x <= y    = x : merge xs (y:ys)\n    | otherwise = y : merge (x:xs) ys"
+   },
+   {
+    "code": true,
+    "q": "(*) اكتب <code>merge_sort</code>: لو الـ list فيها عنصر أو مفيهاش رجّعها زي ما هي، غير كده قسمها نصين، رتّب كل نص بـ merge_sort، وادمجهم بـ <code>merge</code> من السؤال اللي فات. مثال: <code>merge_sort [5,2,8,1,9,3] = [1,2,3,5,8,9]</code>",
+    "sol": "merge_sort []  = []\nmerge_sort [x] = [x]\nmerge_sort list = merge (merge_sort list1) (merge_sort list2)\n    where half  = length list `div` 2\n          list1 = take half list\n          list2 = drop half list"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>unzip' pairs</code> اللي بتعمل عكس zip. مثال: <code>unzip' [(1,'a'),(2,'b')] = ([1,2],\"ab\")</code>",
+    "sol": "unzip' [] = ([], [])\nunzip' ((a, b):rest) = (a:as, b:bs)\n    where (as, bs) = unzip' rest"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>count_matches list1 list2</code> اللي بتعدّ كام مكان العنصرين فيه متساويين. مثال: <code>count_matches [1,2,3] [1,5,3,9] = 2</code>",
+    "sol": "count_matches [] _ = 0\ncount_matches _ [] = 0\ncount_matches (x:xs) (y:ys)\n    | x == y    = 1 + count_matches xs ys\n    | otherwise = count_matches xs ys"
+   }
+  ]
+ }
+];
+
+const KEY = "haskell-l9-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم where والـ recursion المعقد كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
