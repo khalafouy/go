@@ -1,0 +1,7 @@
+# go
+
+Redirect links used by the QR codes in the Haskell lecture videos.
+
+- `https://khalafouy.github.io/go/l8/` → Lecture 8 practice questions
+
+To change where a QR code points, edit the `TARGET` line in that lecture's `index.html` (e.g. `l8/index.html`) and commit. The change is live within about a minute.
