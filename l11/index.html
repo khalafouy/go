@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 11: Types</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 11 – Types</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 11 · Types</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "الـ type بتاع <code>&#x27;z&#x27;</code> إيه؟",
+    "o": [
+     "String",
+     "Char",
+     "[Char]",
+     "Bool"
+    ],
+    "a": 1,
+    "e": "حرف واحد بين علامتين single quote يبقى <code>Char</code>."
+   },
+   {
+    "q": "الـ type بتاع <code>3 &gt; 5 || True</code> إيه؟",
+    "o": [
+     "Int",
+     "Integer",
+     "Bool",
+     "Char"
+    ],
+    "a": 2,
+    "e": "الناتج النهائي نتيجة <code>||</code> يعني <code>True</code> أو <code>False</code>، فالنوع <code>Bool</code>."
+   },
+   {
+    "q": "عايز تحسب <code>product [1..30]</code> (حوالي 2.6 × 10^32) بالظبط. أنسب type؟",
+    "o": [
+     "Int",
+     "Float",
+     "Integer",
+     "Double"
+    ],
+    "a": 2,
+    "e": "<code>Int</code> حده الأقصى حوالي 9.2 × 10^18 فهيـ overflow، و <code>Float</code>/<code>Double</code> هيقرّبوا الرقم. <code>Integer</code> مالوش حد."
+   },
+   {
+    "q": "أنهي type أدق للأرقام العشرية؟",
+    "o": [
+     "Float",
+     "Double",
+     "Int",
+     "Integer"
+    ],
+    "a": 1,
+    "e": "<code>Double</code> بيستخدم 64 bit و <code>Float</code> 32 bit، فالـ Double أدق."
+   },
+   {
+    "q": "الـ type بتاع <code>(False, &#x27;q&#x27;, True)</code> إيه؟",
+    "o": [
+     "(Bool, Char)",
+     "[Bool]",
+     "(Bool, Char, Bool)",
+     "(Char, Bool, Bool)"
+    ],
+    "a": 2,
+    "e": "الـ tuple نوعه أنواع عناصره بالترتيب، وعدد العناصر جزء من النوع."
+   },
+   {
+    "q": "الـ type بتاع <code>[&quot;ab&quot;, &quot;cd&quot;, &quot;ef&quot;]</code> إيه؟",
+    "o": [
+     "[Char]",
+     "[[Char]]",
+     "([Char], [Char], [Char])",
+     "[String, String]"
+    ],
+    "a": 1,
+    "e": "list من strings، وكل string هي <code>[Char]</code>، فتبقى <code>[[Char]]</code>."
+   },
+   {
+    "q": "أنهي expression مينفعش (هيطلع type error)؟",
+    "o": [
+     "<code>[1, 2, 3]</code>",
+     "<code>(1, &#x27;a&#x27;)</code>",
+     "<code>[True, &#x27;a&#x27;]</code>",
+     "<code>[&quot;a&quot;, &quot;b&quot;]</code>"
+    ],
+    "a": 2,
+    "e": "كل عناصر الـ list لازم تبقى من نفس النوع، و <code>True</code> نوعها Bool و <code>&#x27;a&#x27;</code> نوعها Char."
+   },
+   {
+    "q": "الـ type بتاع <code>[(&quot;x&quot;, 1 == 1)]</code> إيه؟",
+    "o": [
+     "[(Char, Bool)]",
+     "[([Char], Bool)]",
+     "([Char], Bool)",
+     "[[Char], Bool]"
+    ],
+    "a": 1,
+    "e": "من برا: list، جواها tuple، أوله <code>&quot;x&quot;</code> يعني <code>[Char]</code>، وتانيه مقارنة يعني <code>Bool</code>."
+   },
+   {
+    "q": "عندنا:<pre>is_lower c = c `elem` [&#x27;a&#x27;..&#x27;z&#x27;]</pre>الـ type بتاع <code>is_lower</code> إيه؟",
+    "o": [
+     "Bool -> Char",
+     "Char -> Bool",
+     "[Char] -> Bool",
+     "Char -> Char"
+    ],
+    "a": 1,
+    "e": "بتاخد حرف <code>c</code> بنشوف هو موجود في list الحروف، وبترجّع <code>Bool</code>."
+   },
+   {
+    "q": "عندنا:<pre>mystery [] = True\nmystery (x:xs)\n    | x `elem` [&#x27;a&#x27;..&#x27;z&#x27;] = mystery xs\n    | otherwise           = False</pre>ناتج <code>mystery &quot;haskell&quot;</code> و <code>mystery &quot;Haskell&quot;</code>؟",
+    "o": [
+     "True و True",
+     "True و False",
+     "False و True",
+     "False و False"
+    ],
+    "a": 1,
+    "e": "<code>mystery</code> بتشوف هل كل الحروف small. <code>&quot;Haskell&quot;</code> فيها <code>H</code> كبيرة فترجّع False."
+   },
+   {
+    "q": "عندنا:<pre>mystery2 [] = &quot;&quot;\nmystery2 ((a,b):xs)\n    | b == True = a : rest\n    | otherwise = rest\n    where rest = mystery2 xs</pre>ناتج <code>mystery2 [(&#x27;a&#x27;,False), (&#x27;b&#x27;,True), (&#x27;c&#x27;,True)]</code>؟",
+    "o": [
+     "<code>&quot;a&quot;</code>",
+     "<code>&quot;bc&quot;</code>",
+     "<code>&quot;abc&quot;</code>",
+     "<code>[True, True]</code>"
+    ],
+    "a": 1,
+    "e": "بتاخد الحرف بس لو معاه <code>True</code>، فالـ b والـ c."
+   },
+   {
+    "q": "عندنا:<pre>boolean_and a b = a &amp;&amp; b</pre>الـ type بتاعها إيه؟",
+    "o": [
+     "(Bool, Bool) -> Bool",
+     "Bool -> Bool -> Bool",
+     "Bool -> Bool",
+     "Bool && Bool -> Bool"
+    ],
+    "a": 1,
+    "e": "function بـ اتنين arguments نكتب أنواعهم بالترتيب بأسهم، وآخر واحد الـ return."
+   },
+   {
+    "q": "function بتاخد Int وبعدين String وترجّع Bool. نوعها؟",
+    "o": [
+     "Int -> [Char] -> Bool",
+     "[Char] -> Int -> Bool",
+     "(Int, [Char]) -> Bool",
+     "Bool -> Int -> [Char]"
+    ],
+    "a": 0,
+    "e": "الـ arguments بالترتيب اللي اتقال، والـ return في الآخر."
+   },
+   {
+    "q": "عندنا:<pre>plus a b = a + b\nplus5 = plus 5</pre>ناتج <code>plus5 (plus5 1)</code>؟",
+    "o": [
+     "6",
+     "10",
+     "11",
+     "error"
+    ],
+    "a": 2,
+    "e": "<code>plus5 1</code> = 6، وبعدين <code>plus5 6</code> = 11."
+   },
+   {
+    "q": "عندنا:<pre>func a b c = &quot;Arguments are: &quot; ++ [a, b, c]\nfunc2 = func &#x27;x&#x27;</pre>الـ type بتاع <code>func2</code> إيه؟",
+    "o": [
+     "Char -> Char -> Char -> [Char]",
+     "Char -> Char -> [Char]",
+     "Char -> [Char]",
+     "[Char]"
+    ],
+    "a": 1,
+    "e": "<code>func</code> نوعها <code>Char -&gt; Char -&gt; Char -&gt; [Char]</code>، وثبّتنا argument واحد فاتشال أول Char."
+   },
+   {
+    "q": "عندنا:<pre>join_three x y z = x ++ [&#x27; &#x27;] ++ y ++ [&#x27; &#x27;] ++ z\nf2 = join_three &quot;hello&quot;</pre>الـ type بتاع <code>f2</code> إيه؟",
+    "o": [
+     "[Char]",
+     "[Char] -> [Char]",
+     "[Char] -> [Char] -> [Char]",
+     "Char -> Char -> [Char]"
+    ],
+    "a": 2,
+    "e": "join_three بتاخد 3 strings، وثبّتنا واحد، ففاضل اتنين داخلين وواحد طالع."
+   },
+   {
+    "q": "عندنا:<pre>join_three x y z = x ++ [&#x27; &#x27;] ++ y ++ [&#x27; &#x27;] ++ z\nf4 = join_three &quot;hi&quot; &quot;there&quot; &quot;you&quot;</pre>قيمة <code>f4</code>؟",
+    "o": [
+     "<code>&quot;hithereyou&quot;</code>",
+     "<code>&quot;hi there you&quot;</code>",
+     "function لسه مستنية argument",
+     "<code>[&quot;hi&quot;,&quot;there&quot;,&quot;you&quot;]</code>"
+    ],
+    "a": 1,
+    "e": "خدت الـ 3 arguments فبقت قيمة نهائية، والمسافات بتتحط بينهم."
+   },
+   {
+    "q": "ناتج <code>(take 2) [5, 6, 7]</code>؟",
+    "o": [
+     "[5]",
+     "[5,6]",
+     "[6,7]",
+     "[7]"
+    ],
+    "a": 1,
+    "e": "<code>take 2</code> function بترجّع أول عنصرين."
+   },
+   {
+    "q": "ناتج <code>((^) 3) 2</code>؟",
+    "o": [
+     "6",
+     "8",
+     "9",
+     "5"
+    ],
+    "a": 2,
+    "e": "<code>(^) 3</code> ثبّتنا الأساس 3، فـ <code>((^) 3) 2</code> = 3^2 = 9."
+   },
+   {
+    "q": "ناتج <code>(10/) 4</code>؟",
+    "o": [
+     "2.5",
+     "0.4",
+     "40.0",
+     "6.0"
+    ],
+    "a": 0,
+    "e": "الـ 10 على الشمال، فالـ 4 بتروح في المكان الفاضي على اليمين: 10/4 = 2.5."
+   },
+   {
+    "q": "ناتج <code>(/10) 4</code>؟",
+    "o": [
+     "2.5",
+     "0.4",
+     "40.0",
+     "6.0"
+    ],
+    "a": 1,
+    "e": "الـ 10 على اليمين، فالـ 4 بتروح على الشمال: 4/10 = 0.4."
+   },
+   {
+    "q": "ناتج <code>(subtract 3) 10</code>؟ (<code>subtract a b = b - a</code>)",
+    "o": [
+     "-7",
+     "7",
+     "13",
+     "3"
+    ],
+    "a": 1,
+    "e": "<code>subtract 3</code> بتطرح 3 من الرقم، فـ 10 - 3 = 7."
+   },
+   {
+    "q": "أنهي واحد هو نفس <code>Char -&gt; Char -&gt; Bool</code>؟",
+    "o": [
+     "(Char -> Char) -> Bool",
+     "Char -> (Char -> Bool)",
+     "(Char, Char) -> Bool",
+     "Char -> Bool"
+    ],
+    "a": 1,
+    "e": "الأسهم بتتقوّس من اليمين."
+   },
+   {
+    "q": "عندنا:<pre>add3 (x, y, z) = x + y + z</pre>أنهي جملة صح؟",
+    "o": [
+     "ينفع نكتب add3 1 ونثبّت x",
+     "مينفعش partial application لأنها بتاخد argument واحد (tuple)",
+     "نوعها Int -> Int -> Int -> Int",
+     "لازم نكتبها add3 1 2 3"
+    ],
+    "a": 1,
+    "e": "الـ tuple بييجي كامل مرة واحدة، فمينفعش نثبّت جزء منه."
+   },
+   {
+    "q": "عندنا:<pre>mystery3 = drop 10</pre>ناتج <code>mystery3 [1..13]</code>؟",
+    "o": [
+     "[1..10]",
+     "[11,12,13]",
+     "[10,11,12,13]",
+     "[]"
+    ],
+    "a": 1,
+    "e": "<code>drop 10</code> بتشيل أول 10 عناصر."
+   },
+   {
+    "q": "عندنا:<pre>mystery4&#x27; a b c = b ++ a ++ c\nmystery4 = mystery4&#x27; &quot; or &quot;</pre>ناتج <code>mystery4 &quot;tea&quot; &quot;coffee&quot;</code>؟",
+    "o": [
+     "<code>&quot; or teacoffee&quot;</code>",
+     "<code>&quot;tea or coffee&quot;</code>",
+     "<code>&quot;coffee or tea&quot;</code>",
+     "<code>&quot;teacoffee or &quot;</code>"
+    ],
+    "a": 1,
+    "e": "ثبّتنا a بـ \" or \"، فبقت b ++ \" or \" ++ c."
+   },
+   {
+    "q": "عندنا:<pre>mystery5 = (^) ((^) 2 2)</pre>ناتج <code>mystery5 2</code>؟",
+    "o": [
+     "4",
+     "8",
+     "16",
+     "64"
+    ],
+    "a": 2,
+    "e": "<code>(^) 2 2</code> = 4، فـ mystery5 = <code>(^) 4</code>، و 4^2 = 16."
+   },
+   {
+    "q": "أنهي تعريف بيعمل eta reduction صح لـ <code>first_three xs = take 3 xs</code>؟",
+    "o": [
+     "<code>first_three = take xs</code>",
+     "<code>first_three = take 3</code>",
+     "<code>first_three = 3 take</code>",
+     "<code>first_three xs = take 3</code>"
+    ],
+    "a": 1,
+    "e": "نشيل <code>xs</code> من آخر الناحيتين."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: تتبع وصحح",
+  "qs": [
+   {
+    "q": "تتبع خطوة بخطوة:<pre>multThree x y z = x * y * z\n\nm2 = multThree 2\nm6 = m2 3</pre>قيمة <code>m6 5</code> ونوع <code>m6</code>؟",
+    "o": [
+     "<code>30</code> و <code>Int -&gt; Int</code>",
+     "<code>30</code> و <code>Int -&gt; Int -&gt; Int</code>",
+     "<code>10</code> و <code>Int -&gt; Int</code>",
+     "<code>30</code> و <code>Int</code>"
+    ],
+    "a": 0,
+    "e": "m2 مثبّت فيها x=2، و m6 مثبّت فيها y=3، فـ m6 5 = 2*3*5 = 30، ونوعها بياخد Int واحد ويرجّع Int."
+   },
+   {
+    "q": "عندنا:<pre>mystery2 [] = &quot;&quot;\nmystery2 ((a,b):xs)\n    | b == True = a : rest\n    | otherwise = rest\n    where rest = mystery2 xs</pre>تتبع <code>mystery2 [(&#x27;o&#x27;,True), (&#x27;k&#x27;,False), (&#x27;!&#x27;,True)]</code>:",
+    "o": [
+     "<code>&quot;o!&quot;</code>",
+     "<code>&quot;ok!&quot;</code>",
+     "<code>&quot;k&quot;</code>",
+     "<code>&quot;o&quot;</code>"
+    ],
+    "a": 0,
+    "e": "('o',True) ناخد o، ('k',False) نسيبها، ('!',True) ناخد !. والنتيجة \"o!\"."
+   },
+   {
+    "q": "طالب كتب:<pre>pow_9 = (^) 9</pre>وقال إنها بترجّع x أس 9. ناتج <code>pow_9 2</code> فعلًا؟",
+    "o": [
+     "512",
+     "81",
+     "18",
+     "11"
+    ],
+    "a": 1,
+    "e": "<code>(^) 9</code> ثبّتت الأساس 9، فـ pow_9 2 = 9^2 = 81. الصح <code>pow_9 = (^9)</code>."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود (تمارين المحاضرة وزيادة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين ١) باستخدام partial application، اكتب <code>max_0</code> اللي بتاخد x وترجّع max(x, 0). مثال: <code>max_0 (-3) = 0</code>",
+    "sol": "max_0 = max 0"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٢) اكتب <code>pow_9</code> اللي بترجّع x أس 9. مثال: <code>pow_9 2 = 512</code>",
+    "sol": "pow_9 = (^9)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٣) اكتب <code>div_2</code> اللي بتقسم الـ argument على اتنين. مثال: <code>div_2 9 = 4.5</code>",
+    "sol": "div_2 = (/2)\n\n-- ولو أرقام صحيحة:\ndiv_2' = (`div` 2)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٤) اكتب <code>prepend_list</code> اللي بتاخد list وترجّع <code>[1,2] ++ list</code>. مثال: <code>prepend_list [3] = [1,2,3]</code>",
+    "sol": "prepend_list = ([1,2] ++)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>greet</code> باستخدام partial application على <code>join_three</code> بحيث <code>greet &quot;Ali&quot; &quot;!&quot;</code> ترجّع <code>&quot;hello Ali !&quot;</code>.<pre>join_three x y z = x ++ [&#x27; &#x27;] ++ y ++ [&#x27; &#x27;] ++ z</pre>",
+    "sol": "greet = join_three \"hello\""
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>double_all</code> اللي بتضرب كل عنصر في list في 2، باستخدام <code>map</code> و partial application (<code>map f [x1,x2,...] = [f x1, f x2, ...]</code>).",
+    "sol": "double_all = map (*2)"
+   },
+   {
+    "code": true,
+    "q": "اكتب الـ type بتاع كل function (افترض إن الأرقام Int):<pre>f1 x = x &gt; 10\nf2 s n = take n s ++ &quot;!&quot;\nf3 (a, b) = a &amp;&amp; not b</pre>",
+    "sol": "f1 :: Int -> Bool\nf2 :: [Char] -> Int -> [Char]\nf3 :: (Bool, Bool) -> Bool"
+   },
+   {
+    "code": true,
+    "q": "حوّل الـ function دي لنسخة بتاخد arguments بالمسافات بدل الـ tuple، وبعدين عرّف <code>add_ten</code> بالـ partial application:<pre>add_pair (x, y) = x + y</pre>",
+    "sol": "add_pair' x y = x + y\nadd_ten = add_pair' 10"
+   },
+   {
+    "code": true,
+    "q": "اعمل eta reduction للـ functions دي:<pre>drop_two xs = drop 2 xs\ncount_a s = length (filter (== &#x27;a&#x27;) s)</pre>",
+    "sol": "drop_two = drop 2\n\n-- التانية مينفعش تتختصر بنفس الطريقة بالظبط\n-- لأن s جوه قوس، فتفضل:\ncount_a s = length (filter (== 'a') s)"
+   }
+  ]
+ }
+];
+
+const KEY = "haskell-l11-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم where والـ recursion المعقد كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
