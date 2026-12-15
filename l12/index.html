@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 12: Polymorphic Types</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 12 – Polymorphic Types</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 12 · Polymorphic Types</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "عندنا:<pre>length&#x27; [] = 0\nlength&#x27; (_:xs) = 1 + length&#x27; xs</pre>الـ type بتاع <code>length&#x27;</code> إيه؟",
+    "o": [
+     "[Int] -> Int",
+     "[a] -> Int",
+     "a -> Int",
+     "[a] -> a"
+    ],
+    "a": 1,
+    "e": "مش بنعمل أي حاجة بالعناصر، بنعدّها بس، فالـ list ممكن تكون من أي نوع <code>a</code>، والناتج رقم."
+   },
+   {
+    "q": "في <code>[a] -&gt; Int</code>، الـ <code>a</code> اسمها إيه؟",
+    "o": [
+     "type class",
+     "type variable",
+     "type annotation",
+     "constructor"
+    ],
+    "a": 1,
+    "e": "<code>a</code> خانة لأي نوع، اسمها type variable، ودايمًا بحرف small."
+   },
+   {
+    "q": "عندنا:<pre>first_elem (x:_) = x</pre>الـ type بتاعها إيه؟",
+    "o": [
+     "[a] -> a",
+     "a -> [a]",
+     "[a] -> [a]",
+     "[Int] -> Int"
+    ],
+    "a": 0,
+    "e": "بتاخد list من أي نوع وترجّع عنصر من نفس النوع."
+   },
+   {
+    "q": "عندنا:<pre>swap (x, y) = (y, x)</pre>الـ type بتاعها إيه؟",
+    "o": [
+     "(a, b) -> (a, b)",
+     "(a, b) -> (b, a)",
+     "(a, a) -> (a, a)",
+     "a -> b -> (b, a)"
+    ],
+    "a": 1,
+    "e": "الخانات اتبدّلت فالأنواع اتبدّلت. <code>(a, a)</code> كانت هتجبر الخانتين يبقوا نفس النوع."
+   },
+   {
+    "q": "أنهي function نوعها <code>[a] -&gt; [a]</code>؟",
+    "o": [
+     "head",
+     "tail",
+     "length",
+     "fst"
+    ],
+    "a": 1,
+    "e": "<code>tail</code> بترجّع list من نفس النوع من غير أول عنصر. <code>head :: [a] -&gt; a</code>."
+   },
+   {
+    "q": "الـ type بتاع <code>snd</code> إيه؟",
+    "o": [
+     "(a, b) -> a",
+     "(a, b) -> b",
+     "(a, a) -> a",
+     "a -> b -> b"
+    ],
+    "a": 1,
+    "e": "بتاخد tuple وترجّع الخانة التانية، ونوعها <code>b</code>."
+   },
+   {
+    "q": "أنهي function ممكن يكون نوعها <code>[a] -&gt; [b] -&gt; [(a, b)]</code>؟",
+    "o": [
+     "zip",
+     "++",
+     "take",
+     "fst"
+    ],
+    "a": 0,
+    "e": "<code>zip</code> بتجوّز عنصر من كل list في tuple."
+   },
+   {
+    "q": "عندنا:<pre>all_true [] = True\nall_true (x:xs) = x &amp;&amp; all_true xs</pre>Haskell هتستنتج إيه؟",
+    "o": [
+     "[a] -> Bool",
+     "[Bool] -> Bool",
+     "Bool -> Bool",
+     "[Bool] -> [Bool]"
+    ],
+    "a": 1,
+    "e": "<code>(x:xs)</code> معناها list، و <code>&amp;&amp;</code> معناها العناصر Bool."
+   },
+   {
+    "q": "عندنا:<pre>join_all [] = []\njoin_all (x:xs) = x ++ join_all xs</pre>Haskell هتستنتج إيه؟",
+    "o": [
+     "[a] -> [a]",
+     "[[a]] -> [a]",
+     "[[a]] -> [[a]]",
+     "[a] -> a"
+    ],
+    "a": 1,
+    "e": "<code>x</code> بيتعمله <code>++</code> فهو list، يبقى الـ input list من lists."
+   },
+   {
+    "q": "عندنا:<pre>third_head list = head (head (head list))</pre>Haskell هتستنتج إيه؟",
+    "o": [
+     "[a] -> a",
+     "[[a]] -> a",
+     "[[[a]]] -> a",
+     "[[[a]]] -> [a]"
+    ],
+    "a": 2,
+    "e": "كل <code>head</code> بتشيل طبقة list، وعملناها 3 مرات."
+   },
+   {
+    "q": "الـ type بتاع <code>(:)</code> إيه؟",
+    "o": [
+     "[a] -> [a] -> [a]",
+     "a -> [a] -> [a]",
+     "a -> a -> [a]",
+     "[a] -> a -> [a]"
+    ],
+    "a": 1,
+    "e": "بتاخد عنصر و list من نفس النوع وتحطه في أولها."
+   },
+   {
+    "q": "الـ type بتاع <code>take</code> إيه؟",
+    "o": [
+     "Int -> [a] -> [a]",
+     "[a] -> Int -> [a]",
+     "Int -> [a] -> a",
+     "a -> [a] -> [a]"
+    ],
+    "a": 0,
+    "e": "بتاخد عدد العناصر، وبعدين الـ list، وترجّع list من نفس النوع."
+   },
+   {
+    "q": "ليه <code>&quot;hello&quot; + &quot;there&quot;</code> بتدّي error؟",
+    "o": [
+     "لأن الـ strings مينفعش تتقارن",
+     "لأن [Char] مش عضو في Num",
+     "لأن + مش polymorphic",
+     "لأن لازم نكتب annotation"
+    ],
+    "a": 1,
+    "e": "الجمع نوعه <code>Num a =&gt; a -&gt; a -&gt; a</code>، والـ string مش رقم. استخدم <code>++</code>."
+   },
+   {
+    "q": "أنهي expression هتشتغل من غير error؟",
+    "o": [
+     "<code>True + False</code>",
+     "<code>(1,2) + (3,4)</code>",
+     "<code>[1,2] == [1,2]</code>",
+     "<code>&quot;hi&quot; * 2</code>"
+    ],
+    "a": 2,
+    "e": "الـ lists أعضاء في Eq. أما Bool والـ tuples والـ strings فمش أعضاء في Num."
+   },
+   {
+    "q": "أنهي type مش عضو في Num؟",
+    "o": [
+     "Int",
+     "Double",
+     "Char",
+     "Integer"
+    ],
+    "a": 2,
+    "e": "<code>Char</code> حرف، مش رقم."
+   },
+   {
+    "q": "في <code>(==) :: Eq a =&gt; a -&gt; a -&gt; Bool</code>، الجزء <code>Eq a =&gt;</code> معناه إيه؟",
+    "o": [
+     "a لازم يكون Bool",
+     "a لازم يكون عضو في Eq",
+     "a لازم يكون رقم",
+     "الـ function بترجّع Eq"
+    ],
+    "a": 1,
+    "e": "ده شرط (constraint) على a: لازم ينفع يتقارن بـ ==."
+   },
+   {
+    "q": "عندنا:<pre>equals_two a b = a + b == 2</pre>أعم type ليها؟",
+    "o": [
+     "Int -> Int -> Bool",
+     "a -> a -> Bool",
+     "(Eq a, Num a) => a -> a -> Bool",
+     "Num a => a -> a -> a"
+    ],
+    "a": 2,
+    "e": "فيها <code>+</code> يبقى Num، وفيها <code>==</code> يبقى Eq، والناتج Bool."
+   },
+   {
+    "q": "عندنا:<pre>equals_two a b = a + b == 2</pre>لو كتبنا <code>equals_two :: a -&gt; a -&gt; Bool</code> إيه اللي هيحصل؟",
+    "o": [
+     "هتشتغل عادي",
+     "error لأنه too general",
+     "هتشتغل بس على Int",
+     "هتشتغل بس على Bool"
+    ],
+    "a": 1,
+    "e": "بيوعد إنها تشتغل على أي نوع، وإحنا بنجمع جواها، فلازم شرط Num و Eq."
+   },
+   {
+    "q": "عندنا:<pre>double_it x = x + x</pre>أعم type ليها؟",
+    "o": [
+     "Int -> Int",
+     "a -> a",
+     "Num a => a -> a",
+     "(Eq a, Num a) => a -> a"
+    ],
+    "a": 2,
+    "e": "فيها جمع بس، يبقى Num بس. مفيش مقارنة فمش محتاجين Eq."
+   },
+   {
+    "q": "الـ type بتاع <code>div</code> إيه؟",
+    "o": [
+     "Num a => a -> a -> a",
+     "Integral a => a -> a -> a",
+     "Fractional a => a -> a -> a",
+     "Int -> Int -> Double"
+    ],
+    "a": 1,
+    "e": "<code>div</code> قسمة صحيحة، للـ Integral بس."
+   },
+   {
+    "q": "الـ type بتاع <code>(/)</code> إيه؟",
+    "o": [
+     "Num a => a -> a -> a",
+     "Integral a => a -> a -> a",
+     "Fractional a => a -> a -> a",
+     "Double -> Double -> Double"
+    ],
+    "a": 2,
+    "e": "القسمة العادية للأرقام العشرية، Fractional."
+   },
+   {
+    "q": "الـ type بتاع الرقم <code>1</code> لوحده في ghci إيه؟",
+    "o": [
+     "Int",
+     "Integer",
+     "Num a => a",
+     "Double"
+    ],
+    "a": 2,
+    "e": "الأرقام في الكود polymorphic لحد ما تتحدد."
+   },
+   {
+    "q": "ناتج <code>(1 :: Integer) / 2</code>؟",
+    "o": [
+     "0.5",
+     "0",
+     "1",
+     "error: No instance for (Fractional Integer)"
+    ],
+    "a": 3,
+    "e": "<code>Integer</code> مش عضو في Fractional، فمينفعش <code>/</code>."
+   },
+   {
+    "q": "ناتج <code>fromIntegral (7 :: Int) / 2</code>؟",
+    "o": [
+     "3",
+     "3.5",
+     "4",
+     "error"
+    ],
+    "a": 1,
+    "e": "<code>fromIntegral</code> بترجّع الرقم عام من Num، فتنفع القسمة العشرية."
+   },
+   {
+    "q": "الـ type بتاع <code>fromIntegral</code> إيه؟",
+    "o": [
+     "(Integral a, Num b) => a -> b",
+     "Num a => a -> Integer",
+     "Integral a => a -> a",
+     "(Num a, Integral b) => a -> b"
+    ],
+    "a": 0,
+    "e": "بتاخد رقم صحيح (Integral) وترجّع أي رقم (Num)."
+   },
+   {
+    "q": "ناتج <code>ceiling 2.1</code> و <code>floor 2.9</code>؟",
+    "o": [
+     "2 و 2",
+     "3 و 2",
+     "3 و 3",
+     "2 و 3"
+    ],
+    "a": 1,
+    "e": "<code>ceiling</code> لفوق، و <code>floor</code> لتحت."
+   },
+   {
+    "q": "ناتج <code>floor (-1.6)</code> و <code>truncate (-1.6)</code>؟",
+    "o": [
+     "-1 و -1",
+     "-2 و -2",
+     "-2 و -1",
+     "-1 و -2"
+    ],
+    "a": 2,
+    "e": "<code>floor</code> بينزل لأصغر رقم (-2)، و <code>truncate</code> بيقص الكسر بس (-1)."
+   },
+   {
+    "q": "ناتج <code>round 2.5</code> في Haskell؟",
+    "o": [
+     "2",
+     "3",
+     "2.5",
+     "error"
+    ],
+    "a": 0,
+    "e": "لما الرقم في النص بالظبط، Haskell بتقرّب للزوجي (banker's rounding)."
+   },
+   {
+    "q": "لو شفت <code>length :: Foldable t =&gt; t a -&gt; Int</code> في الكورس ده، تفكّر فيها إزاي؟",
+    "o": [
+     "[a] -> Int",
+     "a -> Int",
+     "t -> Int",
+     "Int -> [a]"
+    ],
+    "a": 0,
+    "e": "في COMP105، Foldable و Functor و Traversable فكّر فيهم list."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب:<pre>average xs = sum xs / length xs</pre>وطلعله error. ليه، وإيه التصليح؟",
+    "o": [
+     "length بترجّع Int، والـ / محتاج Fractional؛ التصليح: sum xs / fromIntegral (length xs)",
+     "sum مش موجودة؛ التصليح: نكتبها recursion",
+     "لازم نكتب div بدل /",
+     "مفيش error أصلًا"
+    ],
+    "a": 0,
+    "e": "<code>length</code> بترجّع <code>Int</code>، و <code>Int</code> مش Fractional. <code>fromIntegral</code> بتحلّها."
+   },
+   {
+    "q": "طالب كتب:<pre>third_head :: [a] -&gt; a\nthird_head list = head (head (head list))</pre>إيه اللي هيحصل؟",
+    "o": [
+     "هتشتغل عادي",
+     "type error: Couldn't match type ‘a’ with ‘[[a]]’",
+     "runtime error بس",
+     "هترجّع أول عنصر"
+    ],
+    "a": 1,
+    "e": "الـ annotation بيقول list عادية، بس الكود محتاج list من list من list، فـ Haskell بتمسك الغلط."
+   },
+   {
+    "q": "طالب كتب:<pre>triangle_area :: Num a =&gt; a -&gt; a -&gt; a\ntriangle_area h b = h * b / 2</pre>إيه المشكلة؟",
+    "o": [
+     "مفيش مشكلة",
+     "Num مش كفاية بسبب /، الصح Fractional a",
+     "لازم Integral a",
+     "لازم Eq a"
+    ],
+    "a": 1,
+    "e": "القسمة بـ <code>/</code> محتاجة Fractional."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الـ type أو الكود (تمارين المحاضرة وزيادة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) إيه نتيجة الأوامر دي؟<pre>ghci&gt; :t take\nghci&gt; :t (:)\nghci&gt; :t (++)</pre>",
+    "sol": "take :: Int -> [a] -> [a]\n(:)  :: a -> [a] -> [a]\n(++) :: [a] -> [a] -> [a]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ١) اكتب أعم type annotation:<pre>square_area length width = length * width</pre>",
+    "sol": "square_area :: Num a => a -> a -> a"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٢) اكتب أعم type annotation:<pre>triangle_area height base = height * base / 2</pre>",
+    "sol": "triangle_area :: Fractional a => a -> a -> a"
+   },
+   {
+    "code": true,
+    "q": "(تمرين ٣) اكتب أعم type annotation:<pre>equal_heads list1 list2 = head list1 == head list2</pre>",
+    "sol": "equal_heads :: Eq a => [a] -> [a] -> Bool"
+   },
+   {
+    "code": true,
+    "q": "اكتب أعم type annotation:<pre>same_or_double x y = x == y || x == 2 * y</pre>",
+    "sol": "same_or_double :: (Eq a, Num a) => a -> a -> Bool\n\n-- == محتاجة Eq، و * محتاجة Num"
+   },
+   {
+    "code": true,
+    "q": "اكتب أعم type annotation:<pre>pair_up x y = [(x, y)]</pre>",
+    "sol": "pair_up :: a -> b -> [(a, b)]\n\n-- مفيش أي عملية على x و y، فمفيش شروط"
+   },
+   {
+    "code": true,
+    "q": "اكتب function اسمها <code>average</code> بتاخد list من Int وترجّع المتوسط كـ Double. مثال: <code>average [1,2,4] = 2.3333333333333335</code>",
+    "sol": "average :: [Int] -> Double\naverage xs = fromIntegral (sum xs) / fromIntegral (length xs)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>half_round</code> بتاخد Double وترجّع نصه مقرّب لأقرب Int (لتحت). مثال: <code>half_round 7.0 = 3</code>",
+    "sol": "half_round :: Double -> Int\nhalf_round x = floor (x / 2)"
+   }
+  ]
+ }
+];
+
+const KEY = "haskell-l12-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم where والـ recursion المعقد كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
