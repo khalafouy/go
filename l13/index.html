@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 13: Higher Order Functions</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 13 – Higher Order Functions</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 13 · Higher Order Functions</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "ناتج <code>show 42</code> إيه؟",
+    "o": [
+     "42",
+     "\"42\"",
+     "'42'",
+     "error"
+    ],
+    "a": 1,
+    "e": "<code>show</code> بتحوّل أي حاجة عضو في Show لـ String، فالناتج <code>&quot;42&quot;</code>."
+   },
+   {
+    "q": "ناتج <code>length (show 123)</code> إيه؟",
+    "o": [
+     "1",
+     "3",
+     "123",
+     "error"
+    ],
+    "a": 1,
+    "e": "<code>show 123 = &quot;123&quot;</code>، وده نص من 3 حروف."
+   },
+   {
+    "q": "ناتج <code>show True ++ &quot;!&quot;</code> إيه؟",
+    "o": [
+     "\"True!\"",
+     "\"True\"!",
+     "True!",
+     "error"
+    ],
+    "a": 0,
+    "e": "<code>show True = &quot;True&quot;</code> وبعدين بنلزق عليه <code>&quot;!&quot;</code>."
+   },
+   {
+    "q": "ناتج <code>read &quot;5&quot; + 3</code> إيه؟",
+    "o": [
+     "\"53\"",
+     "8",
+     "\"8\"",
+     "error"
+    ],
+    "a": 1,
+    "e": "الـ <code>+ 3</code> بتقول لـ Haskell إن الناتج رقم، فـ <code>read</code> بتحوّل <code>&quot;5&quot;</code> لـ 5."
+   },
+   {
+    "q": "عايز <code>read &quot;7&quot;</code> ترجّع Int صريح. تكتب إيه؟",
+    "o": [
+     "<code>read &quot;7&quot; Int</code>",
+     "<code>(Int) read &quot;7&quot;</code>",
+     "<code>read &quot;7&quot; :: Int</code>",
+     "<code>read Int &quot;7&quot;</code>"
+    ],
+    "a": 2,
+    "e": "بنستخدم <code>::</code> عشان نقول النوع اللي عايزينه."
+   },
+   {
+    "q": "ناتج <code>read &quot;10&quot; `div` read &quot;3&quot;</code> إيه؟",
+    "o": [
+     "3",
+     "3.33",
+     "\"3\"",
+     "error"
+    ],
+    "a": 0,
+    "e": "<code>div</code> محتاجة Integral، فالاتنين بيتقروا أرقام صحيحة و 10 div 3 = 3."
+   },
+   {
+    "q": "ناتج <code>[3] &gt; [2,100]</code> إيه؟",
+    "o": [
+     "True",
+     "False",
+     "error لأن الطول مختلف",
+     "EQ"
+    ],
+    "a": 0,
+    "e": "المقارنة زي القاموس: أول عنصر 3 > 2 فخلاص True، ومش بنبص على الباقي."
+   },
+   {
+    "q": "ناتج <code>&quot;cat&quot; &lt; &quot;car&quot;</code> إيه؟",
+    "o": [
+     "True",
+     "False",
+     "error",
+     "LT"
+    ],
+    "a": 1,
+    "e": "أول حرفين زي بعض، وبعدين <code>&#x27;t&#x27;</code> أكبر من <code>&#x27;r&#x27;</code>، يبقى \"cat\" أكبر، والناتج False."
+   },
+   {
+    "q": "ناتج <code>compare [1,2] [1,2,0]</code> إيه؟",
+    "o": [
+     "LT",
+     "EQ",
+     "GT",
+     "error"
+    ],
+    "a": 0,
+    "e": "الأولى خلصت والتانية لسه فيها عناصر، فالأقصر أصغر: LT."
+   },
+   {
+    "q": "عندنا:<pre>apply_twice :: (a -&gt; a) -&gt; a -&gt; a\napply_twice f x = f (f x)</pre>ناتج <code>apply_twice (+2) 5</code> إيه؟",
+    "o": [
+     "7",
+     "9",
+     "10",
+     "25"
+    ],
+    "a": 1,
+    "e": "(5 + 2) + 2 = 9."
+   },
+   {
+    "q": "عندنا:<pre>apply_twice :: (a -&gt; a) -&gt; a -&gt; a\napply_twice f x = f (f x)</pre>ناتج <code>apply_twice (*3) 2</code> إيه؟",
+    "o": [
+     "6",
+     "12",
+     "18",
+     "54"
+    ],
+    "a": 2,
+    "e": "2 * 3 = 6، وبعدين 6 * 3 = 18."
+   },
+   {
+    "q": "عندنا:<pre>apply_twice :: (a -&gt; a) -&gt; a -&gt; a\napply_twice f x = f (f x)</pre>ناتج <code>apply_twice tail [1,2,3,4]</code> إيه؟",
+    "o": [
+     "[2,3,4]",
+     "[3,4]",
+     "[4]",
+     "[1,2]"
+    ],
+    "a": 1,
+    "e": "كل <code>tail</code> بتشيل أول عنصر، ومرتين يبقى [3,4]."
+   },
+   {
+    "q": "عندنا:<pre>apply_twice :: (a -&gt; a) -&gt; a -&gt; a\napply_twice f x = f (f x)</pre>ناتج <code>apply_twice reverse [1,2,3]</code> إيه؟",
+    "o": [
+     "[3,2,1]",
+     "[1,2,3]",
+     "[]",
+     "error"
+    ],
+    "a": 1,
+    "e": "نقلبها مرتين فترجع زي ما كانت."
+   },
+   {
+    "q": "عندنا:<pre>apply_twice :: (a -&gt; a) -&gt; a -&gt; a\napply_twice f x = f (f x)</pre>ليه <code>apply_twice head [[1,2],[3]]</code> بتدّي error؟",
+    "o": [
+     "لأن الـ list فاضية",
+     "لأن head نوعها [a] -> a، والـ f لازم ترجّع نفس النوع اللي دخلها",
+     "لأن head مش function",
+     "مش بتدّي error"
+    ],
+    "a": 1,
+    "e": "<code>apply_twice</code> محتاجة <code>a -&gt; a</code>. <code>head</code> بتغيّر النوع من list لعنصر، فمينفعش نطبّقها تاني على الناتج."
+   },
+   {
+    "q": "ناتج <code>((+1) . (*2)) 5</code> إيه؟",
+    "o": [
+     "11",
+     "12",
+     "10",
+     "7"
+    ],
+    "a": 0,
+    "e": "الـ <code>.</code> بتنفّذ من اليمين: 5 * 2 = 10، وبعدين + 1 = 11."
+   },
+   {
+    "q": "ناتج <code>((*2) . (+1)) 5</code> إيه؟",
+    "o": [
+     "11",
+     "12",
+     "10",
+     "7"
+    ],
+    "a": 1,
+    "e": "5 + 1 = 6، وبعدين * 2 = 12. الترتيب فارق!"
+   },
+   {
+    "q": "ناتج <code>(tail . reverse) [1,2,3]</code> إيه؟",
+    "o": [
+     "[2,3]",
+     "[2,1]",
+     "[3,2]",
+     "[1,2]"
+    ],
+    "a": 1,
+    "e": "<code>reverse</code> الأول: [3,2,1]، وبعدين <code>tail</code>: [2,1]."
+   },
+   {
+    "q": "ناتج <code>(length . show) 12345</code> إيه؟",
+    "o": [
+     "5",
+     "12345",
+     "1",
+     "error"
+    ],
+    "a": 0,
+    "e": "<code>show 12345 = &quot;12345&quot;</code> وطوله 5."
+   },
+   {
+    "q": "الـ type بتاع <code>(.)</code> إيه؟",
+    "o": [
+     "(a -> b) -> (b -> c) -> a -> c",
+     "(b -> c) -> (a -> b) -> a -> c",
+     "a -> b -> c",
+     "(a -> a) -> a -> a"
+    ],
+    "a": 1,
+    "e": "الـ function اللي على الشمال بتاخد ناتج اللي على اليمين: <code>(f . g) x = f (g x)</code>."
+   },
+   {
+    "q": "ناتج <code>sum $ take 2 [5,6,7]</code> إيه؟",
+    "o": [
+     "18",
+     "11",
+     "5",
+     "error"
+    ],
+    "a": 1,
+    "e": "<code>$</code> زي قوس مفتوح لحد آخر السطر: <code>sum (take 2 [5,6,7]) = 5 + 6</code>."
+   },
+   {
+    "q": "إيه اللي بيحصل لو كتبنا <code>length show 1000</code> من غير أقواس ولا <code>$</code>؟",
+    "o": [
+     "4",
+     "1000",
+     "type error",
+     "0"
+    ],
+    "a": 2,
+    "e": "Haskell هتفهمها <code>length</code> واخدة argumentين: <code>show</code> و 1000. الصح <code>length $ show 1000</code>."
+   },
+   {
+    "q": "أنهي واحدة نفس <code>show (length [1,2,3])</code>؟",
+    "o": [
+     "<code>show length [1,2,3]</code>",
+     "<code>show $ length [1,2,3]</code>",
+     "<code>show . length [1,2,3]</code>",
+     "<code>$ show length [1,2,3]</code>"
+    ],
+    "a": 1,
+    "e": "<code>show . length [1,2,3]</code> غلط لأن <code>length [1,2,3]</code> بتتحسب الأول وتطلع رقم مش function. الصح كمان <code>(show . length) [1,2,3]</code>."
+   },
+   {
+    "q": "ناتج <code>(\\x -&gt; x * x) 7</code> إيه؟",
+    "o": [
+     "14",
+     "49",
+     "7",
+     "error"
+    ],
+    "a": 1,
+    "e": "الـ lambda بتاخد x وترجّع x * x، و 7 * 7 = 49."
+   },
+   {
+    "q": "ناتج <code>(\\x y -&gt; x * y + 1) 3 4</code> إيه؟",
+    "o": [
+     "13",
+     "15",
+     "8",
+     "12"
+    ],
+    "a": 0,
+    "e": "3 * 4 + 1 = 13."
+   },
+   {
+    "q": "عندنا:<pre>apply_twice :: (a -&gt; a) -&gt; a -&gt; a\napply_twice f x = f (f x)</pre>ناتج <code>apply_twice (\\x -&gt; 2 * x) 2</code> إيه؟",
+    "o": [
+     "4",
+     "8",
+     "16",
+     "6"
+    ],
+    "a": 1,
+    "e": "2 * 2 = 4، وبعدين 4 * 2 = 8."
+   },
+   {
+    "q": "عندنا:<pre>swap :: (a -&gt; b -&gt; c) -&gt; b -&gt; a -&gt; c\nswap f = \\x y -&gt; f y x</pre>ناتج <code>swap (-) 10 3</code> إيه؟",
+    "o": [
+     "7",
+     "-7",
+     "13",
+     "error"
+    ],
+    "a": 1,
+    "e": "<code>swap</code> بتبدّل الـ arguments: <code>3 - 10 = -7</code>."
+   },
+   {
+    "q": "عندنا:<pre>swap :: (a -&gt; b -&gt; c) -&gt; b -&gt; a -&gt; c\nswap f = \\x y -&gt; f y x</pre>ناتج <code>swap (++) &quot;a&quot; &quot;b&quot;</code> إيه؟",
+    "o": [
+     "\"ab\"",
+     "\"ba\"",
+     "\"a\"",
+     "error"
+    ],
+    "a": 1,
+    "e": "<code>&quot;b&quot; ++ &quot;a&quot; = &quot;ba&quot;</code>."
+   },
+   {
+    "q": "عندنا:<pre>f_that_adds_n :: Int -&gt; (Int -&gt; Int)\nf_that_adds_n n = \\x -&gt; x + n</pre>ناتج <code>(f_that_adds_n 5) 10</code> إيه؟",
+    "o": [
+     "5",
+     "10",
+     "15",
+     "50"
+    ],
+    "a": 2,
+    "e": "<code>f_that_adds_n 5</code> بترجّع function بتزوّد 5، ولما ندّيها 10 تبقى 15."
+   },
+   {
+    "q": "عندنا:<pre>add :: Int -&gt; Int -&gt; Int\nadd x y = x + y</pre>الـ type بتاع <code>add 3</code> إيه؟",
+    "o": [
+     "Int",
+     "Int -> Int",
+     "Int -> Int -> Int",
+     "error لأن ناقص argument"
+    ],
+    "a": 1,
+    "e": "Currying: لما ندّي argument واحد بس، بيرجعلنا function مستنية الباقي."
+   },
+   {
+    "q": "عندنا:<pre>mystery :: (a -&gt; a) -&gt; a -&gt; a\nmystery f input = (f . f . f) input</pre>ناتج <code>mystery (+10) 1</code> إيه؟",
+    "o": [
+     "11",
+     "21",
+     "31",
+     "1000"
+    ],
+    "a": 2,
+    "e": "بتطبّق f تلات مرات: 1 + 10 + 10 + 10 = 31."
+   },
+   {
+    "q": "عندنا:<pre>mystery2 :: (a -&gt; Int) -&gt; (a -&gt; Int) -&gt; a -&gt; Int\nmystery2 f g input = f input + g input</pre>ناتج <code>mystery2 length sum [1,2,3]</code> إيه؟",
+    "o": [
+     "3",
+     "6",
+     "9",
+     "error"
+    ],
+    "a": 2,
+    "e": "<code>length [1,2,3] + sum [1,2,3] = 3 + 6 = 9</code>."
+   },
+   {
+    "q": "عندنا:<pre>mystery3 :: (a -&gt; b -&gt; c) -&gt; a -&gt; b -&gt; c\nmystery3 f in1 in2 = in1 `f` in2</pre>ناتج <code>mystery3 div 20 6</code> إيه؟",
+    "o": [
+     "3",
+     "0",
+     "2",
+     "120"
+    ],
+    "a": 0,
+    "e": "<code>20 `div` 6 = 3</code>، يعني mystery3 بتطبّق f عادي على الاتنين."
+   },
+   {
+    "q": "ناتج <code>(\\f -&gt; f [1,2,3,4]) length</code> إيه؟",
+    "o": [
+     "[1,2,3,4]",
+     "4",
+     "10",
+     "error"
+    ],
+    "a": 1,
+    "e": "الـ lambda بتاخد function وتطبّقها على [1,2,3,4]، والـ function هنا <code>length</code>."
+   },
+   {
+    "q": "ناتج <code>drop 2 . drop 2 . drop 2 $ [1..10]</code> إيه؟",
+    "o": [
+     "[3..10]",
+     "[7,8,9,10]",
+     "[5..10]",
+     "error"
+    ],
+    "a": 1,
+    "e": "بنشيل 2 تلات مرات، يعني 6 عناصر، فيفضل [7,8,9,10]."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب:<pre>count_digits n = length show n</pre>وطلعله error. التصليح إيه؟",
+    "o": [
+     "count_digits n = length $ show n",
+     "count_digits n = show length n",
+     "count_digits n = length . show n",
+     "مفيش error"
+    ],
+    "a": 0,
+    "e": "من غير <code>$</code> أو أقواس، <code>length</code> بتاخد <code>show</code> نفسها كـ argument."
+   },
+   {
+    "q": "طالب كتب:<pre>second_elem list = head . tail list</pre>إيه المشكلة؟",
+    "o": [
+     "head مش function",
+     "tail list بتتحسب الأول وتطلع list، والـ . محتاجة function؛ الصح (head . tail) list أو head . tail بس من غير list",
+     "لازم نستخدم $ مكان .",
+     "مفيش مشكلة"
+    ],
+    "a": 1,
+    "e": "الـ function application أقوى من <code>.</code>. الحل: <code>second_elem = head . tail</code>."
+   },
+   {
+    "q": "طالب كتب:<pre>add_one = \\x -&gt; x + 1\nresult = add_one 1 2</pre>إيه اللي هيحصل؟",
+    "o": [
+     "result = 4",
+     "result = 2",
+     "error لأن add_one بتاخد argument واحد بس",
+     "result = 3"
+    ],
+    "a": 2,
+    "e": "الـ lambda فيها x بس، وإحنا بنديها اتنين."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود (تمارين المحاضرة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1.1) اكتبها تاني باستخدام <code>.</code>:<pre>sum_tail list = sum (tail list)</pre>",
+    "sol": "sum_tail = sum . tail\n\n-- أو: sum_tail list = (sum . tail) list"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 1.2) اكتبها تاني باستخدام <code>.</code>:<pre>third_head list = head (tail (tail list))</pre>",
+    "sol": "third_head = head . tail . tail"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 1.3) اكتبها تاني باستخدام <code>.</code>:<pre>length_middle list = length (tail (init list))</pre>",
+    "sol": "length_middle = length . tail . init"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2.1) اكتب anonymous function بتاخد <code>x</code> وترجّع <code>2*x + 1</code>. جرّبها بـ <code>let f = (your function) in f 5</code>",
+    "sol": "\\x -> 2*x + 1\n\n-- ghci> let f = (\\x -> 2*x + 1) in f 5\n-- 11"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2.2) اكتب anonymous function بتاخد <code>x</code> و <code>y</code> وترجّع <code>x^y</code>",
+    "sol": "\\x y -> x ^ y\n\n-- ghci> let f = (\\x y -> x ^ y) in f 2 10\n-- 1024"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2.3) اكتب anonymous function بتاخد <code>list</code> و <code>n</code> وترجّع العنصر رقم <code>2*n</code> في الـ list",
+    "sol": "\\list n -> list !! (2*n)\n\n-- ghci> let f = (\\list n -> list !! (2*n)) in f [10,20,30,40,50] 2\n-- 50"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) عندنا:<pre>apply_twice :: (a -&gt; a) -&gt; a -&gt; a\napply_twice f x = f (f x)</pre>استخدمها عشان تعمل <code>second_tail</code> اللي بترجّع الـ list من غير أول عنصرين.",
+    "sol": "second_tail :: [a] -> [a]\nsecond_tail = apply_twice tail\n\n-- second_tail [1,2,3,4] = [3,4]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) اكتب <code>without_last_4</code> اللي بتشيل آخر 4 عناصر من list. (تلميح: <code>reverse</code> و <code>drop</code>)",
+    "sol": "without_last_4 :: [a] -> [a]\nwithout_last_4 = reverse . drop 4 . reverse\n\n-- without_last_4 [1..10] = [1,2,3,4,5,6]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) اكتب <code>rotate_args</code> اللي بتاخد function <code>f</code> فيها 3 arguments <code>x y z</code> وترجّع function جديدة بتتصرف زي <code>f z x y</code>",
+    "sol": "rotate_args :: (a -> b -> c -> d) -> (b -> c -> a -> d)\nrotate_args f = \\x y z -> f z x y"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6 *) اكتب <code>apply_n :: (a -&gt; a) -&gt; Int -&gt; (a -&gt; a)</code> اللي بترجّع f متركّبة على نفسها n مرة.",
+    "sol": "apply_n :: (a -> a) -> Int -> (a -> a)\napply_n f 0 = \\x -> x\napply_n f n = f . apply_n f (n-1)\n\n-- apply_n (*2) 3 1 = 8"
+   }
+  ]
+ }
+];
+
+const KEY = "haskell-l13-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم where والـ recursion المعقد كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
