@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 14: Map and Filter</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 14 – Map and Filter</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 14 · Map and Filter</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "عندنا:<pre>map&#x27; :: (a -&gt; b) -&gt; [a] -&gt; [b]\nmap&#x27; _ []     = []\nmap&#x27; f (x:xs) = f x : map&#x27; f xs</pre>ناتج <code>map&#x27; even [1,2,3]</code> إيه؟",
+    "o": [
+     "[2]",
+     "True",
+     "[1,3]",
+     "[False,True,False]"
+    ],
+    "a": 3,
+    "e": "map بتطبّق even على كل عنصر لوحده: False، True، False."
+   },
+   {
+    "q": "ناتج <code>map length [&quot;hi&quot;, &quot;&quot;, &quot;abc&quot;]</code> إيه؟",
+    "o": [
+     "[2,0,3]",
+     "5",
+     "3",
+     "[\"hi\",\"abc\"]"
+    ],
+    "a": 0,
+    "e": "map بتطبّق length على كل string، والـ string الفاضي بيطلع مكانه 0 ومش بيتشال."
+   },
+   {
+    "q": "ناتج <code>map (*2) [1..5]</code> إيه؟",
+    "o": [
+     "[1,2,3,4,5,1,2,3,4,5]",
+     "[2,4,6,8,10]",
+     "[2,4,6,8]",
+     "30"
+    ],
+    "a": 1,
+    "e": "<code>(*2)</code> section بتضرب كل عنصر في 2."
+   },
+   {
+    "q": "ناتج <code>map (2^) [1,2,3]</code> إيه؟",
+    "o": [
+     "[2,4,8]",
+     "[3,4,5]",
+     "[1,4,9]",
+     "[2,2,2]"
+    ],
+    "a": 0,
+    "e": "<code>(2^) x = 2^x</code>، فبتطلع 2 و 4 و 8."
+   },
+   {
+    "q": "ناتج <code>map (^2) [1,2,3]</code> إيه؟",
+    "o": [
+     "[1,2,3]",
+     "[1,4,9]",
+     "[2,4,8]",
+     "[3,4,5]"
+    ],
+    "a": 1,
+    "e": "<code>(^2) x = x^2</code> يعني تربيع. مكان الرقم جوه القوس بيفرق."
+   },
+   {
+    "q": "ناتج <code>map reverse [&quot;ab&quot;, &quot;cde&quot;]</code> إيه؟",
+    "o": [
+     "\"edcba\"",
+     "[\"cde\",\"ab\"]",
+     "[\"ba\",\"edc\"]",
+     "[\"edc\",\"ba\"]"
+    ],
+    "a": 2,
+    "e": "reverse بتتطبّق على كل كلمة لوحدها، وترتيب الكلمات نفسه مابيتغيرش."
+   },
+   {
+    "q": "ناتج <code>map fst [(1,&#x27;a&#x27;), (2,&#x27;b&#x27;)]</code> إيه؟",
+    "o": [
+     "[1,2]",
+     "[(1,'a')]",
+     "\"ab\"",
+     "(1,2)"
+    ],
+    "a": 0,
+    "e": "fst بتجيب أول عنصر من كل tuple."
+   },
+   {
+    "q": "ناتج <code>map (drop 1) [&quot;the&quot;, &quot;fox&quot;]</code> إيه؟",
+    "o": [
+     "[\"t\",\"f\"]",
+     "\"hefox\"",
+     "[\"he\",\"ox\"]",
+     "[\"fox\"]"
+    ],
+    "a": 2,
+    "e": "<code>drop 1</code> function ناقصها الـ list، و map بتديها كل كلمة."
+   },
+   {
+    "q": "ناتج <code>map (\\(x, y) -&gt; x * y) [(2,3), (4,5)]</code> إيه؟",
+    "o": [
+     "[(6,20)]",
+     "26",
+     "[6,20]",
+     "[5,9]"
+    ],
+    "a": 2,
+    "e": "الـ lambda بتفك كل tuple لـ x و y وترجّع حاصل ضربهم."
+   },
+   {
+    "q": "ناتج <code>map (\\(_:y:_) -&gt; y) [&quot;cat&quot;, &quot;dog&quot;]</code> إيه؟",
+    "o": [
+     "error",
+     "\"cd\"",
+     "[\"at\",\"og\"]",
+     "\"ao\""
+    ],
+    "a": 3,
+    "e": "الـ pattern بيتجاهل أول حرف وياخد التاني. والناتج list of Char يعني String: \"ao\"."
+   },
+   {
+    "q": "ناتج <code>map (\\(_:y:_) -&gt; y) [&quot;hi&quot;, &quot;a&quot;]</code> إيه؟",
+    "o": [
+     "\"ia\"",
+     "\"i\"",
+     "\"i \"",
+     "error"
+    ],
+    "a": 3,
+    "e": "الكلمة \"a\" فيها حرف واحد بس، والـ pattern محتاج حرفين على الأقل، فبيحصل error وقت التشغيل."
+   },
+   {
+    "q": "ناتج <code>map (map (+1)) [[1], [2,3], []]</code> إيه؟",
+    "o": [
+     "[[2],[3,4],[]]",
+     "[[2],[3,4]]",
+     "error",
+     "[2,3,4]"
+    ],
+    "a": 0,
+    "e": "map جوه map: كل رقم بيزيد 1 والشكل بيفضل زي ما هو، والـ list الفاضية بتفضل فاضية."
+   },
+   {
+    "q": "بعد <code>import Data.Char</code>، ناتج <code>map (map toUpper) [&quot;hi&quot;, &quot;yo&quot;]</code> إيه؟",
+    "o": [
+     "\"HIYO\"",
+     "[\"HI\",\"YO\"]",
+     "[\"Hi\",\"Yo\"]",
+     "error"
+    ],
+    "a": 1,
+    "e": "map اللي جوه بتكبّر حروف كل كلمة، و map اللي بره بتعمل ده لكل كلمة."
+   },
+   {
+    "q": "لو <code>xs</code> فيها 7 عناصر، طول <code>map f xs</code> كام؟",
+    "o": [
+     "على حسب f",
+     "أقل من أو يساوي 7",
+     "ممكن أي رقم",
+     "7"
+    ],
+    "a": 3,
+    "e": "map عمرها ما بتزوّد ولا بتشيل عناصر: نفس الطول دايمًا."
+   },
+   {
+    "q": "نوع <code>map even</code> إيه؟",
+    "o": [
+     "a -> Bool",
+     "Integral a => [a] -> [a]",
+     "Integral a => [a] -> [Bool]",
+     "[Bool] -> [Bool]"
+    ],
+    "a": 2,
+    "e": "map ناقصها الـ list، و even بتحوّل a لـ Bool، فالناتج function من [a] لـ [Bool]."
+   },
+   {
+    "q": "عندنا:<pre>mystery list = map (`mod` 2) list</pre>ناتج <code>mystery [3,4,7]</code> إيه؟",
+    "o": [
+     "[1,0,1]",
+     "[3,7]",
+     "[1,2,3]",
+     "[0,1,0]"
+    ],
+    "a": 0,
+    "e": "باقي القسمة على 2: الفردي 1 والزوجي 0."
+   },
+   {
+    "q": "عندنا:<pre>mystery2 list = sum (map (\\_ -&gt; 1) list)</pre>الـ function دي بتعمل إيه؟",
+    "o": [
+     "بتحسب طول الـ list",
+     "بترجّع 1 دايمًا",
+     "بتحسب عدد الأرقام الفردية",
+     "بتجمع العناصر"
+    ],
+    "a": 0,
+    "e": "كل عنصر بيتحوّل لـ 1 وبعدين بنجمعهم، فده عدد العناصر: length متنكّرة."
+   },
+   {
+    "q": "عندنا:<pre>mystery3 list = map (\\x -&gt; [&#x27;a&#x27;..&#x27;z&#x27;] !! x) list</pre>ناتج <code>mystery3 [7,0]</code> إيه؟",
+    "o": [
+     "\"ga\"",
+     "error",
+     "\"ha\"",
+     "[7,0]"
+    ],
+    "a": 2,
+    "e": "كل رقم بيتحوّل للحرف اللي في مكانه في الأبجدية، والعدّ من صفر: 7 = h، و 0 = a."
+   },
+   {
+    "q": "عندنا:<pre>filter&#x27; :: (a -&gt; Bool) -&gt; [a] -&gt; [a]\nfilter&#x27; _ [] = []\nfilter&#x27; f (x:xs)\n    | f x       = x : rest\n    | otherwise = rest\n    where rest = filter&#x27; f xs</pre>ناتج <code>filter&#x27; even [3,4,6,7]</code> إيه؟",
+    "o": [
+     "2",
+     "[False,True,True,False]",
+     "[3,7]",
+     "[4,6]"
+    ],
+    "a": 3,
+    "e": "filter بتسيب بس العناصر اللي even بتقول عليها True."
+   },
+   {
+    "q": "ناتج <code>filter (&gt;=10) [8..12]</code> إيه؟",
+    "o": [
+     "[11,12]",
+     "[8,9]",
+     "[True,True,True]",
+     "[10,11,12]"
+    ],
+    "a": 3,
+    "e": "<code>(&gt;=10)</code> بتسيب 10 و 11 و 12."
+   },
+   {
+    "q": "ناتج <code>filter (\\x -&gt; length x &lt;= 2) [&quot;aaa&quot;, &quot;bb&quot;, &quot;c&quot;]</code> إيه؟",
+    "o": [
+     "[\"aaa\"]",
+     "[3,2,1]",
+     "[\"bb\",\"c\"]",
+     "2"
+    ],
+    "a": 2,
+    "e": "بنسيب الكلمات اللي طولها 2 أو أقل."
+   },
+   {
+    "q": "ناتج <code>filter (\\x -&gt; x `elem` &quot;aeiou&quot;) &quot;banana&quot;</code> إيه؟",
+    "o": [
+     "3",
+     "\"aaa\"",
+     "\"bnn\"",
+     "\"banana\""
+    ],
+    "a": 1,
+    "e": "بنسيب الحروف المتحركة بس."
+   },
+   {
+    "q": "ناتج <code>filter (\\x -&gt; x /= &#x27; &#x27;) &quot;to be&quot;</code> إيه؟",
+    "o": [
+     "\"tobe\"",
+     "\"to be\"",
+     "[\"to\",\"be\"]",
+     "\" \""
+    ],
+    "a": 0,
+    "e": "filter مبتقطّعش، بتختار حروف من نفس الـ string، فالمسافة بس اللي بتترمي."
+   },
+   {
+    "q": "ناتج <code>filter odd [2,4,6]</code> إيه؟",
+    "o": [
+     "[]",
+     "error",
+     "[2,4,6]",
+     "[False,False,False]"
+    ],
+    "a": 0,
+    "e": "ولا عنصر فردي، فالناتج list فاضية. وده عادي مع filter."
+   },
+   {
+    "q": "نوع <code>filter</code> إيه؟",
+    "o": [
+     "(a -> b) -> [a] -> [b]",
+     "(a -> Bool) -> [a] -> [a]",
+     "(a -> Bool) -> [a] -> [Bool]",
+     "Bool -> [a] -> [a]"
+    ],
+    "a": 1,
+    "e": "filter مبتغيّرش العناصر، فالناتج list من نفس النوع a."
+   },
+   {
+    "q": "ناتج <code>map (*10) (filter odd [1..6])</code> إيه؟",
+    "o": [
+     "[10,30,50]",
+     "[1,3,5]",
+     "[20,40,60]",
+     "[10,20,30,40,50,60]"
+    ],
+    "a": 0,
+    "e": "filter الأول (جوه القوس): 1 و 3 و 5، وبعدين نضرب في 10."
+   },
+   {
+    "q": "ناتج <code>filter (&gt;100) (map (^2) [1..12])</code> إيه؟",
+    "o": [
+     "[121,144]",
+     "[11,12]",
+     "[100,121,144]",
+     "[]"
+    ],
+    "a": 0,
+    "e": "نربّع الأول وبعدين نسيب اللي أكبر من 100: 121 و 144. و 100 نفسها مش أكبر من 100."
+   },
+   {
+    "q": "ناتج <code>map (^2) (filter (&gt;100) [1..12])</code> إيه؟",
+    "o": [
+     "[121,144]",
+     "error",
+     "[11,12]",
+     "[]"
+    ],
+    "a": 3,
+    "e": "هنا filter اشتغلت الأول على الأرقام 1..12، ومفيش ولا رقم أكبر من 100. الترتيب بيفرق!"
+   },
+   {
+    "q": "عندنا:<pre>mystery4 list = filter even list ++ filter odd list</pre>ناتج <code>mystery4 [1,2,3,4]</code> إيه؟",
+    "o": [
+     "[2,4,1,3]",
+     "[1,3,2,4]",
+     "[1,2,3,4]",
+     "[2,4]"
+    ],
+    "a": 0,
+    "e": "الزوجي الأول وبعدين الفردي."
+   },
+   {
+    "q": "عندنا:<pre>mystery5 list = map (\\(x, y) -&gt; x * y) (zip list [0..])</pre>ناتج <code>mystery5 [5,5,5]</code> إيه؟",
+    "o": [
+     "[0,0,0]",
+     "[5,10,15]",
+     "[0,5,10]",
+     "[5,5,5]"
+    ],
+    "a": 2,
+    "e": "zip بتلزق كل عنصر برقم مكانه 0 و 1 و 2، وبعدين نضرب."
+   },
+   {
+    "q": "عندنا:<pre>mystery6 list1 list2 =\n    let\n        filtered = filter (&lt; length list2) list1\n    in\n        map (\\x -&gt; list2 !! x) filtered</pre>ناتج <code>mystery6 [2,9,0] &quot;abc&quot;</code> إيه؟",
+    "o": [
+     "error",
+     "\"c?a\"",
+     "\"ca\"",
+     "\"abc\""
+    ],
+    "a": 2,
+    "e": "الـ index 9 أكبر من الطول فبيترمي، و 2 بتجيب c و 0 بتجيب a."
+   },
+   {
+    "q": "ناتج <code>length (filter even (map (+1) [1..5]))</code> إيه؟",
+    "o": [
+     "3",
+     "[2,4,6]",
+     "2",
+     "5"
+    ],
+    "a": 0,
+    "e": "map (+1) بتدّي [2,3,4,5,6]، والزوجي فيها 2 و 4 و 6، يعني 3."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب عايز يكعّب كل عنصر وكتب:<pre>cube list = map (3^) list</pre>النتيجة طلعت غلط. التصليح إيه؟",
+    "o": [
+     "الكود صح",
+     "cube list = map (^3) list",
+     "cube list = map 3^ list",
+     "cube list = filter (^3) list"
+    ],
+    "a": 1,
+    "e": "<code>(3^) x = 3^x</code> مش تكعيب. لازم الرقم بعد العلامة: <code>(^3)</code>."
+   },
+   {
+    "q": "طالب عايز يقسم كل عنصر على 2 وكتب:<pre>div2 list = map (2/) list</pre>التصليح إيه؟",
+    "o": [
+     "الكود صح",
+     "div2 list = map (div 2) list",
+     "div2 list = filter (/2) list",
+     "div2 list = map (/2) list"
+    ],
+    "a": 3,
+    "e": "<code>(2/) x = 2/x</code> يعني 2 على x. الصح <code>(/2)</code>."
+   },
+   {
+    "q": "طالب كتب:<pre>evens list = map even list</pre>وكان عايز يرجّع الأرقام الزوجية نفسها. التصليح إيه؟",
+    "o": [
+     "الكود صح",
+     "evens list = map (filter even) list",
+     "evens list = filter even list",
+     "evens list = even (map list)"
+    ],
+    "a": 2,
+    "e": "map even بترجّع Bools. اللي بيختار عناصر هو filter."
+   },
+   {
+    "q": "طالب كتب:<pre>upper_words ws = map toUpper ws</pre>و ws من نوع [String]. طلعله type error. التصليح إيه؟",
+    "o": [
+     "upper_words ws = toUpper (map ws)",
+     "upper_words ws = filter toUpper ws",
+     "upper_words ws = map toUpper (concat ws)",
+     "upper_words ws = map (map toUpper) ws"
+    ],
+    "a": 3,
+    "e": "toUpper بتشتغل على Char، فمحتاجين map جوه map: واحدة للكلمات وواحدة للحروف."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود (تمارين المحاضرة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) استخدم <code>map</code> واكتب <code>cube list</code> اللي بتكعّب كل عنصر في الـ list.",
+    "sol": "cube :: [Int] -> [Int]\ncube list = map (^3) list\n\n-- ghci> cube [1,2,3]\n-- [1,8,27]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) استخدم <code>map</code> واكتب <code>div2 list</code> اللي بتاخد list of floats وتقسم كل عنصر على 2.",
+    "sol": "div2 :: [Float] -> [Float]\ndiv2 list = map (/2) list\n\n-- ghci> div2 [1.0, 5.0]\n-- [0.5,2.5]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) استخدم <code>filter</code> واكتب <code>only_div3</code> اللي بترجّع الأرقام اللي بتقبل القسمة على 3 بس.",
+    "sol": "only_div3 :: [Int] -> [Int]\nonly_div3 list = filter (\\x -> x `mod` 3 == 0) list\n\n-- ghci> only_div3 [1..10]\n-- [3,6,9]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) استخدم <code>filter</code> واكتب <code>only_lower_case</code> اللي بتاخد string وترجّع الحروف الصغيرة بس.",
+    "sol": "import Data.Char\n\nonly_lower_case :: String -> String\nonly_lower_case str = filter isLower str\n\n-- ghci> only_lower_case \"Hello World\"\n-- \"elloorld\""
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) استخدم <code>filter</code> واكتب <code>no_letters</code> اللي بترجّع الحروف اللي مش letters (لا upper ولا lower case).",
+    "sol": "import Data.Char\n\nno_letters :: String -> String\nno_letters str = filter (\\c -> not (isUpper c || isLower c)) str\n\n-- ghci> no_letters \"a1 B2!\"\n-- \"1 2!\""
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6) استخدم <code>map</code> و <code>filter</code> واكتب <code>cubes_lt1000</code> اللي بترجّع مكعبات العناصر، بس المكعبات الأقل من 1000.",
+    "sol": "cubes_lt1000 :: [Int] -> [Int]\ncubes_lt1000 list = filter (<1000) (map (^3) list)\n\n-- ghci> cubes_lt1000 [5,9,10,12]\n-- [125,729]\n\n-- ولو قصدك العناصر نفسها أقل من 1000:\n-- cubes_lt1000' list = map (^3) (filter (<1000) list)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 7) اكتب <code>sum_gt100 :: [[Int]] -&gt; [[Int]]</code> اللي بترجّع الـ sub-lists اللي مجموعها أكبر من 100.",
+    "sol": "sum_gt100 :: [[Int]] -> [[Int]]\nsum_gt100 list = filter (\\xs -> sum xs > 100) list\n\n-- ghci> sum_gt100 [[50,60], [1,2], [101]]\n-- [[50,60],[101]]"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) اكتب <code>double_list</code> و <code>square_list</code> بـ <code>map</code> في سطر واحد لكل واحدة.",
+    "sol": "double_list list = map (*2) list\nsquare_list list = map (\\x -> x * x) list"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) اكتب <code>drop_odds</code> بـ <code>filter</code> بدل الـ recursion.",
+    "sol": "drop_odds :: [Int] -> [Int]\ndrop_odds list = filter even list"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) اكتب <code>lengths</code> اللي بتاخد list of strings وترجّع طول كل كلمة، بس للكلمات اللي طولها أكبر من 3.",
+    "sol": "lengths :: [String] -> [Int]\nlengths ws = map length (filter (\\w -> length w > 3) ws)\n\n-- ghci> lengths [\"the\", \"quick\", \"brown\", \"fox\"]\n-- [5,5]"
+   }
+  ]
+ }
+];
+
+const KEY = "haskell-l14-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
