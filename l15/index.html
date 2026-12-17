@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 15: Fold</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 15 – Fold</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 15 · Fold</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "عندنا:<pre>foldr&#x27; :: (a -&gt; b -&gt; b) -&gt; b -&gt; [a] -&gt; b\nfoldr&#x27; _ init []     = init\nfoldr&#x27; f init (x:xs) = f x (foldr&#x27; f init xs)</pre>ناتج <code>foldr&#x27; (+) 0 [1,2,3,4]</code> إيه؟",
+    "o": [
+     "[1,2,3,4]",
+     "24",
+     "10",
+     "0"
+    ],
+    "a": 2,
+    "e": "1 + (2 + (3 + (4 + 0))) = 10."
+   },
+   {
+    "q": "عندنا:<pre>foldr&#x27; :: (a -&gt; b -&gt; b) -&gt; b -&gt; [a] -&gt; b\nfoldr&#x27; _ init []     = init\nfoldr&#x27; f init (x:xs) = f x (foldr&#x27; f init xs)</pre>ناتج <code>foldr&#x27; (*) 1 [1,2,3,4]</code> إيه؟",
+    "o": [
+     "1",
+     "0",
+     "10",
+     "24"
+    ],
+    "a": 3,
+    "e": "1 * (2 * (3 * (4 * 1))) = 24."
+   },
+   {
+    "q": "ناتج <code>foldr (*) 0 [5,6,7]</code> إيه؟",
+    "o": [
+     "0",
+     "error",
+     "18",
+     "210"
+    ],
+    "a": 0,
+    "e": "القيمة الابتدائية 0 بتتضرب في الآخر في كل حاجة، فالناتج دايمًا 0."
+   },
+   {
+    "q": "عايز تكتب <code>product&#x27; list = foldr (*) ??? list</code>. تحط إيه مكان ???",
+    "o": [
+     "1",
+     "True",
+     "0",
+     "[]"
+    ],
+    "a": 0,
+    "e": "1 هو الرقم اللي مبيغيّرش حاجة في الضرب."
+   },
+   {
+    "q": "عايز تكتب <code>all&#x27; list = foldr (&amp;&amp;) ??? list</code> اللي بترجّع True لو كل العناصر True. تحط إيه مكان ???",
+    "o": [
+     "False",
+     "[]",
+     "True",
+     "0"
+    ],
+    "a": 2,
+    "e": "True هي اللي مبتغيّرش حاجة مع &&. لو حطيت False الناتج هيبقى False دايمًا."
+   },
+   {
+    "q": "عايز تكتب <code>any&#x27; list = foldr (||) ??? list</code> اللي بترجّع True لو أي عنصر True. تحط إيه مكان ???",
+    "o": [
+     "True",
+     "[]",
+     "False",
+     "1"
+    ],
+    "a": 2,
+    "e": "False هي اللي مبتغيّرش حاجة مع ||. لو حطيت True الناتج هيبقى True دايمًا."
+   },
+   {
+    "q": "في <code>foldr (\\x acc -&gt; acc + x) 0 [1,2,3,4]</code>، أول قيمة جديدة للـ acc بعد init بتبقى كام؟",
+    "o": [
+     "4",
+     "0",
+     "1",
+     "10"
+    ],
+    "a": 0,
+    "e": "foldr بتبدأ من آخر الـ list (اليمين)، فأول عنصر بيتعامل معاه هو 4: 0 + 4 = 4."
+   },
+   {
+    "q": "ناتج <code>foldr (\\x acc -&gt; acc - x) 10 [1,2,3]</code> إيه؟",
+    "o": [
+     "16",
+     "4",
+     "-4",
+     "8"
+    ],
+    "a": 1,
+    "e": "10 - 3 = 7، 7 - 2 = 5، 5 - 1 = 4. يعني 10 ناقص المجموع."
+   },
+   {
+    "q": "ناتج <code>foldr (\\x acc -&gt; if x &gt; 2 then acc + x else acc) 0 [1,5,2,4]</code> إيه؟",
+    "o": [
+     "12",
+     "9",
+     "11",
+     "2"
+    ],
+    "a": 1,
+    "e": "بس 5 و 4 أكبر من 2، ومجموعهم 9."
+   },
+   {
+    "q": "عندنا:<pre>length&#x27; list = foldr (\\_ acc -&gt; acc + 1) 0 list</pre>ناتج <code>length&#x27; &quot;haskell&quot;</code> إيه؟",
+    "o": [
+     "7",
+     "\"haskell\"",
+     "0",
+     "1"
+    ],
+    "a": 0,
+    "e": "كل حرف بيزوّد 1 على الـ acc، والكلمة فيها 7 حروف."
+   },
+   {
+    "q": "عندنا:<pre>count_ones list =\n    foldr (\\ x acc -&gt; if x == 1 then acc + 1 else acc) 0 list</pre>ناتج <code>count_ones [1,2,1,1,3]</code> إيه؟",
+    "o": [
+     "1",
+     "3",
+     "5",
+     "8"
+    ],
+    "a": 1,
+    "e": "الرقم 1 موجود 3 مرات."
+   },
+   {
+    "q": "ناتج <code>foldr (++) [] [&quot;a&quot;, &quot;big&quot;, &quot;bad&quot;]</code> إيه؟",
+    "o": [
+     "\"abigbad\"",
+     "[\"a\",\"big\",\"bad\"]",
+     "\"badbiga\"",
+     "3"
+    ],
+    "a": 0,
+    "e": "دي concat: بتلزق الـ strings بنفس ترتيبها."
+   },
+   {
+    "q": "عندنا:<pre>mystery list = foldr (\\x acc -&gt; acc+(x/2)) 0 list</pre>ناتج <code>mystery [2,4,6]</code> إيه؟",
+    "o": [
+     "6.0",
+     "12.0",
+     "3.0",
+     "[1.0,2.0,3.0]"
+    ],
+    "a": 0,
+    "e": "بتجمع نص كل عنصر، يعني نص المجموع: 12 / 2 = 6.0."
+   },
+   {
+    "q": "عندنا:<pre>mystery2 list = foldr (\\x acc -&gt; x : x : acc) [] list</pre>ناتج <code>mystery2 [1,2,3]</code> إيه؟",
+    "o": [
+     "[3,3,2,2,1,1]",
+     "[1,1,2,2,3,3]",
+     "[1,2,3,1,2,3]",
+     "[2,4,6]"
+    ],
+    "a": 1,
+    "e": "كل عنصر بيتحط مرتين قدام الـ acc، والترتيب بيفضل زي ما هو."
+   },
+   {
+    "q": "عندنا:<pre>mystery3 list =\n    let f = (\\x acc -&gt; if x `mod` 2 == 0\n                       then x+acc\n                       else acc)\n    in foldr f 0 list</pre>ناتج <code>mystery3 [1,2,3,4,5,6]</code> إيه؟",
+    "o": [
+     "9",
+     "21",
+     "12",
+     "3"
+    ],
+    "a": 2,
+    "e": "بتجمع الأرقام الزوجية بس: 2 + 4 + 6 = 12."
+   },
+   {
+    "q": "في النوع <code>foldr :: (a -&gt; b -&gt; b) -&gt; b -&gt; [a] -&gt; b</code>، الـ b بيمثّل إيه؟",
+    "o": [
+     "لازم يبقى نفس a",
+     "نوع عناصر الـ list",
+     "نوع الـ function",
+     "نوع الـ accumulator والناتج"
+    ],
+    "a": 3,
+    "e": "a نوع عناصر الـ list، و b نوع الـ acc والـ init والناتج النهائي."
+   },
+   {
+    "q": "عندنا:<pre>sum_of_lengths list =\n    foldr (\\x acc -&gt; acc + length x) 0 list</pre>ناتج <code>sum_of_lengths [&quot;one&quot;, &quot;two&quot;, &quot;three&quot;]</code> إيه؟",
+    "o": [
+     "[3,3,5]",
+     "\"onetwothree\"",
+     "3",
+     "11"
+    ],
+    "a": 3,
+    "e": "3 + 3 + 5 = 11. الـ list فيها strings والناتج رقم."
+   },
+   {
+    "q": "عندنا:<pre>to_csv list =\n    foldr (\\x acc -&gt; show x ++ &quot;,&quot; ++ acc) &quot;&quot; list</pre>ناتج <code>to_csv [1,2,3]</code> إيه؟",
+    "o": [
+     "[\"1\",\"2\",\"3\"]",
+     "\",1,2,3\"",
+     "\"1,2,3\"",
+     "\"1,2,3,\""
+    ],
+    "a": 3,
+    "e": "كل رقم بيتحط بعده فاصلة، حتى آخر واحد، فبتطلع فاصلة زيادة في الآخر."
+   },
+   {
+    "q": "الـ list نوعها <code>[Bool]</code>. نوع ناتج <code>foldr (\\x acc -&gt; if x then acc + 1 else acc) 0 list</code> إيه؟",
+    "o": [
+     "Bool",
+     "[Bool]",
+     "رقم",
+     "مش هتشتغل"
+    ],
+    "a": 2,
+    "e": "الـ acc بيبدأ بـ 0 وبيزيد 1، فهو رقم. foldr تقدر تغيّر النوع."
+   },
+   {
+    "q": "عندنا:<pre>foldr1&#x27; _ []     = error &quot;empty list&quot;\nfoldr1&#x27; _ [x]    = x\nfoldr1&#x27; f (x:xs) = f x (foldr1&#x27; f xs)</pre>ناتج <code>foldr1&#x27; (+) [1,2,3,4,5]</code> إيه؟",
+    "o": [
+     "15",
+     "14",
+     "error",
+     "0"
+    ],
+    "a": 0,
+    "e": "foldr1 بتبدأ بآخر عنصر (5) بدل init، والمجموع 15."
+   },
+   {
+    "q": "ناتج <code>foldr1 (+) []</code> إيه؟",
+    "o": [
+     "[]",
+     "0",
+     "error",
+     "1"
+    ],
+    "a": 2,
+    "e": "foldr1 محتاجة عنصر واحد على الأقل تبدأ بيه، فالـ list الفاضية بتدّي error."
+   },
+   {
+    "q": "نوع foldr1 هو <code>(a -&gt; a -&gt; a) -&gt; [a] -&gt; a</code>. ده معناه إيه؟",
+    "o": [
+     "foldr1 تقدر تحوّل list of Int لـ String",
+     "foldr1 مبتشتغلش على أرقام",
+     "foldr1 بتاخد init",
+     "الـ acc لازم يبقى نفس نوع عناصر الـ list"
+    ],
+    "a": 3,
+    "e": "الـ acc بيبدأ بعنصر من الـ list، فلازم يكون نفس النوع."
+   },
+   {
+    "q": "عندنا:<pre>maximum&#x27; list =\n    foldr1 (\\ x acc -&gt; if x &gt; acc then x else acc) list</pre>ناتج <code>maximum&#x27; [3,9,2,7]</code> إيه؟",
+    "o": [
+     "7",
+     "3",
+     "21",
+     "9"
+    ],
+    "a": 3,
+    "e": "الأكبر بيفضل في الـ acc لحد الآخر: 9."
+   },
+   {
+    "q": "عندنا:<pre>foldr1&#x27; _ []     = error &quot;empty list&quot;\nfoldr1&#x27; _ [x]    = x\nfoldr1&#x27; f (x:xs) = f x (foldr1&#x27; f xs)</pre>ناتج <code>foldr1&#x27; (-) [10,4,1]</code> إيه؟",
+    "o": [
+     "error",
+     "5",
+     "7",
+     "-15"
+    ],
+    "a": 2,
+    "e": "10 - (4 - 1) = 10 - 3 = 7."
+   },
+   {
+    "q": "ليه <code>foldr (\\x acc -&gt; if x &gt; acc then x else acc) 0</code> ممكن تدّي إجابة غلط لـ maximum؟",
+    "o": [
+     "لأنها بطيئة",
+     "لأنها بتمشي من اليمين",
+     "لو كل الأرقام سالبة الناتج هيطلع 0",
+     "مفيش مشكلة"
+    ],
+    "a": 2,
+    "e": "الـ 0 مش من الـ list. على [-5,-2] هتطلع 0. foldr1 بتبدأ بعنصر حقيقي."
+   },
+   {
+    "q": "أنهي واحدة بتساوي <code>foldr (+) 0 [1,2,3]</code>؟",
+    "o": [
+     "3 + 2 + 1",
+     "1 + (2 + (3 + 0))",
+     "((0 + 1) + 2) + 3",
+     "0"
+    ],
+    "a": 1,
+    "e": "foldr بتحط الأقواس على اليمين."
+   },
+   {
+    "q": "ناتج <code>foldr (/) 1 [1,2,3,4]</code> إيه؟",
+    "o": [
+     "0.0416",
+     "24.0",
+     "0.375",
+     "2.5"
+    ],
+    "a": 2,
+    "e": "1 / (2 / (3 / (4 / 1))) = 0.375."
+   },
+   {
+    "q": "ناتج <code>foldl (/) 1 [1,2,3,4]</code> تقريبًا إيه؟",
+    "o": [
+     "0.375",
+     "24.0",
+     "0.0416",
+     "1.0"
+    ],
+    "a": 2,
+    "e": "((((1 / 1) / 2) / 3) / 4) = 1/24 ≈ 0.0416."
+   },
+   {
+    "q": "ناتج <code>foldl (-) 10 [1,2,3]</code> إيه؟",
+    "o": [
+     "8",
+     "16",
+     "-8",
+     "4"
+    ],
+    "a": 3,
+    "e": "((10 - 1) - 2) - 3 = 4."
+   },
+   {
+    "q": "ناتج <code>foldr (-) 10 [1,2,3]</code> إيه؟",
+    "o": [
+     "-8",
+     "-4",
+     "4",
+     "8"
+    ],
+    "a": 0,
+    "e": "1 - (2 - (3 - 10)) = 1 - (2 - (-7)) = 1 - 9 = -8."
+   },
+   {
+    "q": "مع أنهي عملية ممكن foldr و foldl يدّوا نتيجتين مختلفتين؟",
+    "o": [
+     "(-)",
+     "(*)",
+     "(+)",
+     "(&&)"
+    ],
+    "a": 0,
+    "e": "الطرح الترتيب فيه بيفرق، أما الجمع والضرب و && لأ."
+   },
+   {
+    "q": "في foldl، الـ lambda بتاخد الـ arguments بأنهي ترتيب؟",
+    "o": [
+     "\\x acc -> ...",
+     "\\acc -> ...",
+     "مش فارقة",
+     "\\acc x -> ..."
+    ],
+    "a": 3,
+    "e": "foldl :: (b -> a -> b) -> b -> [a] -> b، فالـ acc الأول وبعدين x."
+   },
+   {
+    "q": "عندنا:<pre>reverse_list list = foldl (\\ acc x -&gt; x : acc) [] list</pre>ناتج <code>reverse_list [1,2,3]</code> إيه؟",
+    "o": [
+     "[3,2,1]",
+     "[1,1,2,2,3,3]",
+     "[1,2,3]",
+     "error"
+    ],
+    "a": 0,
+    "e": "كل عنصر جديد من الشمال بيتحط قدام الـ acc، فالـ list بتتقلب."
+   },
+   {
+    "q": "ناتج <code>foldl (\\acc x -&gt; acc ++ [x * 2]) [] [1,2,3]</code> إيه؟",
+    "o": [
+     "[1,2,3,2,4,6]",
+     "[6,4,2]",
+     "[2,4,6]",
+     "12"
+    ],
+    "a": 2,
+    "e": "كل عنصر بيتحط في آخر الـ acc، فالترتيب بيفضل زي ما هو."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب عايز يجمع الـ list وكتب:<pre>my_sum list = foldr (+) 1 list</pre>الناتج طالع زيادة 1. التصليح إيه؟",
+    "o": [
+     "my_sum list = foldr (+) 0 list",
+     "الكود صح",
+     "my_sum list = foldl (+) 1 list",
+     "my_sum list = foldr (*) 1 list"
+    ],
+    "a": 0,
+    "e": "القيمة الابتدائية للجمع لازم تبقى 0."
+   },
+   {
+    "q": "طالب كتب reverse بـ foldl كده:<pre>rev list = foldl (\\x acc -&gt; x : acc) [] list</pre>وطلع type error. ليه؟",
+    "o": [
+     "في foldl الـ lambda بتاخد acc الأول: \\acc x -> x : acc",
+     "لازم foldr",
+     "x : acc غلط، لازم acc ++ x",
+     "الـ init لازم يبقى 0"
+    ],
+    "a": 0,
+    "e": "في foldl ترتيب الـ arguments مقلوب: acc وبعدين x."
+   },
+   {
+    "q": "طالب عايز أصغر عنصر وكتب:<pre>my_min list = foldr (\\x acc -&gt; if x &lt; acc then x else acc) 0 list</pre>على [3,5,7] طلعت 0. التصليح إيه؟",
+    "o": [
+     "استخدم foldl",
+     "استخدم > بدل <",
+     "حط 1 بدل 0",
+     "my_min list = foldr1 (\\x acc -> if x < acc then x else acc) list"
+    ],
+    "a": 3,
+    "e": "الـ 0 مش من الـ list. foldr1 بتبدأ بعنصر حقيقي."
+   },
+   {
+    "q": "طالب عايز يعدّ الأرقام الفردية وكتب:<pre>count_odds list = foldr (\\x acc -&gt; if odd x then acc + x else acc) 0 list</pre>على [1,3,4] طلعت 4 بدل 2. التصليح إيه؟",
+    "o": [
+     "acc + 1 بدل acc + x",
+     "foldr1 بدل foldr",
+     "even بدل odd",
+     "init يبقى 1"
+    ],
+    "a": 0,
+    "e": "عايز تعدّ مش تجمع، فكل رقم فردي يزوّد 1."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود (تمارين المحاضرة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) استخدم <code>foldr</code> واكتب <code>odd_sum list</code> اللي بتجمع كل الأرقام الفردية في الـ list.",
+    "sol": "odd_sum list = foldr (\\x acc -> if odd x then acc + x else acc) 0 list\n\n-- ghci> odd_sum [1,2,3,4,5]\n-- 9"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) استخدم <code>foldr</code> واكتب <code>count_odds list</code> اللي بترجّع عدد الأرقام الفردية.",
+    "sol": "count_odds list = foldr (\\x acc -> if odd x then acc + 1 else acc) 0 list\n\n-- ghci> count_odds [1,2,3,4,5]\n-- 3"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) استخدم <code>foldr</code> واكتب <code>triple list</code> اللي بتكرّر كل عنصر 3 مرات.",
+    "sol": "triple list = foldr (\\x acc -> x : x : x : acc) [] list\n\n-- ghci> triple [1,2]\n-- [1,1,1,2,2,2]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) استخدم <code>foldr</code> و <code>reverse</code> واكتب <code>concat_reverse_strings</code> بحيث <code>concat_reverse_strings [&quot;one&quot;,&quot;two&quot;,&quot;three&quot;] = &quot;eno owt eerht&quot;</code>.",
+    "sol": "concat_reverse_strings list =\n    foldr (\\x acc -> reverse x ++ \" \" ++ acc) \"\" list\n-- \"eno owt eerht \"  (مسافة زيادة في الآخر)\n\n-- من غير المسافة الزيادة:\nconcat_reverse_strings' list =\n    foldr1 (\\x acc -> x ++ \" \" ++ acc) (map reverse list)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) استخدم <code>foldr1</code> واكتب <code>minimum&#x27; list</code> اللي بترجّع أصغر عنصر.",
+    "sol": "minimum' list = foldr1 (\\x acc -> if x < acc then x else acc) list\n\n-- ghci> minimum' [4,2,8]\n-- 2"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6) اكتب <code>reverse</code> باستخدام <code>foldr</code> بدل <code>foldl</code>.",
+    "sol": "reverse' list = foldr (\\x acc -> acc ++ [x]) [] list\n\n-- ghci> reverse' [1,2,3]\n-- [3,2,1]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 7) استخدم <code>foldr</code> واكتب <code>make_palindrome str</code> اللي بترجّع <code>str ++ reverse str</code>. مثلًا <code>make_palindrome &quot;abc&quot; = &quot;abccba&quot;</code>.",
+    "sol": "make_palindrome str = foldr (\\x acc -> x : acc ++ [x]) \"\" str\n\n-- 'c' : \"\" ++ \"c\"     = \"cc\"\n-- 'b' : \"cc\" ++ \"b\"   = \"bccb\"\n-- 'a' : \"bccb\" ++ \"a\" = \"abccba\""
+   },
+   {
+    "code": true,
+    "q": "(زيادة) استخدم <code>foldr</code> واكتب <code>any&#x27; list</code> اللي بترجّع True لو أي عنصر في list of Bool بـ True.",
+    "sol": "any' list = foldr (||) False list\n\n-- ghci> any' [False, True, False]\n-- True"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) استخدم <code>foldr</code> واكتب <code>my_map f list</code> اللي بتعمل نفس شغل map.",
+    "sol": "my_map f list = foldr (\\x acc -> f x : acc) [] list\n\n-- ghci> my_map (*2) [1,2,3]\n-- [2,4,6]"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) استخدم <code>foldr</code> واكتب <code>my_filter p list</code> اللي بتعمل نفس شغل filter.",
+    "sol": "my_filter p list = foldr (\\x acc -> if p x then x : acc else acc) [] list\n\n-- ghci> my_filter even [1..6]\n-- [2,4,6]"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l15-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
