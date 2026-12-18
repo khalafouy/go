@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 16: More Higher Order Functions</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 16 – More Higher Order Functions</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 16 · More Higher Order Functions</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "ناتج <code>scanr (+) 0 [1,2,3]</code> إيه؟",
+    "o": [
+     "[6,5,3,0]",
+     "[0,1,3,6]",
+     "[0,3,5,6]",
+     "6"
+    ],
+    "a": 0,
+    "e": "scanr بتطلّع الـ acc عند كل خطوة من اليمين: 0، 3، 5، 6، ومترتبة من الشمال [6,5,3,0]."
+   },
+   {
+    "q": "ناتج <code>scanl (+) 0 [1,2,3]</code> إيه؟",
+    "o": [
+     "6",
+     "[0,1,3,6]",
+     "[6,5,3,0]",
+     "[1,3,6]"
+    ],
+    "a": 1,
+    "e": "scanl من الشمال: 0، 0+1=1، 1+2=3، 3+3=6."
+   },
+   {
+    "q": "ناتج <code>scanl1 (+) [1,2,3]</code> إيه؟",
+    "o": [
+     "[6,5,3]",
+     "[0,1,3,6]",
+     "[1,3,6]",
+     "6"
+    ],
+    "a": 2,
+    "e": "scanl1 مفيهاش init، فبتبدأ بأول عنصر."
+   },
+   {
+    "q": "ناتج <code>scanr (*) 1 [1,2,3,4]</code> إيه؟",
+    "o": [
+     "[1,1,2,6,24]",
+     "[24,12,4,1]",
+     "[24,24,12,4,1]",
+     "24"
+    ],
+    "a": 2,
+    "e": "من اليمين: 1، 4، 12، 24، 24."
+   },
+   {
+    "q": "عندنا:<pre>scanr&#x27; :: (a -&gt; b -&gt; b) -&gt; b -&gt; [a] -&gt; [b]\nscanr&#x27; _ init [] = [init]\nscanr&#x27; f init (x:xs) =\n    let recursed = scanr&#x27; f init xs\n        new = f x (head recursed)\n    in new : recursed</pre>ناتج <code>scanr&#x27; (+) 0 []</code> إيه؟",
+    "o": [
+     "error",
+     "0",
+     "[]",
+     "[0]"
+    ],
+    "a": 3,
+    "e": "الـ base case بيرجّع list فيها init بس."
+   },
+   {
+    "q": "أول عنصر في ناتج <code>scanr f init list</code> بيساوي إيه دايمًا؟",
+    "o": [
+     "<code>init</code>",
+     "<code>foldr f init list</code>",
+     "<code>foldl f init list</code>",
+     "<code>head list</code>"
+    ],
+    "a": 1,
+    "e": "scanr بتطلّع كل خطوات foldr، والخطوة الأخيرة (ناتج foldr) بتبقى في الأول."
+   },
+   {
+    "q": "في <code>scanl :: (b -&gt; a -&gt; b) -&gt; b -&gt; [a] -&gt; [b]</code>، الـ lambda بتاخد الـ arguments بأنهي ترتيب؟",
+    "o": [
+     "<code>\\ x acc -&gt;</code>",
+     "<code>\\ x -&gt;</code>",
+     "<code>\\ acc x -&gt;</code>",
+     "مش فارقة"
+    ],
+    "a": 2,
+    "e": "زي foldl: الـ acc الأول وبعدين العنصر."
+   },
+   {
+    "q": "عندنا:<pre>fib_pairs n = scanl (\\ (a, b) _ -&gt; (b, a + b)) (0, 1) [1..n]\nfib_to_n n = map fst (fib_pairs n)</pre>ناتج <code>fib_to_n 5</code> إيه؟",
+    "o": [
+     "[1,1,2,3,5]",
+     "[(0,1),(1,1),(1,2),(2,3),(3,5),(5,8)]",
+     "[0,1,1,2,3,5]",
+     "[0,1,1,2,3]"
+    ],
+    "a": 2,
+    "e": "fib_pairs 5 فيها 6 أزواج، و map fst بتاخد أول رقم من كل واحد."
+   },
+   {
+    "q": "عندنا:<pre>mystery list = scanl (\\ acc x -&gt; 2*x + acc) 0 list</pre>ناتج <code>mystery [1,2,3]</code> إيه؟",
+    "o": [
+     "12",
+     "[0,1,3,6]",
+     "[2,4,6]",
+     "[0,2,6,12]"
+    ],
+    "a": 3,
+    "e": "مجموع تراكمي لضعف العناصر، والـ init بيطلع في الأول."
+   },
+   {
+    "q": "عندنا:<pre>mystery2 list = scanl1 (\\ acc x -&gt; max acc x) list</pre>ناتج <code>mystery2 [2,5,1,7,3]</code> إيه؟",
+    "o": [
+     "[7,7,7,7,3]",
+     "[7]",
+     "[2,5,5,7,7]",
+     "[2,5,1,7,3]"
+    ],
+    "a": 2,
+    "e": "أكبر رقم شفناه لحد كل نقطة."
+   },
+   {
+    "q": "عندنا:<pre>mystery3 list = foldr (\\ x (a, b) -&gt;\n    if x `elem` &quot;aeiou&quot; then (x:a, b) else (a, x:b))\n  (&quot;&quot;, &quot;&quot;) list</pre>ناتج <code>mystery3 &quot;banana&quot;</code> إيه؟",
+    "o": [
+     "(\"aaa\",\"bnn\")",
+     "\"aaabnn\"",
+     "(\"bnn\",\"aaa\")",
+     "(\"aaa\",\"nnb\")"
+    ],
+    "a": 0,
+    "e": "الحروف المتحركة في الأول، والساكنة في التاني، بنفس الترتيب."
+   },
+   {
+    "q": "عندنا:<pre>takeWhile&#x27; :: (a -&gt; Bool) -&gt; [a] -&gt; [a]\ntakeWhile&#x27; _ [] = []\ntakeWhile&#x27; f (x:xs)\n    | f x       = x : takeWhile&#x27; f xs\n    | otherwise = []</pre>ناتج <code>takeWhile&#x27; (&lt;3) [1,2,3,1,2]</code> إيه؟",
+    "o": [
+     "[]",
+     "[3,1,2]",
+     "[1,2,1,2]",
+     "[1,2]"
+    ],
+    "a": 3,
+    "e": "بتقف عند أول عنصر مش بيحقق الشرط (3)، حتى لو بعده عناصر بتحققه."
+   },
+   {
+    "q": "ناتج <code>filter (&lt;3) [1,2,3,1,2]</code> مقارنة بـ <code>takeWhile (&lt;3) [1,2,3,1,2]</code>؟",
+    "o": [
+     "الاتنين [1,2]",
+     "filter: [1,2,1,2] و takeWhile: [1,2]",
+     "الاتنين [1,2,1,2]",
+     "filter: [1,2] و takeWhile: [1,2,1,2]"
+    ],
+    "a": 1,
+    "e": "filter بتكمّل على كل الـ list، takeWhile بتقف عند أول False."
+   },
+   {
+    "q": "عندنا:<pre>dropWhile&#x27; :: (a -&gt; Bool) -&gt; [a] -&gt; [a]\ndropWhile&#x27; _ [] = []\ndropWhile&#x27; f (x:xs)\n    | f x       = dropWhile&#x27; f xs\n    | otherwise = x:xs</pre>ناتج <code>dropWhile&#x27; even [2,4,5,6]</code> إيه؟",
+    "o": [
+     "[5]",
+     "[5,6]",
+     "[6]",
+     "[2,4]"
+    ],
+    "a": 1,
+    "e": "بترمي 2 و 4، وتقف عند 5 وترجّعه هو والباقي."
+   },
+   {
+    "q": "ناتج <code>dropWhile (`elem` [&#x27;a&#x27;..&#x27;z&#x27;]) &quot;smallBIG&quot;</code> إيه؟",
+    "o": [
+     "\"small\"",
+     "\"\"",
+     "\"BIG\"",
+     "\"smallBIG\""
+    ],
+    "a": 2,
+    "e": "بترمي الحروف الصغيرة لحد أول حرف كبير."
+   },
+   {
+    "q": "أي list <code>xs</code> وأي شرط <code>p</code>، <code>takeWhile p xs ++ dropWhile p xs</code> بيساوي إيه؟",
+    "o": [
+     "<code>reverse xs</code>",
+     "<code>filter p xs</code>",
+     "<code>xs</code>",
+     "<code>[]</code>"
+    ],
+    "a": 2,
+    "e": "الاتنين بيقسموا الـ list عند نفس النقطة."
+   },
+   {
+    "q": "عندنا:<pre>split_words &quot;&quot; = []\nsplit_words string =\n  let first = takeWhile (/=&#x27; &#x27;) string\n      up_to_space = dropWhile (/=&#x27; &#x27;) string\n      after_space = dropWhile (==&#x27; &#x27;) up_to_space\n  in first : split_words after_space</pre>ناتج <code>split_words &quot;hi  there&quot;</code> إيه؟",
+    "o": [
+     "[\"hi\",\"there\"]",
+     "[\"hi there\"]",
+     "[\"h\",\"i\",\"t\"]",
+     "[\"hi\",\"\",\"there\"]"
+    ],
+    "a": 0,
+    "e": "after_space بترمي كل المسافات، فمفيش كلمة فاضية."
+   },
+   {
+    "q": "ناتج <code>words &quot;  a   b &quot;</code> إيه؟",
+    "o": [
+     "[\"a\",\"b\"]",
+     "[\"a b\"]",
+     "[\"\",\"a\",\"b\",\"\"]",
+     "\"ab\""
+    ],
+    "a": 0,
+    "e": "words بتتجاهل المسافات الزيادة."
+   },
+   {
+    "q": "عندنا:<pre>zipWith&#x27; :: (a -&gt; b -&gt; c) -&gt; [a] -&gt; [b] -&gt; [c]\nzipWith&#x27; _ [] _ = []\nzipWith&#x27; _ _ [] = []\nzipWith&#x27; f (x:xs) (y:ys) = f x y : zipWith&#x27; f xs ys</pre>ناتج <code>zipWith&#x27; (+) [1,2,3] [10,20]</code> إيه؟",
+    "o": [
+     "error",
+     "[11,22,3]",
+     "[11,22,13]",
+     "[11,22]"
+    ],
+    "a": 3,
+    "e": "بتقف عند الـ list الأقصر."
+   },
+   {
+    "q": "ناتج <code>zipWith (*) [2,3,4,5] [0..]</code> إيه؟",
+    "o": [
+     "[0,2,6,12]",
+     "error: infinite list",
+     "[2,6,12,20]",
+     "[0,3,8,15]"
+    ],
+    "a": 3,
+    "e": "كل عنصر في مكانه، و zipWith بتقف عند الأقصر فالـ list اللا نهائية مش مشكلة."
+   },
+   {
+    "q": "ناتج <code>concat (zipWith (\\ x y -&gt; x : y : []) &quot;ab&quot; &quot;12&quot;)</code> إيه؟",
+    "o": [
+     "[\"a1\",\"b2\"]",
+     "\"12ab\"",
+     "\"ab12\"",
+     "\"a1b2\""
+    ],
+    "a": 3,
+    "e": "zipWith بتعمل [\"a1\",\"b2\"] و concat بتلزقهم."
+   },
+   {
+    "q": "عندنا:<pre>any&#x27; f xs = or $ map f xs</pre>ناتج <code>any&#x27; even [1,3,5]</code> إيه؟",
+    "o": [
+     "True",
+     "False",
+     "[False,False,False]",
+     "error"
+    ],
+    "a": 1,
+    "e": "مفيش ولا عنصر زوجي."
+   },
+   {
+    "q": "عندنا:<pre>all&#x27; f xs = and $ map f xs</pre>ناتج <code>all&#x27; (&gt;0) [3,1,2]</code> إيه؟",
+    "o": [
+     "False",
+     "True",
+     "[True,True,True]",
+     "3"
+    ],
+    "a": 1,
+    "e": "كل العناصر أكبر من صفر."
+   },
+   {
+    "q": "عندنا:<pre>mystery4 list = takeWhile (`elem` [&#x27;0&#x27;..&#x27;9&#x27;]) list</pre>ناتج <code>mystery4 &quot;42abc7&quot;</code> إيه؟",
+    "o": [
+     "\"\"",
+     "\"42\"",
+     "\"abc\"",
+     "\"427\""
+    ],
+    "a": 1,
+    "e": "بتاخد الأرقام من الأول وتقف عند أول حرف مش رقم."
+   },
+   {
+    "q": "عندنا:<pre>mystery5 str1 str2 = [head str1] ++ show (length str2)\nmystery6 list = zipWith mystery5 list list</pre>ناتج <code>mystery6 [&quot;cat&quot;,&quot;go&quot;]</code> إيه؟",
+    "o": [
+     "[\"c2\",\"g3\"]",
+     "[\"c3\",\"g2\"]",
+     "[\"cat3\",\"go2\"]",
+     "\"c3g2\""
+    ],
+    "a": 1,
+    "e": "أول حرف في كل كلمة ومعاه طولها."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب <code>prefix_product list = scanl (*) 1 list</code> وعايز <code>prefix_product [1,2,3,4] = [1,2,6,24]</code>. الناتج طالع <code>[1,1,2,6,24]</code>. التصليح؟",
+    "o": [
+     "الكود صح",
+     "prefix_product list = scanl (*) 0 list",
+     "prefix_product list = scanr (*) 1 list",
+     "prefix_product list = scanl1 (*) list"
+    ],
+    "a": 3,
+    "e": "scanl1 مبتحطش init زيادة في الأول."
+   },
+   {
+    "q": "طالب كتب <code>prefixes str = scanl (\\ acc x -&gt; acc ++ x) &quot;&quot; str</code> وطلع type error. ليه؟",
+    "o": [
+     "لازم x : acc",
+     "x حرف، لازم acc ++ [x]",
+     "لازم scanr",
+     "الـ init لازم يبقى []"
+    ],
+    "a": 1,
+    "e": "++ محتاجة list على الناحيتين، و x حرف واحد."
+   },
+   {
+    "q": "طالب كتب <code>after c list = tail (dropWhile (/=c) list)</code>. إيه اللي ممكن يحصل؟",
+    "o": [
+     "بيرجّع اللي قبل c",
+     "error لو c مش موجودة في الـ list",
+     "مفيش مشكلة",
+     "بيرجّع c نفسها"
+    ],
+    "a": 1,
+    "e": "dropWhile هترجّع فاضية، و tail على فاضية error. الأحسن drop 1."
+   },
+   {
+    "q": "طالب عايز يشيل المسافات اللي في أول string وكتب <code>remove_spaces str = takeWhile (==&#x27; &#x27;) str</code>. التصليح؟",
+    "o": [
+     "remove_spaces str = takeWhile (/=' ') str",
+     "الكود صح",
+     "remove_spaces str = filter (==' ') str",
+     "remove_spaces str = dropWhile (==' ') str"
+    ],
+    "a": 3,
+    "e": "عايزين نشيل مش ناخد، يعني dropWhile."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود (تمارين المحاضرة)",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) اكتب <code>prefix_product</code> اللي بترجّع حاصل ضرب كل بداية. مثلًا <code>prefix_product [1,2,3,4] = [1,2,6,24]</code>.",
+    "sol": "prefix_product list = scanl1 (*) list\n\n-- ghci> prefix_product [1,2,3,4]\n-- [1,2,6,24]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) اكتب <code>prefixes</code> اللي بترجّع كل بدايات string. مثلًا <code>prefixes &quot;abc&quot; = [&quot;&quot;,&quot;a&quot;,&quot;ab&quot;,&quot;abc&quot;]</code>.",
+    "sol": "prefixes str = scanl (\\ acc x -> acc ++ [x]) \"\" str\n\n-- ghci> prefixes \"abc\"\n-- [\"\",\"a\",\"ab\",\"abc\"]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) من غير ما تبص على الـ Prelude، اكتب <code>scanr1&#x27;</code> اللي بتعمل نفس شغل <code>scanr1</code>.",
+    "sol": "scanr1' :: (a -> a -> a) -> [a] -> [a]\nscanr1' _ []  = []\nscanr1' _ [x] = [x]\nscanr1' f (x:xs) =\n    let recursed = scanr1' f xs\n    in  f x (head recursed) : recursed\n\n-- ghci> scanr1' (+) [1,2,3]\n-- [6,5,3]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) اكتب <code>remove_spaces</code> اللي بتشيل المسافات اللي في أول string.",
+    "sol": "remove_spaces str = dropWhile (==' ') str\n\n-- ghci> remove_spaces \"   hi there\"\n-- \"hi there\""
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) اكتب <code>up_to c list</code> اللي بترجّع العناصر اللي قبل أول ظهور لـ c.",
+    "sol": "up_to c list = takeWhile (/=c) list\n\n-- ghci> up_to 3 [1,2,4,3,5]\n-- [1,2,4]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6) اكتب <code>after c list</code> اللي بترجّع العناصر اللي بعد أول ظهور لـ c.",
+    "sol": "after c list = drop 1 (dropWhile (/=c) list)\n\n-- ghci> after 3 [1,2,3,4,5]\n-- [4,5]\n-- drop 1 أأمن من tail لو c مش موجودة"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 7) اكتب <code>divide_lists l1 l2</code> اللي بتقسم كل عنصر في l1 على اللي قصاده في l2.",
+    "sol": "divide_lists l1 l2 = zipWith div l1 l2\n\n-- ghci> divide_lists [10,9,8] [2,3,4]\n-- [5,3,2]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 8 ★) استخدم <code>reverse</code> و <code>scanr</code> واكتب <code>scanl&#x27;</code>.",
+    "sol": "scanl' f init list =\n    reverse (scanr (\\ x acc -> f acc x) init (reverse list))\n\n-- ghci> scanl' (+) 0 [1,2,3]\n-- [0,1,3,6]"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) استخدم <code>zipWith</code> واكتب <code>interleave str1 str2</code> بحيث <code>interleave &quot;abc&quot; &quot;123&quot; = &quot;a1b2c3&quot;</code>.",
+    "sol": "interleave str1 str2 = concat (zipWith (\\ x y -> [x, y]) str1 str2)"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) استخدم <code>takeWhile</code> و <code>dropWhile</code> واكتب <code>split_words</code> اللي بتقسم جملة لكلمات.",
+    "sol": "split_words \"\" = []\nsplit_words string =\n  let first = takeWhile (/=' ') string\n      up_to_space = dropWhile (/=' ') string\n      after_space = dropWhile (==' ') up_to_space\n  in first : split_words after_space\n\n-- ghci> split_words \"one two   three\"\n-- [\"one\",\"two\",\"three\"]"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l16-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
