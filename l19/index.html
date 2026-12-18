@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 19: Parameterised Custom Types</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 19 – Parameterised Custom Types</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 19 · Parameterised Custom Types</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "عندنا <code>data Point a = Point a a</code>. أنهي واحد مش هيشتغل؟",
+    "o": [
+     "Point 1 2",
+     "Point True False",
+     "Point \"a\" \"b\"",
+     "Point 1 \"hi\""
+    ],
+    "a": 3,
+    "e": "الخانتين لازم من نفس النوع a."
+   },
+   {
+    "q": "نوع <code>Point &#x27;x&#x27; &#x27;y&#x27;</code> لو <code>data Point a = Point a a</code>؟",
+    "o": [
+     "Point Char",
+     "Point String",
+     "Char",
+     "Point a"
+    ],
+    "a": 0,
+    "e": "a = Char"
+   },
+   {
+    "q": "عندنا:<pre>data Things a b c = Things a b c deriving (Show)\nfirst_thing (Things x _ _) = x</pre>نوع <code>first_thing</code> إيه؟",
+    "o": [
+     "Things a b c -> b",
+     "Things a b c -> a",
+     "Things -> a",
+     "a -> Things a b c"
+    ],
+    "a": 1,
+    "e": "بترجّع أول خانة، نوعها a."
+   },
+   {
+    "q": "نوع <code>Nothing</code> إيه؟",
+    "o": [
+     "a",
+     "Nothing",
+     "Maybe a",
+     "Maybe ()"
+    ],
+    "a": 2,
+    "e": "Nothing ممكن تبقى Maybe أي حاجة."
+   },
+   {
+    "q": "نوع <code>Just [True]</code> إيه؟",
+    "o": [
+     "Maybe [Bool]",
+     "Maybe Bool",
+     "[Maybe Bool]",
+     "Just [Bool]"
+    ],
+    "a": 0,
+    "e": "الـ a هنا [Bool]."
+   },
+   {
+    "q": "عندنا:<pre>safe_head []    = Nothing\nsafe_head (x:_) = Just x</pre>ناتج <code>safe_head &quot;abc&quot;</code> إيه؟",
+    "o": [
+     "Nothing",
+     "Just \"a\"",
+     "'a'",
+     "Just 'a'"
+    ],
+    "a": 3,
+    "e": "أول عنصر جوه Just."
+   },
+   {
+    "q": "ناتج <code>case [] of { (x:_) -&gt; x; [] -&gt; 0 }</code> إيه؟",
+    "o": [
+     "error",
+     "Nothing",
+     "[]",
+     "0"
+    ],
+    "a": 3,
+    "e": "الـ list فاضية فبتطابق الحالة التانية."
+   },
+   {
+    "q": "ناتج <code>(case 3 of 3 -&gt; 10) + (case &#x27;a&#x27; of _ -&gt; 5)</code> إيه؟",
+    "o": [
+     "10",
+     "error",
+     "8",
+     "15"
+    ],
+    "a": 3,
+    "e": "case expression ليها قيمة: 10 + 5."
+   },
+   {
+    "q": "ليه <code>filter (/=Nothing)</code> محتاجة <code>Eq a</code>؟",
+    "o": [
+     "عشان Nothing رقم",
+     "عشان /= بتقارن قيم Maybe a، وده محتاج مقارنة اللي جوه",
+     "عشان filter دايمًا محتاجة Eq",
+     "مش محتاجة"
+    ],
+    "a": 1,
+    "e": "Eq (Maybe a) محتاجة Eq a."
+   },
+   {
+    "q": "عندنا:<pre>safe_head []    = Nothing\nsafe_head (x:_) = Just x\nsafe_get_heads list =\n  let mapped = map safe_head list\n      filtered = filter (/=Nothing) mapped\n      unjust = (\\x -&gt; case x of Just a -&gt; a)\n  in map unjust filtered</pre>ناتج <code>safe_get_heads [[5,6],[],[7]]</code> إيه؟",
+    "o": [
+     "[Just 5, Just 7]",
+     "[5,0,7]",
+     "[5,6,7]",
+     "[5,7]"
+    ],
+    "a": 3,
+    "e": "الفاضية بتطلع Nothing وبتتشال."
+   },
+   {
+    "q": "عندنا:<pre>mystery x 0 = Nothing\nmystery x y = Just (div x y)</pre>ناتج <code>mystery 7 2</code> إيه؟",
+    "o": [
+     "Nothing",
+     "Just 3.5",
+     "3",
+     "Just 3"
+    ],
+    "a": 3,
+    "e": "div بتقرّب لتحت."
+   },
+   {
+    "q": "عندنا:<pre>mystery x 0 = Nothing\nmystery x y = Just (div x y)</pre>ناتج <code>mystery 7 0</code> إيه؟",
+    "o": [
+     "Nothing",
+     "Just 0",
+     "error",
+     "Just Infinity"
+    ],
+    "a": 0,
+    "e": "القسمة على صفر بترجّع Nothing."
+   },
+   {
+    "q": "عندنا:<pre>mystery3 (Just x) (Just y) = Just (x+y)\nmystery3 _ _ = Nothing</pre>ناتج <code>mystery3 (Just 4) Nothing</code> إيه؟",
+    "o": [
+     "Nothing",
+     "error",
+     "4",
+     "Just 4"
+    ],
+    "a": 0,
+    "e": "لو أي واحد Nothing الناتج Nothing."
+   },
+   {
+    "q": "امتى نستخدم Maybe بدل exceptions؟",
+    "o": [
+     "عمرنا ما نستخدمها",
+     "لما الـ function ممكن تفشل لبعض الـ inputs في كود pure",
+     "لما السيرفر مش بيرد",
+     "لما ملف مش موجود"
+    ],
+    "a": 1,
+    "e": "الـ exceptions للـ IO والأحداث الغير متوقعة."
+   },
+   {
+    "q": "نوع <code>Right &#x27;b&#x27;</code> إيه؟",
+    "o": [
+     "Either Char Char",
+     "Either a Char",
+     "Right Char",
+     "Either Char b"
+    ],
+    "a": 1,
+    "e": "Right بتحدد النوع التاني بس."
+   },
+   {
+    "q": "عندنا:<pre>is_left (Left _) = True\nis_left _        = False</pre>ناتج <code>map is_left [Right 1, Left &#x27;a&#x27;, Right 2]</code> إيه؟",
+    "o": [
+     "['a']",
+     "error",
+     "[False,True,False]",
+     "[True,False,True]"
+    ],
+    "a": 2,
+    "e": "Left بس بترجّع True."
+   },
+   {
+    "q": "ليه ينفع <code>[Left &quot;one&quot;, Right 2]</code> تبقى list؟",
+    "o": [
+     "عشان String رقم",
+     "عشان Haskell بتسمح بأنواع مختلفة في list",
+     "مش هتشتغل",
+     "عشان الاتنين نوعهم Either String Integer"
+    ],
+    "a": 3,
+    "e": "كل العناصر من نفس النوع Either."
+   },
+   {
+    "q": "عندنا:<pre>square (Left x)  = Left (x ** 2)\nsquare (Right x) = Right (x ^ 2)</pre>ناتج <code>square (Right 3)</code> إيه؟",
+    "o": [
+     "Right 6",
+     "9",
+     "Left 9.0",
+     "Right 9"
+    ],
+    "a": 3,
+    "e": "Right بيستخدم ^."
+   },
+   {
+    "q": "في Haskell، المتعارف عليه في <code>Either</code> للأخطاء إيه؟",
+    "o": [
+     "Left و Right نفس الحاجة",
+     "Right للخطأ و Left للقيمة",
+     "مفيش اصطلاح",
+     "Left للخطأ و Right للقيمة الصح"
+    ],
+    "a": 3,
+    "e": "Right = صح."
+   },
+   {
+    "q": "نوع <code>is_nothing x = case x of { Just _ -&gt; False; Nothing -&gt; True }</code> إيه؟",
+    "o": [
+     "Maybe a -> Bool",
+     "Maybe Bool -> Bool",
+     "a -> Bool",
+     "Maybe a -> Maybe Bool"
+    ],
+    "a": 0,
+    "e": "بتاخد Maybe أي حاجة."
+   },
+   {
+    "q": "نوع <code>half (Left x) = Left (x / 2); half (Right x) = Right (x `div` 2)</code> الأعم إيه؟",
+    "o": [
+     "Either a b -> Either a b",
+     "Num a => Either a a -> Either a a",
+     "(Fractional a, Integral b) => Either a b -> Either a b",
+     "Either Float Int -> Either Float Int"
+    ],
+    "a": 2,
+    "e": "/ محتاجة Fractional و div محتاجة Integral."
+   },
+   {
+    "q": "عندنا:<pre>safe_tail []     = Nothing\nsafe_tail (_:xs) = Just xs</pre>ناتج <code>safe_tail [9]</code> إيه؟",
+    "o": [
+     "[]",
+     "Nothing",
+     "Just 9",
+     "Just []"
+    ],
+    "a": 3,
+    "e": "tail لـ list فيها عنصر واحد هو []."
+   },
+   {
+    "q": "عندنا:<pre>safe_tail []     = Nothing\nsafe_tail (_:xs) = Just xs</pre>ناتج <code>map safe_tail [[1,2],[]]</code> إيه؟",
+    "o": [
+     "[Just [2]]",
+     "[Just [2],Nothing]",
+     "[[2],[]]",
+     "Nothing"
+    ],
+    "a": 1,
+    "e": "safe_tail على كل عنصر."
+   },
+   {
+    "q": "أنهي pattern بيمسك تاني عنصر في list؟",
+    "o": [
+     "[_, y]",
+     "(y:_)",
+     "(_:y:_)",
+     "(_:_:y)"
+    ],
+    "a": 2,
+    "e": "[_, y] بيمسك list فيها عنصرين بالظبط بس."
+   },
+   {
+    "q": "ناتج <code>1 / 0 :: Float</code> في Haskell إيه؟",
+    "o": [
+     "Infinity",
+     "Nothing",
+     "error",
+     "0"
+    ],
+    "a": 0,
+    "e": "عشان كده one_over لازم تشيّك على الصفر بنفسها."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب <code>data FourThings a = FourThings a a a a</code> والمطلوب كل خانة أي نوع. التصليح؟",
+    "o": [
+     "type FourThings = (a,a,a,a)",
+     "data FourThings a b c d = FourThings a b c d",
+     "الكود صح",
+     "data FourThings = FourThings a b c d"
+    ],
+    "a": 1,
+    "e": "لازم متغير لكل خانة، وكلهم يتكتبوا بعد اسم النوع."
+   },
+   {
+    "q": "طالب كتب <code>middle_two :: FourThings a b c d -&gt; (a, b)</code>. التصليح؟",
+    "o": [
+     "-> (b, c)",
+     "-> (c, b)",
+     "-> (a, d)",
+     "الكود صح"
+    ],
+    "a": 0,
+    "e": "الخانات اللي في النص نوعها b و c."
+   },
+   {
+    "q": "طالب كتب <code>tails :: [[a]] -&gt; [[a]]</code> واستخدم <code>filter (/=Nothing)</code> وطلع error. ليه؟",
+    "o": [
+     "لازم Maybe في الناتج",
+     "ناقص Eq a =>",
+     "لازم map الأول",
+     "filter مبتشتغلش مع Maybe"
+    ],
+    "a": 1,
+    "e": "المقارنة بـ /= محتاجة Eq a."
+   },
+   {
+    "q": "طالب كتب <code>one_over xs = Just (sum (map (1/) xs))</code> وقال إن الصفر هيدّي error. إيه الصح؟",
+    "o": [
+     "هيدّي exception",
+     "الكود صح وهيرجع Nothing",
+     "هيرجع 0",
+     "1/0 بيطلع Infinity، فلازم نشيّك على الصفر بنفسنا"
+    ],
+    "a": 3,
+    "e": "Float مش بيدّي error في القسمة على صفر."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) اعمل <code>FourThings</code> بـ constructor واحد فيه أربع خانات، كل خانة أي نوع.",
+    "sol": "data FourThings a b c d = FourThings a b c d\n  deriving (Show)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2 و 3) اكتب <code>middle_two</code> ونوعها.",
+    "sol": "middle_two :: FourThings a b c d -> (b, c)\nmiddle_two (FourThings _ b c _) = (b, c)\n\n-- ghci> middle_two (FourThings 1 2 3 4)\n-- (2,3)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) اعمل <code>ThreeSameThings</code> بتلات خانات من نفس النوع.",
+    "sol": "data ThreeSameThings a = ThreeSameThings a a a\n  deriving (Show)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) اكتب <code>safe_tail :: [a] -&gt; Maybe [a]</code>.",
+    "sol": "safe_tail []     = Nothing\nsafe_tail (_:xs) = Just xs"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6) اكتب <code>safe_tails :: [[a]] -&gt; [Maybe [a]]</code>.",
+    "sol": "safe_tails :: [[a]] -> [Maybe [a]]\nsafe_tails xs = map safe_tail xs"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 7) استخدم safe_tails واكتب <code>tails :: Eq a =&gt; [[a]] -&gt; [[a]]</code>.",
+    "sol": "tails :: Eq a => [[a]] -> [[a]]\ntails xs =\n  let ts = filter (/=Nothing) (safe_tails xs)\n      unjust (Just x) = x\n  in map unjust ts\n\n-- ghci> tails [[1,2],[],[3]]\n-- [[2],[]]"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 8) استخدم case واكتب <code>second_head :: [a] -&gt; a</code>.",
+    "sol": "second_head :: [a] -> a\nsecond_head xs = case xs of\n  (_:y:_) -> y\n  _       -> error \"too short\""
+   },
+   {
+    "code": true,
+    "q": "(تمرين 9) استخدم case و safe_tail واكتب <code>is_empty :: [a] -&gt; Bool</code>.",
+    "sol": "is_empty :: [a] -> Bool\nis_empty xs = case safe_tail xs of\n  Nothing -> True\n  Just _  -> False"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 10) اكتب <code>one_over :: [Float] -&gt; Maybe Float</code>.",
+    "sol": "one_over :: [Float] -> Maybe Float\none_over xs\n  | 0 `elem` xs = Nothing\n  | otherwise   = Just (sum (map (1/) xs))\n\n-- ghci> one_over [1,2,4]\n-- Just 1.75"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>safe_div :: Int -&gt; Int -&gt; Either String Int</code> ترجّع رسالة خطأ لو القسمة على صفر (بالاصطلاح الصح: Left للخطأ).",
+    "sol": "safe_div :: Int -> Int -> Either String Int\nsafe_div _ 0 = Left \"division by zero\"\nsafe_div x y = Right (x `div` y)"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l19-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
