@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 17: Higher Order Programming Examples</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 17 – Higher Order Programming Examples</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 17 · Higher Order Programming Examples</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "ناتج <code>lines &quot;a b\\nc\\n&quot;</code> إيه؟",
+    "o": [
+     "[\"a b\",\"c\"]",
+     "[\"a b\",\"c\",\"\"]",
+     "[\"a\",\"b\",\"c\"]",
+     "\"a b c\""
+    ],
+    "a": 0,
+    "e": "lines بتقطع عند \\n بس، مش عند المسافات."
+   },
+   {
+    "q": "ناتج <code>unlines [&quot;x&quot;,&quot;y&quot;]</code> إيه؟",
+    "o": [
+     "\"x\\ny\"",
+     "\"x y\"",
+     "\"x\\ny\\n\"",
+     "\"xy\""
+    ],
+    "a": 2,
+    "e": "unlines بتحط \\n بعد كل سطر، حتى الأخير."
+   },
+   {
+    "q": "ناتج <code>(map words . lines) &quot;a 1\\nb 2&quot;</code> إيه؟",
+    "o": [
+     "[\"a\",\"1\",\"b\",\"2\"]",
+     "[\"a 1\",\"b 2\"]",
+     "[[\"a 1\"],[\"b 2\"]]",
+     "[[\"a\",\"1\"],[\"b\",\"2\"]]"
+    ],
+    "a": 3,
+    "e": "lines الأول، وبعدين words على كل سطر."
+   },
+   {
+    "q": "عندنا:<pre>average :: [String] -&gt; Float\naverage [student, a1, a2, a3, ct] =\n  (read a1 + read a2 + read a3 + read ct) / 4</pre>ناتج <code>average [&quot;x&quot;,&quot;10&quot;,&quot;20&quot;,&quot;30&quot;,&quot;40&quot;]</code> إيه؟",
+    "o": [
+     "25.0",
+     "100.0",
+     "20.0",
+     "error"
+    ],
+    "a": 0,
+    "e": "(10+20+30+40)/4 = 25.0"
+   },
+   {
+    "q": "عندنا:<pre>average :: [String] -&gt; Float\naverage [student, a1, a2, a3, ct] =\n  (read a1 + read a2 + read a3 + read ct) / 4</pre>إيه اللي يحصل لو كتبنا <code>average [&quot;x&quot;,&quot;10&quot;,&quot;20&quot;]</code>؟",
+    "o": [
+     "error: Non-exhaustive patterns",
+     "15.0",
+     "0.0",
+     "7.5"
+    ],
+    "a": 0,
+    "e": "الـ pattern محتاج 5 عناصر بالظبط."
+   },
+   {
+    "q": "ليه <code>read a1</code> في average بيرجّع رقم مش string؟",
+    "o": [
+     "عشان read دايمًا بترجّع Int",
+     "عشان a1 رقم أصلًا",
+     "عشان نوع average بيقول الناتج Float، فـ Haskell بتستنتج النوع",
+     "مش بيرجّع رقم"
+    ],
+    "a": 2,
+    "e": "النوع اللي فوق بيحدد read هتحوّل لإيه."
+   },
+   {
+    "q": "عندنا:<pre>name :: [String] -&gt; String\nname [student, _, _, _, _] = student</pre>ناتج <code>map name [[&quot;aa&quot;,&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;],[&quot;bb&quot;,&quot;5&quot;,&quot;6&quot;,&quot;7&quot;,&quot;8&quot;]]</code> إيه؟",
+    "o": [
+     "[\"aabb\"]",
+     "[\"1\",\"5\"]",
+     "[\"aa\",\"bb\"]",
+     "\"aa\""
+    ],
+    "a": 2,
+    "e": "name بترجّع أول عنصر من كل سطر."
+   },
+   {
+    "q": "عندنا:<pre>report_line :: String -&gt; Float -&gt; String\nreport_line student average = student ++ &quot; &quot; ++ show average</pre>ناتج <code>zipWith report_line [&quot;a&quot;,&quot;b&quot;] [1.5, 2.0]</code> إيه؟",
+    "o": [
+     "\"a 1.5\\nb 2.0\"",
+     "[\"a 1.5\",\"b 2.0\"]",
+     "[(\"a\",1.5),(\"b\",2.0)]",
+     "[\"a1.5\",\"b2.0\"]"
+    ],
+    "a": 1,
+    "e": "show 2.0 = \"2.0\"، ومسافة بين الاسم والرقم."
+   },
+   {
+    "q": "ناتج <code>maximum (zip [65.5, 68.75, 40.0] [&quot;aaaa&quot;,&quot;dddd&quot;,&quot;cccc&quot;])</code> إيه؟",
+    "o": [
+     "\"dddd\"",
+     "(40.0,\"cccc\")",
+     "(65.5,\"aaaa\")",
+     "(68.75,\"dddd\")"
+    ],
+    "a": 3,
+    "e": "الـ tuples بتتقارن بأول عنصر، يعني المتوسط."
+   },
+   {
+    "q": "عندنا:<pre>uniq [] = []\nuniq (x:xs) = x : uniq (filter (/=x) xs)</pre>ناتج <code>uniq [3,1,3,2,1]</code> إيه؟",
+    "o": [
+     "[2]",
+     "[1,2,3]",
+     "[3,1,3,2,1]",
+     "[3,1,2]"
+    ],
+    "a": 3,
+    "e": "بيحافظ على ترتيب أول ظهور."
+   },
+   {
+    "q": "عندنا:<pre>count x list = length (filter (==x) list)</pre>ناتج <code>count &#x27;a&#x27; &quot;banana&quot;</code> إيه؟",
+    "o": [
+     "3",
+     "1",
+     "6",
+     "2"
+    ],
+    "a": 0,
+    "e": "فيه 3 حروف a."
+   },
+   {
+    "q": "عندنا:<pre>uniq [] = []\nuniq (x:xs) = x : uniq (filter (/=x) xs)\ncount x list = length (filter (==x) list)\ntotals votes =\n  let candidates = uniq votes\n      f = (\\ c -&gt; (count c votes, c))\n  in map f candidates</pre>ناتج <code>totals [&quot;x&quot;,&quot;y&quot;,&quot;x&quot;]</code> إيه؟",
+    "o": [
+     "[(1,\"y\"),(2,\"x\")]",
+     "[(\"x\",2),(\"y\",1)]",
+     "[(2,\"x\"),(1,\"y\")]",
+     "[2,1]"
+    ],
+    "a": 2,
+    "e": "العدد الأول وبعدين الاسم، بترتيب أول ظهور."
+   },
+   {
+    "q": "ناتج <code>max (3, &quot;blue&quot;) (2, &quot;red&quot;)</code> إيه؟",
+    "o": [
+     "(2,\"red\")",
+     "(3,\"blue\")",
+     "error",
+     "\"red\""
+    ],
+    "a": 1,
+    "e": "أول عنصر 3 > 2، فمش بنبص على الاسم."
+   },
+   {
+    "q": "ناتج <code>maximum [(2,&quot;blue&quot;),(2,&quot;red&quot;)]</code> إيه؟",
+    "o": [
+     "2",
+     "(2,\"blue\")",
+     "(2,\"red\")",
+     "error"
+    ],
+    "a": 2,
+    "e": "تعادل في الأول، فبنقارن الأسماء: \"red\" > \"blue\"."
+   },
+   {
+    "q": "لو <code>totals</code> رجّعت <code>(name, count)</code> بدل <code>(count, name)</code>، <code>maximum</code> هتجيب مين؟",
+    "o": [
+     "صاحب أكبر عدد أصوات",
+     "صاحب أكبر اسم أبجديًا",
+     "error",
+     "أول مرشح"
+    ],
+    "a": 1,
+    "e": "المقارنة بتبدأ بأول عنصر، اللي بقى الاسم."
+   },
+   {
+    "q": "ناتج <code>map head [[&quot;r&quot;,&quot;b&quot;],[&quot;b&quot;],[&quot;g&quot;,&quot;r&quot;]]</code> إيه؟",
+    "o": [
+     "\"r\"",
+     "[\"b\",\"r\"]",
+     "[\"r\",\"b\",\"g\"]",
+     "error"
+    ],
+    "a": 2,
+    "e": "أول اختيار في كل صوت."
+   },
+   {
+    "q": "ناتج <code>sort [(2,&quot;red&quot;),(1,&quot;green&quot;),(2,&quot;blue&quot;)]</code> إيه؟",
+    "o": [
+     "[(1,\"green\"),(2,\"red\"),(2,\"blue\")]",
+     "error",
+     "[(1,\"green\"),(2,\"blue\"),(2,\"red\")]",
+     "[(2,\"red\"),(2,\"blue\"),(1,\"green\")]"
+    ],
+    "a": 2,
+    "e": "من الأصغر للأكبر، والتعادل بالاسم."
+   },
+   {
+    "q": "عندنا:<pre>remove_cand c votes =\n  let rm_votes = map (filter (/=c)) votes\n      rm_empty = filter (/=[]) rm_votes\n  in rm_empty</pre>ناتج <code>remove_cand &quot;g&quot; [[&quot;g&quot;],[&quot;r&quot;,&quot;g&quot;],[&quot;b&quot;]]</code> إيه؟",
+    "o": [
+     "[[\"r\",\"g\"],[\"b\"]]",
+     "[\"r\",\"b\"]",
+     "[[],[\"r\"],[\"b\"]]",
+     "[[\"r\"],[\"b\"]]"
+    ],
+    "a": 3,
+    "e": "الصوت اللي بقى فاضي بيتشال."
+   },
+   {
+    "q": "ليه <code>remove_cand</code> بتشيل الأصوات الفاضية؟",
+    "o": [
+     "عشان تسرّع البرنامج",
+     "مش ضروري",
+     "عشان head على list فاضية هتدّي error في first_choice",
+     "عشان sort مبتشتغلش على lists"
+    ],
+    "a": 2,
+    "e": "first_choice بتعمل map head."
+   },
+   {
+    "q": "في <code>av_winner</code>، <code>head (rank votes)</code> بيرجّع إيه؟",
+    "o": [
+     "tuple فيه أقل عدد أصوات واسم المرشح",
+     "اسم الكسبان",
+     "عدد المرشحين",
+     "اسم الخسران كـ String"
+    ],
+    "a": 0,
+    "e": "عشان كده محتاجين snd ناخد الاسم."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب <code>winner votes = (fst . maximum . totals) votes</code>. الناتج رقم مش اسم. التصليح؟",
+    "o": [
+     "الكود صح",
+     "استخدم snd بدل fst",
+     "استخدم minimum",
+     "استخدم sort"
+    ],
+    "a": 1,
+    "e": "الاسم هو العنصر التاني في الـ tuple."
+   },
+   {
+    "q": "طالب كتب <code>average&#x27; (s:marks) = sum (map read marks) / length marks</code> وطلع type error. ليه؟",
+    "o": [
+     "read غلط",
+     "sum مبتشتغلش على Float",
+     "length بترجّع Int، لازم fromIntegral",
+     "لازم foldr"
+    ],
+    "a": 2,
+    "e": "القسمة / محتاجة النوعين Float."
+   },
+   {
+    "q": "طالب كتب <code>remove_cand c votes = filter (/=c) votes</code>. إيه المشكلة؟",
+    "o": [
+     "لازم ==",
+     "مفيش مشكلة",
+     "votes list of lists، فلازم map (filter (/=c))",
+     "لازم sort"
+    ],
+    "a": 2,
+    "e": "كل صوت list، فالـ filter لازم يتعمل جوه كل صوت."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "استخدم <code>words</code> و <code>lines</code> واكتب <code>parse</code> اللي بتحوّل ملف لـ list of lists of words.",
+    "sol": "parse file = map words (lines file)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>average&#x27;</code> اللي بتشتغل مع أي عدد درجات بعد الاسم.",
+    "sol": "average' :: [String] -> Float\naverage' (student:marks) =\n  sum (map read marks) / fromIntegral (length marks)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>best file</code> اللي بترجّع (المتوسط، الاسم) لأعلى طالب.",
+    "sol": "best file =\n  let parsed = map words . lines $ file\n  in maximum (zip (map average parsed) (map name parsed))"
+   },
+   {
+    "code": true,
+    "q": "(Exercise من السلايد) اكتب <code>winner</code> لنظام first past the post.",
+    "sol": "uniq [] = []\nuniq (x:xs) = x : uniq (filter (/=x) xs)\ncount x list = length (filter (==x) list)\ntotals votes =\n  let candidates = uniq votes\n      f = (\\ c -> (count c votes, c))\n  in map f candidates\n\nwinner votes = (snd . maximum . totals) votes\n\n-- ghci> winner [\"red\",\"blue\",\"red\",\"red\",\"green\"]\n-- \"red\""
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>loser votes</code> اللي بترجّع المرشح اللي خد أقل أصوات.",
+    "sol": "loser votes = (snd . minimum . totals) votes"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>av_winner</code> كاملة لنظام alternative vote (من غير غلطات السلايد).",
+    "sol": "import Data.List\n\nfirst_choice votes = map head votes\nrank votes = sort . totals . first_choice $ votes\n\nremove_cand c votes =\n  let rm_votes = map (filter (/=c)) votes\n      rm_empty = filter (/=[]) rm_votes\n  in rm_empty\n\nav_winner votes =\n  let ranked = rank votes\n      first  = snd (head ranked)\n  in if length ranked == 1\n     then first\n     else av_winner (remove_cand first votes)"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l17-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
