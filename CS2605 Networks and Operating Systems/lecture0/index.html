@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أسئلة تدريب – CS2605 Lecture 0: Introduction</title>
+<title>Practice Questions – CS2605 Lecture 0: Introduction</title>
 <script>
-  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
-  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
   var TARGET = "";
   if (TARGET) { window.location.replace(TARGET); }
 </script>
@@ -32,7 +32,7 @@
   code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
   pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
   .opts{display:grid;gap:8px}
-  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
   .opt:hover:not(:disabled){border-color:var(--purple)}
   .opt:disabled{cursor:default}
   .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
@@ -56,14 +56,14 @@
 <body>
 <header>
   <div class="hwrap">
-    <h1>أسئلة تدريب: CS2605 Lecture 0 – Introduction</h1>
+    <h1>Practice Questions: CS2605 Lecture 0 – Introduction</h1>
     <div class="score" id="score">0 / 0</div>
-    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+    <button class="btn ghost" id="reset">Start over</button>
   </div>
   <div class="bar"><div id="prog"></div></div>
 </header>
 <main>
-  <p class="intro">جاوب على كل سؤال وبتعرف على طول إذا إجابتك صح أو غلط مع الشرح. في جزء "اكتب الإجابة" اكتب جوابك في ورقة، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
   <div id="quiz"></div>
   <div class="final" id="final"></div>
 </main>
@@ -73,10 +73,10 @@
 // type: "mcq" = auto-checked, "code" = show solution + self check
 const SECTIONS = [
  {
-  "title": "الجزء الأول: اختيار من متعدد",
+  "title": "Part 1: Multiple choice",
   "qs": [
    {
-    "q": "كلمة <code>Internet</code> أصلها دمج لأي كلمتين؟",
+    "q": "The word <code>Internet</code> is a blend of which two words?",
     "o": [
      "international network",
      "interconnected network",
@@ -84,21 +84,21 @@ const SECTIONS = [
      "integrated network"
     ],
     "a": 1,
-    "e": "Internet = interconnected network، يعني شبكات متصلة ببعض."
+    "e": "Internet = interconnected network."
    },
    {
-    "q": "أي وصف هو الأدق للإنترنت؟",
+    "q": "Which description of the Internet is the most accurate?",
     "o": [
-     "جهاز كمبيوتر كبير واحد",
-     "شبكة شركة وحدة",
-     "network of networks",
-     "برنامج متصفح"
+     "One very large computer",
+     "A single company's network",
+     "A network of networks",
+     "A web browser"
     ],
     "a": 2,
-    "e": "الإنترنت شبكة من الشبكات: خاصة وأكاديمية وتجارية."
+    "e": "The Internet is a network of networks: private, academic, business networks and more."
    },
    {
-    "q": "أي واحد من هذول <b>مو</b> وسط نقل (transmission medium) مذكور في المحاضرة؟",
+    "q": "Which of these is <b>NOT</b> a transmission medium mentioned in the lecture?",
     "o": [
      "Twisted pair cables",
      "Optical fibres",
@@ -106,10 +106,10 @@ const SECTIONS = [
      "USB flash drive"
     ],
     "a": 3,
-    "e": "الوسائط المذكورة: twisted pair و optical fibres و radio waves."
+    "e": "The lecture lists twisted pair cables, optical fibres and radio waves."
    },
    {
-    "q": "أي واحد من هذول خدمة يقدمها الإنترنت حسب المحاضرة؟",
+    "q": "Which of these is a service provided by the Internet, according to the lecture?",
     "o": [
      "WWW",
      "Compiler",
@@ -117,32 +117,32 @@ const SECTIONS = [
      "BIOS"
     ],
     "a": 0,
-    "e": "الخدمات المذكورة: WWW و Electronic mail و File sharing."
+    "e": "Services listed: WWW, electronic mail and file sharing."
    },
    {
-    "q": "عشان جهازين يلقون بعض على الشبكة، نحتاج:",
+    "q": "For two devices to <b>find each other</b> on a network, we need:",
     "o": [
-     "Protocols و standards",
-     "Addressing و Routing",
-     "Compression و Encryption",
-     "Hardware بس"
+     "Protocols and standards",
+     "Addressing and routing",
+     "Compression and encryption",
+     "Hardware only"
     ],
     "a": 1,
-    "e": "أول خطوة: الأجهزة تلقى بعض عن طريق Addressing و Routing."
+    "e": "First, devices find each other through addressing and routing."
    },
    {
-    "q": "عشان جهازين يفهمون بعض بعد ما يلقون بعض، نحتاج:",
+    "q": "After they find each other, for two devices to <b>understand each other</b>, we need:",
     "o": [
      "Routing",
-     "IP address بس",
-     "Protocols و standards",
-     "كابل أسرع"
+     "An IP address only",
+     "Protocols and standards",
+     "A faster cable"
     ],
     "a": 2,
-    "e": "الـ Protocols والـ standards هي اللغة المشتركة اللي تخليهم يفهمون بعض."
+    "e": "Protocols and standards are the shared language that lets devices understand each other."
    },
    {
-    "q": "كم عدد طبقات نموذج <code>ISO/OSI</code>؟",
+    "q": "How many layers does the <code>ISO/OSI</code> model have?",
     "o": [
      "4",
      "5",
@@ -153,7 +153,7 @@ const SECTIONS = [
     "e": "application, presentation, session, transport, network, link, physical."
    },
    {
-    "q": "أي طبقة هي <b>الأعلى</b> في نموذج OSI؟",
+    "q": "Which layer is at the <b>top</b> of the OSI model?",
     "o": [
      "physical",
      "network",
@@ -161,10 +161,10 @@ const SECTIONS = [
      "application"
     ],
     "a": 3,
-    "e": "الترتيب من فوق: application ثم presentation ثم session ثم transport ثم network ثم link ثم physical."
+    "e": "From the top: application, presentation, session, transport, network, link, physical."
    },
    {
-    "q": "أي طبقة هي <b>الأقل</b> في نموذج OSI؟",
+    "q": "Which layer is at the <b>bottom</b> of the OSI model?",
     "o": [
      "link",
      "physical",
@@ -172,32 +172,32 @@ const SECTIONS = [
      "network"
     ],
     "a": 1,
-    "e": "physical هي الطبقة الأولى من تحت."
+    "e": "physical is the lowest layer."
    },
    {
-    "q": "وظيفة الـ Operating System حسب المحاضرة:",
+    "q": "According to the lecture, what does an Operating System do?",
     "o": [
-     "يصمم مواقع الويب",
-     "يوفر واجهة مريحة بين الـ hardware والـ applications",
-     "يوصل الكابلات بين الشبكات",
-     "يشفّر كل الرسائل"
+     "Designs websites",
+     "Provides a convenient interface between computer hardware and applications",
+     "Connects cables between networks",
+     "Encrypts every message"
     ],
     "a": 1,
-    "e": "الـ OS واجهة convenient بين hardware الكمبيوتر والتطبيقات."
+    "e": "An OS provides a convenient interface between computer hardware and computer applications."
    },
    {
-    "q": "في ترتيب الـ computer system، الـ OS يكون:",
+    "q": "In a computer system, where does the OS sit?",
     "o": [
-     "فوق التطبيقات",
-     "تحت الـ hardware",
-     "بين التطبيقات والـ hardware",
-     "خارج الجهاز"
+     "Above the applications",
+     "Below the hardware",
+     "Between the applications and the hardware",
+     "Outside the computer"
     ],
     "a": 2,
-    "e": "User و Applications فوق، ثم OS، ثم Hardware تحت."
+    "e": "User and applications on top, then the OS, then the hardware."
    },
    {
-    "q": "أي واحد من هذول <b>مو</b> نظام تشغيل؟",
+    "q": "Which of these is <b>NOT</b> an operating system?",
     "o": [
      "Linux",
      "Windows",
@@ -205,21 +205,21 @@ const SECTIONS = [
      "HTTP"
     ],
     "a": 3,
-    "e": "HTTP بروتوكول، مو OS."
+    "e": "HTTP is a protocol, not an OS."
    },
    {
-    "q": "تقييم مادة CS2605 عبارة عن:",
+    "q": "How is CS2605 assessed?",
     "o": [
      "Coursework 100%",
-     "امتحان 3 ساعات عليه 100%",
-     "امتحان 50% و lab 50%",
-     "مشروع جماعي"
+     "A 3-hour unseen exam worth 100%",
+     "Exam 50% and labs 50%",
+     "A group project"
     ],
     "a": 1,
-    "e": "Unseen Examination مدته 3 ساعات ووزنه 100%."
+    "e": "One unseen examination, 3 hours, 100% weighting."
    },
    {
-    "q": "سؤال الـ MCQ في الامتحان فيه كم جزء؟",
+    "q": "How many parts does the multiple choice question in the exam have?",
     "o": [
      "10",
      "12",
@@ -227,21 +227,21 @@ const SECTIONS = [
      "20"
     ],
     "a": 2,
-    "e": "سؤال MCQ واحد فيه 14 جزء، ولازم تحلها كلها."
+    "e": "One MCQ with 14 parts, and you must attempt all of them."
    },
    {
-    "q": "كم سؤال essay قصير في الامتحان؟ وهل فيه اختيار؟",
+    "q": "How many short essay questions are in the exam, and is there a choice?",
     "o": [
-     "2، تختار واحد",
-     "3، كلها إجبارية",
-     "4، تختار 3",
-     "3، تختار 2"
+     "2, answer one",
+     "3, all compulsory",
+     "4, answer three",
+     "3, answer two"
     ],
     "a": 1,
-    "e": "3 أسئلة short essay، وكلها must attempt."
+    "e": "Three short essay questions, and you must attempt all three."
    },
    {
-    "q": "أي كتاب هو المرجع الأساسي للـ Networking؟",
+    "q": "Which is the main course book for networking?",
     "o": [
      "Kurose &amp; Ross – Computer Networking: A Top-Down Approach",
      "Silberschatz – Operating System Concepts",
@@ -249,37 +249,37 @@ const SECTIONS = [
      "Clean Code"
     ],
     "a": 0,
-    "e": "Kurose &amp; Ross للشبكات، و Silberschatz للـ OS."
+    "e": "Kurose &amp; Ross for networking, Silberschatz for operating systems."
    }
   ]
  },
  {
-  "title": "الجزء الثاني: أسئلة اكتب الإجابة",
+  "title": "Part 2: Write your answer",
   "qs": [
    {
     "code": true,
-    "q": "اكتب طبقات نموذج <code>ISO/OSI</code> السبع بالترتيب من فوق لتحت.",
+    "q": "List the seven layers of the <code>ISO/OSI</code> model in order, from top to bottom.",
     "sol": "application\npresentation\nsession\ntransport\nnetwork\nlink\nphysical"
    },
    {
     "code": true,
-    "q": "اشرح في سطرين: ليش نقول إن الإنترنت <code>network of networks</code>؟ واذكر 3 أنواع شبكات.",
-    "sol": "Internet = interconnected networks:\nشبكات كثيرة مستقلة متصلة ببعض عن طريق وسط نقل.\nأمثلة: Private networks, Academic networks, Business networks"
+    "q": "In two lines, explain why the Internet is called a <code>network of networks</code>, and give three kinds of network it connects.",
+    "sol": "Internet = interconnected networks:\nmany independent networks connected through a transmission medium.\nExamples: private networks, academic networks, business networks"
    },
    {
     "code": true,
-    "q": "الأجهزة على الشبكة تحتاج خطوتين عشان تتواصل. وش هي الخطوتين، ووش الأدوات لكل خطوة؟",
-    "sol": "1) Find each other  -> Addressing + Routing\n2) Understand each other -> Protocols + Standards\n(وكل هذا يعتمد على Hardware)"
+    "q": "Devices on a network need two steps to communicate. What are they, and what is needed for each?",
+    "sol": "1) Find each other       -> Addressing + Routing\n2) Understand each other -> Protocols + Standards\n(all running on hardware)"
    },
    {
     "code": true,
-    "q": "عرّف الـ Operating System، وارسم ترتيب الطبقات من المستخدم إلى الـ hardware.",
-    "sol": "OS = convenient interface between computer hardware\n     and computer applications\n\nUser\nApplications\nOperating System\nHardware"
+    "q": "Define an Operating System, and write the layers of a computer system from the user down to the hardware.",
+    "sol": "OS = a convenient interface between computer hardware\n     and computer applications\n\nUser\nApplications\nOperating System\nHardware"
    }
   ]
  }
 ];
-const KEY = "cs2605-l0-quiz-v1";
+const KEY = "cs2605-l0-quiz-en-v1";
 let state = JSON.parse(localStorage.getItem(KEY) || "{}");
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -294,13 +294,13 @@ function build(){
     sec.qs.forEach(q => {
       n++; const id = "q"+n; all.push({id,q});
       const d = document.createElement("div"); d.className = "q"; d.id = id;
-      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
       if (!q.code){
         html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
         html += `<div class="fb"></div>`;
         if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
       } else {
-        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
       }
       d.innerHTML = html; root.appendChild(d);
       if (!q.code){
@@ -333,7 +333,7 @@ function render(){
         answered++; const ok = pick === q.a; if (ok) right++;
         d.classList.add(ok ? "right" : "wrong");
         fb.classList.add("show", ok ? "ok" : "no");
-        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
       }
     } else {
       const open = !!state[id+"_open"];
@@ -343,21 +343,21 @@ function render(){
         answered++; const ok = state[id] === "ok"; if (ok) right++;
         d.classList.add(ok ? "right" : "wrong");
         fb.classList.add("show", ok ? "ok" : "no");
-        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
       }
     }
   });
-  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
   document.getElementById("prog").style.width = (answered/total*100)+"%";
   const f = document.getElementById("final");
   if (answered === total){
     const pct = Math.round(right/total*100);
     f.style.display = "block";
-    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! فاهم مقدمة المادة زين.":pct>=50?"زين، راجع الأسئلة اللي باللون الأحمر وحلها مرة ثانية.":"ارجع شوف الفيديو مرة ثانية، وبعدين جرب الأسئلة من البداية."}</div>`;
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You know the course introduction well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
   } else f.style.display = "none";
 }
 
-document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
 build(); render();
 </script>
 </body>
