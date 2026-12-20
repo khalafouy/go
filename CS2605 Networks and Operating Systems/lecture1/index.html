@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 1: Application Layer I</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 1 – Application Layer I</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 1 · Application Layer I</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "Which organisation is responsible for Internet standards?",
+    "o": [
+     "ISP",
+     "IETF",
+     "IEEE",
+     "TCP"
+    ],
+    "a": 1,
+    "e": "The IETF (Internet Engineering Task Force) sets Internet standards, published as RFCs (Request for Comments)."
+   },
+   {
+    "q": "In the Internet's <b>components view</b>, what are hosts (end systems)?",
+    "o": [
+     "Routers that forward packets",
+     "Devices at the edge of the network that run network apps",
+     "The cables between routers",
+     "Internet service providers"
+    ],
+    "a": 1,
+    "e": "Hosts = end systems: billions of connected computing devices running network apps."
+   },
+   {
+    "q": "What do packet switches (routers and switches) do?",
+    "o": [
+     "Run user applications",
+     "Forward packets (chunks of data)",
+     "Assign IP addresses to processes",
+     "Encrypt data"
+    ],
+    "a": 1,
+    "e": "Packet switches forward packets, i.e. chunks of data."
+   },
+   {
+    "q": "In the <b>service view</b>, the Internet is…",
+    "o": [
+     "a set of cables and routers",
+     "infrastructure that provides services to applications",
+     "a single big program",
+     "an operating system"
+    ],
+    "a": 1,
+    "e": "The service view sees the Internet as infrastructure that provides services (and a programming interface) to applications."
+   },
+   {
+    "q": "A network protocol defines…",
+    "o": [
+     "only the speed of the link",
+     "the format and order of messages, and the actions taken on transmission and receipt",
+     "only the hardware used",
+     "only the IP address"
+    ],
+    "a": 1,
+    "e": "Protocols define format, order of messages, and actions taken on transmission/receipt."
+   },
+   {
+    "q": "In a layered architecture, each layer…",
+    "o": [
+     "does all the work by itself",
+     "implements a service and relies on the services of the layer below",
+     "only talks to the application layer",
+     "is identical to the other layers"
+    ],
+    "a": 1,
+    "e": "Each layer implements a service via its own internal actions, relying on the layer below."
+   },
+   {
+    "q": "Which of the following is a layer of the <b>Internet (TCP/IP) protocol stack</b>?",
+    "o": [
+     "presentation",
+     "session",
+     "transport",
+     "checkpoint"
+    ],
+    "a": 2,
+    "e": "Internet stack: application, transport, network, link, physical. Presentation and session are OSI only."
+   },
+   {
+    "q": "Which layer moves datagrams from source to destination (e.g. IP, routing protocols)?",
+    "o": [
+     "application",
+     "transport",
+     "network",
+     "link"
+    ],
+    "a": 2,
+    "e": "The network layer routes datagrams from source to destination."
+   },
+   {
+    "q": "At the network layer, the unit <code>Hn Ht M</code> is called a…",
+    "o": [
+     "segment",
+     "datagram",
+     "frame",
+     "message"
+    ],
+    "a": 1,
+    "e": "message (application) → segment (transport) → datagram (network) → frame (link)."
+   },
+   {
+    "q": "Which statement about network apps is correct?",
+    "o": [
+     "You must write software for routers",
+     "Apps run on end systems; network-core devices do not run user applications",
+     "Apps run only on switches",
+     "Apps run inside the physical layer"
+    ],
+    "a": 1,
+    "e": "Network apps run on end systems. Network-core devices do not run user applications, which allows rapid app development."
+   },
+   {
+    "q": "Which is a property of the <b>client-server</b> architecture?",
+    "o": [
+     "Clients talk directly to each other",
+     "The server is always-on with a permanent IP address",
+     "There is no server",
+     "Every client is also a server"
+    ],
+    "a": 1,
+    "e": "Server: always-on host, permanent IP address. Clients do not communicate directly with each other."
+   },
+   {
+    "q": "What does <b>self scalability</b> mean in P2P?",
+    "o": [
+     "The server automatically gets faster",
+     "New peers bring new service capacity as well as new service demands",
+     "Peers never disconnect",
+     "IP addresses never change"
+    ],
+    "a": 1,
+    "e": "In P2P, new peers bring new service capacity as well as new demands."
+   },
+   {
+    "q": "What is the interface between a process and the network?",
+    "o": [
+     "router",
+     "socket",
+     "port number",
+     "ISP"
+    ],
+    "a": 1,
+    "e": "A process sends/receives messages to/from its socket, like a door."
+   },
+   {
+    "q": "Why is the IP address <b>not enough</b> to identify a process?",
+    "o": [
+     "IP addresses are not unique",
+     "Many processes can run on the same host",
+     "IP addresses are only 8 bits",
+     "Processes have no IP address"
+    ],
+    "a": 1,
+    "e": "Many processes can run on the same host, so we also need a port number."
+   },
+   {
+    "q": "What is the usual port number of an HTTP server?",
+    "o": [
+     "25",
+     "53",
+     "80",
+     "443"
+    ],
+    "a": 2,
+    "e": "HTTP server: port 80. Mail server: port 25."
+   },
+   {
+    "q": "Which of these is an <b>open</b> protocol?",
+    "o": [
+     "Skype",
+     "HTTP",
+     "any protocol owned by one company",
+     "none of them"
+    ],
+    "a": 1,
+    "e": "Open protocols are defined in RFCs (e.g. HTTP, SMTP). Skype is proprietary."
+   },
+   {
+    "q": "Which application is most likely to tolerate some data loss?",
+    "o": [
+     "file transfer",
+     "web transactions",
+     "audio streaming",
+     "e-mail"
+    ],
+    "a": 2,
+    "e": "Audio can tolerate some loss; file transfer and web transactions need 100% reliable transfer."
+   },
+   {
+    "q": "Which service does <b>TCP</b> provide that <b>UDP</b> does not?",
+    "o": [
+     "timing guarantee",
+     "security",
+     "reliable data transfer",
+     "minimum throughput guarantee"
+    ],
+    "a": 2,
+    "e": "TCP: reliable transport, flow control, congestion control, connection-oriented. Neither provides timing, throughput guarantee or security."
+   },
+   {
+    "q": "What does TCP's <b>flow control</b> do?",
+    "o": [
+     "Throttles the sender when the network is overloaded",
+     "Makes sure the sender won't overwhelm the receiver",
+     "Encrypts the data",
+     "Chooses the route"
+    ],
+    "a": 1,
+    "e": "Flow control: sender won't overwhelm receiver. Congestion control: throttle sender when the network is overloaded."
+   },
+   {
+    "q": "Where does SSL/TLS run?",
+    "o": [
+     "at the physical layer",
+     "inside routers",
+     "at the application layer, using SSL libraries that talk to TCP",
+     "inside UDP"
+    ],
+    "a": 2,
+    "e": "SSL is at the app layer: apps use SSL libraries that talk to TCP, giving an encrypted TCP connection."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (lecture practice questions)",
+  "qs": [
+   {
+    "code": true,
+    "q": "List the five layers of the Internet (TCP/IP) protocol stack, from top to bottom, with one example protocol for each.",
+    "sol": "application  - HTTP, SMTP, FTP\ntransport    - TCP, UDP\nnetwork      - IP, routing protocols\nlink         - Ethernet, 802.11 (WiFi), PPP\nphysical     - bits on the wire"
+   },
+   {
+    "code": true,
+    "q": "What transport services do applications need? Give an example app for each.",
+    "sol": "data integrity - file transfer, web transactions (100% reliable)\ntiming         - Internet telephony, interactive games (low delay)\nthroughput     - multimedia (minimum); elastic apps use whatever they get\nsecurity       - encryption, data integrity"
+   },
+   {
+    "code": true,
+    "q": "Compare the client-server and P2P architectures.",
+    "sol": "Client-server:\n- server: always-on, permanent IP, data centres for scaling\n- clients: may be intermittent, dynamic IPs, don't talk directly\n\nP2P:\n- no always-on server, peers talk directly\n- self scalability (new peers bring capacity + demand)\n- peers intermittent, changing IPs -> complex management"
+   },
+   {
+    "code": true,
+    "q": "How do sockets, ports and IP addresses support process communication?",
+    "sol": "IP address  -> identifies the host (unique 32-bit)\nport number -> identifies the process on that host\nsocket      -> the 'door' the process sends/receives messages through\nExample: HTTP request to a web server -> server IP + port 80"
+   },
+   {
+    "code": true,
+    "q": "Describe encapsulation: what does each layer add as a message goes down the stack at the source?",
+    "sol": "application: M            (message)\ntransport:   Ht M         (segment)\nnetwork:     Hn Ht M      (datagram)\nlink:        Hl Hn Ht M   (frame)\nphysical:    bits on the wire\nAt the destination each layer removes its own header."
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l1-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand Application Layer I well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
