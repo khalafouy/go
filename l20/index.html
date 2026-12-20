@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 20: Recursive Types</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 20 – Recursive Types</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 20 · Recursive Types</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "عندنا:<pre>data IntList = Empty | Cons Int IntList deriving (Show)</pre>أنهي قيمة بتمثل <code>[3,4]</code>؟",
+    "o": [
+     "Cons (3, 4) Empty",
+     "Cons 3 (Cons 4 Empty)",
+     "Cons [3,4] Empty",
+     "Cons 3 Cons 4 Empty"
+    ],
+    "a": 1,
+    "e": "كل Cons جواه رقم وباقي الـ list، والأقواس لازمة."
+   },
+   {
+    "q": "إيه اللي بيخلّي <code>data IntList = Empty | Cons Int IntList deriving (Show)</code> نوع recursive؟",
+    "o": [
+     "إن فيه أكتر من constructor",
+     "إن Cons جواه IntList نفسها",
+     "إن فيه Int",
+     "إن فيه deriving (Show)"
+    ],
+    "a": 1,
+    "e": "النوع الـ recursive فيه constructor جواه النوع نفسه."
+   },
+   {
+    "q": "عندنا:<pre>data List a = Empty | Cons a (List a) deriving (Show)</pre>نوع <code>Cons True Empty</code> إيه؟",
+    "o": [
+     "[Bool]",
+     "Bool",
+     "List a",
+     "List Bool"
+    ],
+    "a": 3,
+    "e": "a = Bool."
+   },
+   {
+    "q": "عندنا:<pre>data List a = Empty | Cons a (List a) deriving (Show)</pre>نوع <code>Empty</code> لوحدها إيه؟",
+    "o": [
+     "List ()",
+     "Empty",
+     "error",
+     "List a"
+    ],
+    "a": 3,
+    "e": "زي [] ممكن تبقى List أي حاجة."
+   },
+   {
+    "q": "ناتج <code>1 `Cons` (2 `Cons` Empty)</code> في ghci إيه؟",
+    "o": [
+     "Cons 1 (Cons 2 Empty)",
+     "error",
+     "[1,2]",
+     "1 `Cons` 2"
+    ],
+    "a": 0,
+    "e": "الـ backticks بس طريقة كتابة؛ الـ Show بيطبع الشكل العادي."
+   },
+   {
+    "q": "عندنا:<pre>data List a = Empty | Cons a (List a) deriving (Show)\nour_sum :: List Int -&gt; Int\nour_sum Empty       = 0\nour_sum (Cons x xs) = x + our_sum xs</pre>ناتج <code>our_sum (Cons 5 (Cons 6 (Cons 7 Empty)))</code> إيه؟",
+    "o": [
+     "5",
+     "13",
+     "18",
+     "Empty"
+    ],
+    "a": 2,
+    "e": "5 + (6 + (7 + 0)) = 18."
+   },
+   {
+    "q": "عندنا:<pre>data List a = Empty | Cons a (List a) deriving (Show)\nour_tail Empty      = error &quot;Empty list&quot;\nour_tail (Cons _ x) = x</pre>ناتج <code>our_tail (Cons 1 Empty)</code> إيه؟",
+    "o": [
+     "Empty",
+     "1",
+     "Cons 1 Empty",
+     "error"
+    ],
+    "a": 0,
+    "e": "الباقي بعد أول عنصر هو Empty."
+   },
+   {
+    "q": "عندنا:<pre>data TwoList a b = TwoEmpty\n                 | ACons a (TwoList a b)\n                 | BCons b (TwoList a b)</pre>نوع <code>5 `BCons` (&#x27;x&#x27; `ACons` TwoEmpty)</code> الأعم إيه؟",
+    "o": [
+     "error",
+     "Num b => TwoList Char b",
+     "TwoList Int Char",
+     "TwoList Char Char"
+    ],
+    "a": 1,
+    "e": "ACons بيحدد a = Char و BCons بيحدد b رقم."
+   },
+   {
+    "q": "عندنا:<pre>data TwoList a b = TwoEmpty\n                 | ACons a (TwoList a b)\n                 | BCons b (TwoList a b)\nmystery2 TwoEmpty     = &quot;&quot;\nmystery2 (ACons x xs) = show x ++ mystery2 xs\nmystery2 (BCons _ xs) = mystery2 xs</pre>ناتج <code>mystery2 (1 `ACons` (True `BCons` (2 `ACons` TwoEmpty)))</code> إيه؟",
+    "o": [
+     "\"True\"",
+     "\"12\"",
+     "\"1True2\"",
+     "3"
+    ],
+    "a": 1,
+    "e": "عناصر A بس بتتحول لـ String."
+   },
+   {
+    "q": "عندنا:<pre>data Tree = Leaf | Branch Tree Tree deriving (Show)\nsize Leaf         = 1\nsize (Branch x y) = 1 + size x + size y</pre>ناتج <code>size (Branch (Branch Leaf Leaf) (Branch Leaf Leaf))</code> إيه؟",
+    "o": [
+     "6",
+     "7",
+     "3",
+     "4"
+    ],
+    "a": 1,
+    "e": "3 فروع + 4 ورق = 7."
+   },
+   {
+    "q": "عندنا:<pre>data Tree = Leaf | Branch Tree Tree deriving (Show)\nmystery3 Leaf = 1\nmystery3 (Branch l r) = 1 + max (mystery3 l) (mystery3 r)</pre>ناتج <code>mystery3 (Branch (Branch (Branch Leaf Leaf) Leaf) Leaf)</code> إيه؟",
+    "o": [
+     "7",
+     "3",
+     "5",
+     "4"
+    ],
+    "a": 3,
+    "e": "mystery3 بتحسب ارتفاع الشجرة: 4 مستويات."
+   },
+   {
+    "q": "عندنا:<pre>data DTree a = DLeaf a | DBranch a (DTree a) (DTree a)\ntree_sum (DLeaf x)       = x\ntree_sum (DBranch x l r) = x + tree_sum l + tree_sum r</pre>ناتج <code>tree_sum (DBranch 1 (DBranch 7 (DLeaf 2) (DLeaf 9)) (DLeaf 4))</code> إيه؟",
+    "o": [
+     "8",
+     "15",
+     "1",
+     "23"
+    ],
+    "a": 3,
+    "e": "1+7+2+9+4 = 23."
+   },
+   {
+    "q": "عندنا:<pre>data DTree a = DLeaf a | DBranch a (DTree a) (DTree a)\nmystery4 (DLeaf x) = x\nmystery4 (DBranch x l r) = mystery4 l ++ x ++ mystery4 r</pre>ناتج <code>mystery4 (DBranch &quot;b&quot; (DLeaf &quot;a&quot;) (DLeaf &quot;c&quot;))</code> إيه؟",
+    "o": [
+     "\"abc\"",
+     "\"cba\"",
+     "\"bac\"",
+     "\"acb\""
+    ],
+    "a": 0,
+    "e": "شمال ثم الـ node ثم يمين."
+   },
+   {
+    "q": "عندنا:<pre>data Tree = Leaf | Branch Tree Tree deriving (Show)\nfib_tree 0 = Leaf\nfib_tree 1 = Leaf\nfib_tree n = Branch (fib_tree (n-1)) (fib_tree (n-2))</pre>ناتج <code>fib_tree 2</code> إيه؟",
+    "o": [
+     "Branch Leaf",
+     "Branch Leaf Leaf",
+     "Branch (Branch Leaf Leaf) Leaf",
+     "Leaf"
+    ],
+    "a": 1,
+    "e": "fib_tree 1 و fib_tree 0 الاتنين Leaf."
+   },
+   {
+    "q": "عندنا:<pre>data Tree = Leaf | Branch Tree Tree deriving (Show)\nsize Leaf         = 1\nsize (Branch x y) = 1 + size x + size y\nfib_tree 0 = Leaf\nfib_tree 1 = Leaf\nfib_tree n = Branch (fib_tree (n-1)) (fib_tree (n-2))\nfib_calls n = size (fib_tree n)</pre>ناتج <code>fib_calls 4</code> إيه؟",
+    "o": [
+     "3",
+     "7",
+     "5",
+     "9"
+    ],
+    "a": 3,
+    "e": "شجرة نداءات fib 4 فيها 9 nodes."
+   },
+   {
+    "q": "عندنا:<pre>data DTree a = DLeaf a | DBranch a (DTree a) (DTree a)\nfind_file file (DLeaf x)\n  | x == file = Just file\n  | otherwise = Nothing\nfind_file file (DBranch x l r) =\n  let left  = find_file file l\n      right = find_file file r\n  in case (left, right) of\n       (Just y, _) -&gt; Just (x ++ y)\n       (_, Just y) -&gt; Just (x ++ y)\n       (_, _)      -&gt; Nothing\nfs = DBranch &quot;home/&quot;\n       (DBranch &quot;docs/&quot; (DLeaf &quot;a.txt&quot;) (DLeaf &quot;b.txt&quot;))\n       (DLeaf &quot;c.txt&quot;)</pre>ناتج <code>find_file &quot;c.txt&quot; fs</code> إيه؟",
+    "o": [
+     "Nothing",
+     "Just \"home/c.txt\"",
+     "Just \"home/docs/c.txt\"",
+     "Just \"c.txt\""
+    ],
+    "a": 1,
+    "e": "c.txt جوه home مباشرة."
+   },
+   {
+    "q": "عندنا:<pre>data DTree a = DLeaf a | DBranch a (DTree a) (DTree a)\nfind_file file (DLeaf x)\n  | x == file = Just file\n  | otherwise = Nothing\nfind_file file (DBranch x l r) =\n  let left  = find_file file l\n      right = find_file file r\n  in case (left, right) of\n       (Just y, _) -&gt; Just (x ++ y)\n       (_, Just y) -&gt; Just (x ++ y)\n       (_, _)      -&gt; Nothing\nfs = DBranch &quot;home/&quot;\n       (DBranch &quot;docs/&quot; (DLeaf &quot;a.txt&quot;) (DLeaf &quot;b.txt&quot;))\n       (DLeaf &quot;c.txt&quot;)</pre>ناتج <code>find_file &quot;docs/&quot; fs</code> إيه؟",
+    "o": [
+     "Just \"docs/\"",
+     "Just \"home/docs/\"",
+     "error",
+     "Nothing"
+    ],
+    "a": 3,
+    "e": "find_file بتقارن بالورق بس، و docs/ فرع."
+   },
+   {
+    "q": "ليه find_file بترجّع <code>Maybe String</code> مش <code>String</code>؟",
+    "o": [
+     "مش لازم",
+     "عشان String مش بتتلزق",
+     "عشان الملف ممكن ميكونش موجود",
+     "عشان case محتاجة Maybe"
+    ],
+    "a": 2,
+    "e": "Nothing لما الملف مش موجود."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب <code>mul2 (Cons x xs) = 2*x + mul2 xs</code>. المشكلة؟",
+    "o": [
+     "ناقص deriving",
+     "لازم map",
+     "mul2 بترجّع List مش رقم، الصح Cons (2*x) (mul2 xs)",
+     "الكود صح"
+    ],
+    "a": 2,
+    "e": "بنبني List جديدة بـ Cons."
+   },
+   {
+    "q": "طالب كتب length_as بحالتين بس: <code>TwoEmpty</code> و <code>ACons</code>. إيه اللي هيحصل مع <code>BCons</code>؟",
+    "o": [
+     "هيرجّع 0",
+     "هيعدّها",
+     "هيقع بـ Non-exhaustive patterns",
+     "compile error"
+    ],
+    "a": 2,
+    "e": "لازم حالة لكل constructor."
+   },
+   {
+    "q": "طالب كتب <code>sum_leaves (DBranch x l r) = x + sum_leaves l + sum_leaves r</code>. المشكلة؟",
+    "o": [
+     "لازم max",
+     "بيجمع أرقام الفروع كمان، الصح يتجاهل x",
+     "الكود صح",
+     "ناقص Num"
+    ],
+    "a": 1,
+    "e": "ده tree_sum."
+   },
+   {
+    "q": "طالب عمل ThreeList واستخدم نفس اسم <code>ACons</code> اللي في TwoList في نفس الملف. إيه اللي هيحصل؟",
+    "o": [
+     "error: Multiple declarations of ACons",
+     "warning بس",
+     "هيستخدم أول واحد",
+     "هيشتغل عادي"
+    ],
+    "a": 0,
+    "e": "أسماء الـ constructors لازم تبقى مختلفة."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) اكتب <code>mul2 :: List Int -&gt; List Int</code> تضرب كل عنصر في 2.<pre>data List a = Empty | Cons a (List a) deriving (Show)</pre>",
+    "sol": "mul2 :: List Int -> List Int\nmul2 Empty       = Empty\nmul2 (Cons x xs) = Cons (2*x) (mul2 xs)\n\n-- ghci> mul2 (1 `Cons` (2 `Cons` Empty))\n-- Cons 2 (Cons 4 Empty)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) اكتب <code>length_as :: TwoList a b -&gt; Int</code> تعدّ ACons بس.<pre>data TwoList a b = TwoEmpty\n                 | ACons a (TwoList a b)\n                 | BCons b (TwoList a b)</pre>",
+    "sol": "length_as :: TwoList a b -> Int\nlength_as TwoEmpty     = 0\nlength_as (ACons _ xs) = 1 + length_as xs\nlength_as (BCons _ xs) = length_as xs"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) اعمل <code>ThreeList</code>: list فيها تلات أنواع.",
+    "sol": "data ThreeList a b c = ThreeEmpty\n  | ACons3 a (ThreeList a b c)\n  | BCons3 b (ThreeList a b c)\n  | CCons3 c (ThreeList a b c)\n  deriving (Show)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) اكتب <code>sum_leaves :: DTree Int -&gt; Int</code> تجمع أرقام الورق بس.<pre>data DTree a = DLeaf a | DBranch a (DTree a) (DTree a)</pre>",
+    "sol": "sum_leaves :: DTree Int -> Int\nsum_leaves (DLeaf x)       = x\nsum_leaves (DBranch _ l r) = sum_leaves l + sum_leaves r"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6) اكتب <code>tree_mul2 :: DTree Int -&gt; DTree Int</code> تضرب كل رقم في 2.<pre>data DTree a = DLeaf a | DBranch a (DTree a) (DTree a)</pre>",
+    "sol": "tree_mul2 :: DTree Int -> DTree Int\ntree_mul2 (DLeaf x) = DLeaf (2*x)\ntree_mul2 (DBranch x l r) =\n  DBranch (2*x) (tree_mul2 l) (tree_mul2 r)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 7 *) اكتب <code>find_files :: String -&gt; DTree String -&gt; [String]</code> ترجّع كل مسارات الملف، و [] لو مش موجود.<pre>find_file file (DLeaf x)\n  | x == file = Just file\n  | otherwise = Nothing\nfind_file file (DBranch x l r) =\n  let left  = find_file file l\n      right = find_file file r\n  in case (left, right) of\n       (Just y, _) -&gt; Just (x ++ y)\n       (_, Just y) -&gt; Just (x ++ y)\n       (_, _)      -&gt; Nothing</pre>",
+    "sol": "find_files :: String -> DTree String -> [String]\nfind_files file (DLeaf x)\n  | x == file = [file]\n  | otherwise = []\nfind_files file (DBranch x l r) =\n  map (x ++) (find_files file l ++ find_files file r)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>count_leaves :: Tree -&gt; Int</code> تعدّ الورق بس.<pre>data Tree = Leaf | Branch Tree Tree deriving (Show)</pre>",
+    "sol": "count_leaves :: Tree -> Int\ncount_leaves Leaf         = 1\ncount_leaves (Branch l r) = count_leaves l + count_leaves r"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>to_list :: List a -&gt; [a]</code> تحوّل List بتاعتنا لـ list عادية.<pre>data List a = Empty | Cons a (List a) deriving (Show)</pre>",
+    "sol": "to_list :: List a -> [a]\nto_list Empty       = []\nto_list (Cons x xs) = x : to_list xs"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l20-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>

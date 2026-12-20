@@ -10,5 +10,6 @@ Redirect links used by the QR codes in the Haskell lecture videos.
 - `https://khalafouy.github.io/go/l17/` → Lecture 17 (Higher Order Programming Examples) interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/l18/` → Lecture 18 (Custom Types) interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/l19/` → Lecture 19 (Parameterised Custom Types) interactive practice questions (TARGET empty = show the quiz page itself)
+- `https://khalafouy.github.io/go/l20/` → Lecture 20 (Recursive Types) interactive practice questions (TARGET empty = show the quiz page itself)
 
 To change where a QR code points, edit the `TARGET` line in that lecture's `index.html` (e.g. `l8/index.html`) and commit. The change is live within about a minute.
