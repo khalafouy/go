@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 2: Application Layer II</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 2 – Application Layer II</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 2 · Application Layer II</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "What is the Web's application-layer protocol, and which port does it use?",
+    "o": [
+     "FTP, port 21",
+     "HTTP, port 80",
+     "SMTP, port 25",
+     "HTTP, port 25"
+    ],
+    "a": 1,
+    "e": "HTTP (HyperText Transfer Protocol) is the Web's protocol and uses port 80."
+   },
+   {
+    "q": "A web page consists of…",
+    "o": [
+     "one single HTML file only",
+     "objects: a base HTML file plus referenced objects (images, applets, audio…)",
+     "only images",
+     "a TCP connection"
+    ],
+    "a": 1,
+    "e": "A page = a base HTML file that references several objects, each addressable by a URL."
+   },
+   {
+    "q": "In the URL <code>www.someschool.edu/someDept/pic.gif</code>, what is <code>www.someschool.edu</code>?",
+    "o": [
+     "the path name",
+     "the port number",
+     "the host name",
+     "the object type"
+    ],
+    "a": 2,
+    "e": "host name = www.someschool.edu, path name = /someDept/pic.gif."
+   },
+   {
+    "q": "What does it mean that an HTTP server is <b>stateless</b>?",
+    "o": [
+     "It stores the history of every client",
+     "It keeps no information about past client requests",
+     "It never closes connections",
+     "It doesn't use TCP"
+    ],
+    "a": 1,
+    "e": "A stateless server keeps no information about past client requests."
+   },
+   {
+    "q": "Which transport protocol does HTTP use?",
+    "o": [
+     "UDP",
+     "TCP",
+     "IP only",
+     "SMTP"
+    ],
+    "a": 1,
+    "e": "The HTTP client first initiates a TCP connection with the server, then they exchange HTTP messages through sockets."
+   },
+   {
+    "q": "With <b>non-persistent</b> HTTP, how many objects can be sent over one TCP connection?",
+    "o": [
+     "at most one",
+     "exactly two",
+     "unlimited",
+     "none"
+    ],
+    "a": 0,
+    "e": "Non-persistent: at most one object per TCP connection, then the connection is closed."
+   },
+   {
+    "q": "Non-persistent HTTP. A page has 1 base HTML file and 10 JPEG images on the same server. How many TCP connections are opened?",
+    "o": [
+     "1",
+     "10",
+     "11",
+     "20"
+    ],
+    "a": 2,
+    "e": "1 for the HTML file + 1 for each of the 10 images = 11."
+   },
+   {
+    "q": "What is the round-trip time (RTT)?",
+    "o": [
+     "the time to transmit a whole file",
+     "the time for a small packet to travel from client to server and back",
+     "the time a server waits before closing",
+     "the time to open a browser"
+    ],
+    "a": 1,
+    "e": "RTT = small packet client → server → back to client (propagation, queuing and processing delays included)."
+   },
+   {
+    "q": "Roughly, what is the response time for ONE object with non-persistent HTTP?",
+    "o": [
+     "1 RTT",
+     "2 RTT + file transmission time",
+     "file transmission time only",
+     "3 RTT"
+    ],
+    "a": 1,
+    "e": "1 RTT for the TCP connection + 1 RTT for request/first bytes of response + transmission time."
+   },
+   {
+    "q": "With <b>persistent</b> HTTP, all referenced objects can arrive in as little as…",
+    "o": [
+     "one RTT",
+     "two RTT per object",
+     "ten RTT",
+     "zero time"
+    ],
+    "a": 0,
+    "e": "The server leaves the connection open; the client requests objects as soon as it meets them, so as little as one RTT."
+   },
+   {
+    "q": "Look at this request message. What is its first line called?<pre>GET /index.html HTTP/1.1\\r\\nAccept: text/html\\r\\nConnection: keep-alive\\r\\n\\r\\n</pre>",
+    "o": [
+     "a header line",
+     "the status line",
+     "the request line",
+     "the body"
+    ],
+    "a": 2,
+    "e": "The request line = method + object + version. The status line belongs to response messages."
+   },
+   {
+    "q": "Which HTTP method asks for the headers only, without the object?",
+    "o": [
+     "GET",
+     "POST",
+     "HEAD",
+     "PUT"
+    ],
+    "a": 2,
+    "e": "HEAD returns only the headers. GET fetches the object; POST sends form data."
+   },
+   {
+    "q": "What status code does the server return for a successful GET request?",
+    "o": [
+     "404 Not Found",
+     "200 OK",
+     "301 Moved Permanently",
+     "505 HTTP Version Not Supported"
+    ],
+    "a": 1,
+    "e": "200 OK: the request succeeded and the object is in the message."
+   },
+   {
+    "q": "What marks the end of the header lines in an HTTP message?",
+    "o": [
+     "the word END",
+     "a blank line (carriage return + line feed on its own)",
+     "a full stop",
+     "the status code"
+    ],
+    "a": 1,
+    "e": "Each line ends with \\r\\n; an empty line (\\r\\n alone) ends the headers."
+   },
+   {
+    "q": "Which of these is NOT one of the four components of HTTP cookies?",
+    "o": [
+     "a cookie header line in the response",
+     "a cookie file managed by the browser",
+     "a back-end database at the website",
+     "a permanent TCP connection"
+    ],
+    "a": 3,
+    "e": "The four parts: header line in the response, header line in the request, cookie file, back-end database."
+   },
+   {
+    "q": "A web cache (proxy server) is…",
+    "o": [
+     "only a client",
+     "only a server",
+     "both a client (to the origin server) and a server (to the browser)",
+     "a type of browser"
+    ],
+    "a": 2,
+    "e": "It satisfies requests on behalf of the origin server: server to the browser, client to the origin server."
+   },
+   {
+    "q": "A cache sends a conditional GET with <code>If-Modified-Since: &lt;date&gt;</code>. The object has NOT changed. The server replies…",
+    "o": [
+     "200 OK + the full object",
+     "304 Not Modified, with no object",
+     "404 Not Found",
+     "nothing"
+    ],
+    "a": 1,
+    "e": "304 Not Modified with no object, so the cache uses its own copy."
+   },
+   {
+    "q": "Which are the three major components of e-mail?",
+    "o": [
+     "browser, cache, cookie",
+     "user agents, mail servers, SMTP",
+     "POP3, IMAP, HTTP",
+     "sockets, ports, IP"
+    ],
+    "a": 1,
+    "e": "User agents, mail servers (mailbox + message queue + SMTP) and SMTP."
+   },
+   {
+    "q": "Which transport protocol and port does SMTP use?",
+    "o": [
+     "UDP, port 25",
+     "TCP, port 80",
+     "TCP, port 25",
+     "TCP, port 110"
+    ],
+    "a": 2,
+    "e": "SMTP uses TCP for reliable transfer, on port 25."
+   },
+   {
+    "q": "What are the three phases of an SMTP transfer?",
+    "o": [
+     "authorisation, transaction, update",
+     "handshaking (greeting), transfer of messages, closure",
+     "request, response, close",
+     "push, pull, delete"
+    ],
+    "a": 1,
+    "e": "Handshaking, transfer of messages, closure. (Authorisation/transaction/update are POP3.)"
+   },
+   {
+    "q": "In SMTP, messages must be in…",
+    "o": [
+     "UTF-8",
+     "7-bit ASCII",
+     "binary",
+     "HTML"
+    ],
+    "a": 1,
+    "e": "SMTP messages must be in 7-bit ASCII."
+   },
+   {
+    "q": "Look at this mail message. Which statement is TRUE?<pre>To: bob@hamburger.edu\nFrom: alice@crepes.fr\nSubject: Lunch?\n\nDo you like ketchup?</pre>",
+    "o": [
+     "\"From:\" is an SMTP command",
+     "The body is separated from the header lines by a blank line",
+     "\"Subject:\" is part of the body",
+     "Header lines are sent with RCPT TO"
+    ],
+    "a": 1,
+    "e": "Header lines, blank line (CRLF), body. To:/From: are header lines, different from the SMTP commands MAIL FROM / RCPT TO."
+   },
+   {
+    "q": "Why can't Bob's user agent use SMTP to get mail from his server?",
+    "o": [
+     "SMTP is too slow",
+     "SMTP is a push protocol, but obtaining mail is a pull operation",
+     "SMTP uses UDP",
+     "SMTP only works for webmail"
+    ],
+    "a": 1,
+    "e": "SMTP pushes; reading mail is a pull, so we need mail access protocols (POP3, IMAP, HTTP)."
+   },
+   {
+    "q": "In POP3, when are messages marked for deletion actually deleted?",
+    "o": [
+     "in the authorisation phase",
+     "immediately when marked",
+     "in the update phase, after the client issues quit",
+     "never"
+    ],
+    "a": 2,
+    "e": "Marked during transaction; deleted in the update phase after quit."
+   },
+   {
+    "q": "Which mail access protocol lets you manipulate stored messages on the server (e.g. folders)?",
+    "o": [
+     "POP3",
+     "IMAP",
+     "SMTP",
+     "FTP"
+    ],
+    "a": 1,
+    "e": "IMAP has more features, including manipulation of stored messages on the server."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (lecture practice questions)",
+  "qs": [
+   {
+    "code": true,
+    "q": "What is the web protocol?",
+    "sol": "HTTP (HyperText Transfer Protocol)\n- client/server, over TCP, port 80\n- server is stateless"
+   },
+   {
+    "code": true,
+    "q": "What are the electronic mail protocols?",
+    "sol": "SMTP  -> send mail between mail servers (push), TCP port 25\nPOP3, IMAP, HTTP -> mail access protocols (pull)"
+   },
+   {
+    "code": true,
+    "q": "What is the HTTP port number?",
+    "sol": "80"
+   },
+   {
+    "code": true,
+    "q": "What do processes exchange when communicating in different end systems?",
+    "sol": "Messages (sent/received through sockets),\ne.g. HTTP request and response messages"
+   },
+   {
+    "code": true,
+    "q": "Which of the following are HTTP methods? (the slide gives no options)",
+    "sol": "GET  - fetch an object\nPOST - send form data\nHEAD - headers only, no object"
+   },
+   {
+    "code": true,
+    "q": "What are the two types of HTTP connections?",
+    "sol": "Non-persistent: at most one object per TCP connection\nPersistent: multiple objects over a single TCP connection"
+   },
+   {
+    "code": true,
+    "q": "What status code is returned from the server to the client for each GET request?",
+    "sol": "200 OK (request succeeded, object in the message)\notherwise e.g. 404 Not Found, 304 Not Modified (conditional GET)"
+   },
+   {
+    "code": true,
+    "q": "How can a web page be transferred from a server to a client using HTTP with non-persistent connections?",
+    "sol": "1. client initiates TCP connection\n2. server accepts, notifies client\n3. client requests the base HTML file\n4. server sends it and closes the connection\n5. client parses HTML, finds referenced objects\nRepeat 1-4 for each object (each ≈ 2 RTT + transmission time)"
+   },
+   {
+    "code": true,
+    "q": "How does Alice send an e-mail to Bob over the Internet mail system?",
+    "sol": "1. Alice composes the message in her user agent (to bob@...)\n2. UA sends it to her mail server -> message queue\n3. SMTP client opens a TCP connection to Bob's mail server\n4. SMTP client sends the message over TCP\n5. Bob's server puts it in Bob's mailbox\n6. Bob reads it with his user agent"
+   },
+   {
+    "code": true,
+    "q": "How can Bob access the message?",
+    "sol": "With a mail access protocol (pull):\nPOP3: authorisation -> transaction -> update\nIMAP: manage stored messages on the server\nHTTP: webmail (Gmail, Hotmail, Yahoo)"
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l1-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand Application Layer II well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
