@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 21: IO</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 21 – IO</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 21 · IO</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "أنهي واحدة من دول صفة من صفات الـ pure function؟",
+    "o": [
+     "دايمًا بترجّع نفس الناتج لنفس الـ input",
+     "ممكن تقرا من الـ console",
+     "ممكن ترجّع قيم مختلفة لنفس الـ input",
+     "ممكن تطبع على الشاشة"
+    ],
+    "a": 0,
+    "e": "الـ pure function deterministic ومالهاش side effects."
+   },
+   {
+    "q": "نوع <code>getLine</code> إيه؟",
+    "o": [
+     "IO ()",
+     "IO String",
+     "String",
+     "String -> IO ()"
+    ],
+    "a": 1,
+    "e": "getLine بترجّع String جوه علبة IO."
+   },
+   {
+    "q": "نوع <code>putStrLn</code> إيه؟",
+    "o": [
+     "IO String",
+     "String -> IO ()",
+     "String -> String",
+     "IO () -> String"
+    ],
+    "a": 1,
+    "e": "بتاخد String وليها side effect ومش بترجّع حاجة مفيدة."
+   },
+   {
+    "q": "أنهي جملة صح عن IO والكود الـ pure؟",
+    "o": [
+     "ولا واحد ينفع ينادي التاني",
+     "الاتنين ينفع ينادوا بعض",
+     "كود IO ينفع ينادي pure functions، والعكس لأ",
+     "الـ pure functions ينفع تنادي IO"
+    ],
+    "a": 2,
+    "e": "الـ pure مينفعش تنادي IO."
+   },
+   {
+    "q": "في ghci كتبنا <code>x &lt;- getLine</code> وبعدين كتبنا hello. نوع <code>x</code> إيه؟",
+    "o": [
+     "String",
+     "IO String",
+     "Char",
+     "IO ()"
+    ],
+    "a": 0,
+    "e": "السهم <- بيطلّع القيمة من علبة IO."
+   },
+   {
+    "q": "إيه اللي هيحصل لو كتبنا <code>head (getLine)</code> في ghci؟",
+    "o": [
+     "هترجّع أول حرف",
+     "هتستنى سطر وترجّع أول حرف",
+     "هترجّع IO Char",
+     "type error: head عايزة list مش IO String"
+    ],
+    "a": 3,
+    "e": "لازم نفتح العلبة الأول بـ <-."
+   },
+   {
+    "q": "إيه اللي هيحصل مع <code>putStrLn (getLine)</code>؟",
+    "o": [
+     "هيطبع سطر فاضي",
+     "type error",
+     "هيطبع getLine",
+     "هيطبع السطر اللي هنكتبه"
+    ],
+    "a": 1,
+    "e": "putStrLn عايزة String مش IO String."
+   },
+   {
+    "q": "عندنا:<pre>print_two :: String -&gt; String -&gt; IO ()\nprint_two s1 s2 = putStrLn (s1 ++ s2)</pre>ناتج <code>print_two &quot;ab&quot; &quot;cd&quot;</code> على الشاشة إيه؟",
+    "o": [
+     "abcd",
+     "ab cd",
+     "ab\ncd",
+     "\"abcd\""
+    ],
+    "a": 0,
+    "e": "بتلزقهم وتطبعهم من غير علامات تنصيص."
+   },
+   {
+    "q": "عندنا:<pre>get_and_print :: IO ()\nget_and_print =\n    do\n        x &lt;- getLine\n        y &lt;- getLine\n        putStrLn (x ++ &quot; &quot; ++ y)</pre>لو المستخدم كتب Good وبعدين Morning، إيه اللي هيتطبع؟",
+    "o": [
+     "Good\nMorning",
+     "GoodMorning",
+     "Good Morning",
+     "(\"Good\",\"Morning\")"
+    ],
+    "a": 2,
+    "e": "بتلزقهم بمسافة."
+   },
+   {
+    "q": "في الـ do block، آخر سطر لازم يكون إيه؟",
+    "o": [
+     "let",
+     "IO action وهو قيمة الـ do",
+     "v <- action",
+     "أي قيمة pure"
+    ],
+    "a": 1,
+    "e": "آخر سطر هو الـ return value ولازم يكون IO action."
+   },
+   {
+    "q": "عندنا:<pre>add_one :: IO ()\nadd_one =\n    do\n        n &lt;- getLine\n        let num = (read n) :: Int\n            out = show (num + 1)\n        putStrLn out</pre>لو المستخدم كتب 41، إيه اللي هيتطبع؟",
+    "o": [
+     "41",
+     "error",
+     "42",
+     "411"
+    ],
+    "a": 2,
+    "e": "read بتحوّلها Int، ونزوّد 1، و show ترجّعها String."
+   },
+   {
+    "q": "عندنا:<pre>guess :: IO ()\nguess = do\n    x &lt;- getLine\n    if x == &quot;42&quot;\n        then putStrLn &quot;correct!&quot;\n        else putStrLn &quot;try again&quot;</pre>لو المستخدم كتب 43، إيه اللي هيتطبع؟",
+    "o": [
+     "correct!",
+     "مفيش حاجة",
+     "error",
+     "try again"
+    ],
+    "a": 3,
+    "e": "43 مش \"42\"."
+   },
+   {
+    "q": "نوع <code>return &quot;hello&quot;</code> (لما m = IO) إيه؟",
+    "o": [
+     "IO ()",
+     "[Char]",
+     "IO [Char]",
+     "Monad"
+    ],
+    "a": 2,
+    "e": "return بتحط القيمة في علبة IO."
+   },
+   {
+    "q": "عندنا:<pre>print_if_short :: String -&gt; IO ()\nprint_if_short str =\n    if length str &lt;= 2\n        then putStrLn str\n        else return ()</pre>ناتج <code>print_if_short &quot;abc&quot;</code> إيه؟",
+    "o": [
+     "ab",
+     "مفيش حاجة بتتطبع",
+     "abc",
+     "error"
+    ],
+    "a": 1,
+    "e": "طولها 3، فبيروح للـ else اللي هي return ()."
+   },
+   {
+    "q": "عندنا:<pre>print123 =\n    do\n        x &lt;- return 1\n        y &lt;- return 2\n        z &lt;- return 3\n        putStrLn (show x ++ show y ++ show z)</pre>إيه اللي هيتطبع؟",
+    "o": [
+     "error",
+     "123",
+     "مفيش حاجة، return بتوقّف الـ function",
+     "1"
+    ],
+    "a": 1,
+    "e": "return مش بتوقّف حاجة، بس بتحط القيمة في IO."
+   },
+   {
+    "q": "ليه بنكتب <code>else return ()</code> في print_if_short؟",
+    "o": [
+     "عشان نخرج من الـ function",
+     "عشان نطبع سطر فاضي",
+     "عشان الفرعين لازم يبقوا نفس النوع IO ()",
+     "مش لازم، ممكن نشيل الـ else"
+    ],
+    "a": 2,
+    "e": "if في Haskell لازم يبقى ليها else، والنوعين لازم يتطابقوا."
+   },
+   {
+    "q": "عندنا:<pre>import Data.Char\n\nmystery :: IO ()\nmystery =\n    do\n        x &lt;- getLine\n        if x == &quot;&quot;\n        then return ()\n        else do\n            putStrLn (map toUpper x)\n            mystery</pre>لو المستخدم كتب hi وبعدين ok وبعدين سطر فاضي، إيه اللي هيتطبع؟",
+    "o": [
+     "HIOK",
+     "HI بس",
+     "HI ثم OK",
+     "hi ثم ok"
+    ],
+    "a": 2,
+    "e": "بتكرر وتطبع بالكابيتال لحد سطر فاضي."
+   },
+   {
+    "q": "لما تشوف <code>Monad m =&gt; a -&gt; m a</code> في الكورس ده، تفهمها إزاي؟",
+    "o": [
+     "مينفعش تستخدمها",
+     "m لازم تبقى Maybe",
+     "دي list",
+     "حط IO مكان m: a -> IO a"
+    ],
+    "a": 3,
+    "e": "IO هي monad."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب:<pre>get_two_lines :: IO (String, String)\nget_two_lines = do\n    x &lt;- getLine\n    y &lt;- getLine\n    (x, y)</pre>المشكلة؟",
+    "o": [
+     "الكود صح",
+     "لازم let",
+     "آخر سطر لازم return (x, y)",
+     "النوع لازم (IO String, IO String)"
+    ],
+    "a": 2,
+    "e": "(x, y) قيمة pure مش IO action."
+   },
+   {
+    "q": "طالب كتب:<pre>io_mult2 = do\n    n &lt;- getLine\n    putStrLn (2 * n)</pre>المشكلة؟",
+    "o": [
+     "n نوعها String؛ لازم read وبعدين show",
+     "الكود صح",
+     "لازم let بس",
+     "ناقص return"
+    ],
+    "a": 0,
+    "e": "لازم read n :: Int، ونطبع show (2 * num)."
+   },
+   {
+    "q": "طالب كتب:<pre>add_two = do\n    a &lt;- getLine\n    b &lt;- getLine\n    putStrLn (a ++ b)</pre>والمستخدم كتب 3 و 4. إيه اللي هيتطبع؟",
+    "o": [
+     "34",
+     "3 4",
+     "7",
+     "error"
+    ],
+    "a": 0,
+    "e": "++ بتلزق String، لازم read عشان نجمع."
+   },
+   {
+    "q": "طالب كتب:<pre>print_if_small n =\n    if n &lt; 10\n        then putStrLn (show n)\n        else &quot;&quot;</pre>المشكلة؟",
+    "o": [
+     "else نوعها String مش IO ()؛ الصح return ()",
+     "ناقص do",
+     "لازم show في الـ else",
+     "الكود صح"
+    ],
+    "a": 0,
+    "e": "الفرعين لازم يبقوا نفس النوع."
+   },
+   {
+    "q": "طالب في add_two_repeat عمل read على السطرين قبل ما يشيّك هل فيهم سطر فاضي. إيه اللي هيحصل لما المستخدم يكتب سطر فاضي؟",
+    "o": [
+     "هيطبع 0",
+     "البرنامج هيقع بـ error (Prelude.read: no parse)",
+     "هيقف عادي",
+     "هيكرر للأبد"
+    ],
+    "a": 1,
+    "e": "لازم نشيّك على \"\" قبل read."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) اكتب <code>get_two_lines :: IO (String, String)</code> تقرا سطرين وترجّعهم في tuple جوه IO.",
+    "sol": "get_two_lines :: IO (String, String)\nget_two_lines =\n    do\n        x <- getLine\n        y <- getLine\n        return (x, y)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) اكتب <code>write_two_lines :: String -&gt; String -&gt; IO ()</code> تطبع الاتنين كل واحدة في سطر.",
+    "sol": "write_two_lines :: String -> String -> IO ()\nwrite_two_lines s1 s2 =\n    do\n        putStrLn s1\n        putStrLn s2"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) اكتب <code>io_mult2 :: IO ()</code> تقرا رقم وتطبع ضعفه.",
+    "sol": "io_mult2 :: IO ()\nio_mult2 =\n    do\n        n <- getLine\n        let num = (read n) :: Int\n        putStrLn (show (2 * num))"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) اكتب <code>add_two :: IO ()</code> تقرا سطرين فيهم رقمين وتطبع مجموعهم.",
+    "sol": "add_two :: IO ()\nadd_two =\n    do\n        a <- getLine\n        b <- getLine\n        let x = (read a) :: Int\n            y = (read b) :: Int\n        putStrLn (show (x + y))"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) اكتب <code>print_if_small :: Int -&gt; IO ()</code> تطبع الرقم لو أقل من 10، وغير كده متطبعش حاجة.",
+    "sol": "print_if_small :: Int -> IO ()\nprint_if_small n =\n    if n < 10\n        then putStrLn (show n)\n        else return ()"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6) اكتب <code>add_two_repeat :: IO ()</code> زي add_two بس تكرر لحد ما المستخدم يكتب سطر فاضي في أي رقم.",
+    "sol": "add_two_repeat :: IO ()\nadd_two_repeat =\n    do\n        a <- getLine\n        b <- getLine\n        if a == \"\" || b == \"\"\n        then return ()\n        else do\n            let x = (read a) :: Int\n                y = (read b) :: Int\n            putStrLn (show (x + y))\n            add_two_repeat"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>greet :: IO ()</code> تقرا اسم وتطبع <code>Hello, &lt;name&gt;!</code>",
+    "sol": "greet :: IO ()\ngreet =\n    do\n        name <- getLine\n        putStrLn (\"Hello, \" ++ name ++ \"!\")"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>echo_reverse :: IO ()</code> تقرا سطر وتطبعه معكوس، وتكرر لحد سطر فاضي.",
+    "sol": "echo_reverse :: IO ()\necho_reverse =\n    do\n        x <- getLine\n        if x == \"\"\n        then return ()\n        else do\n            putStrLn (reverse x)\n            echo_reverse"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l21-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
