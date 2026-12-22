@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 7: Threads and Synchronisation</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 7 – Threads and Synchronisation</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 7 · Threads and Synchronisation</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "One CPU core runs Task 1 until it is finished, then Task 2, then Task 3. What kind of execution is this?",
+    "o": [
+     "concurrent",
+     "sequential",
+     "parallel",
+     "parallel and concurrent"
+    ],
+    "a": 1,
+    "e": "One task at a time, and each must finish before the next starts: sequential."
+   },
+   {
+    "q": "One CPU core switches between four tasks every few milliseconds, so they appear to run together. What kind of execution is this?",
+    "o": [
+     "concurrent, but not parallel",
+     "parallel, but not concurrent",
+     "sequential",
+     "neither concurrent nor parallel"
+    ],
+    "a": 0,
+    "e": "The tasks take turns (time slicing). With one core, only one runs at any instant, so it is not parallel."
+   },
+   {
+    "q": "What does <b>parallel<\/b> execution need?",
+    "o": [
+     "a very fast single-core CPU",
+     "at least four tasks",
+     "a graphical interface",
+     "two or more CPUs or cores"
+    ],
+    "a": 3,
+    "e": "Tasks that really run at the same instant need more than one CPU or core."
+   },
+   {
+    "q": "Two cores each switch between two tasks: core 1 between T1 and T2, core 2 between T3 and T4. What is this?",
+    "o": [
+     "sequential",
+     "concurrent only",
+     "both parallel and concurrent",
+     "neither"
+    ],
+    "a": 2,
+    "e": "Two tasks run at the same instant (parallel), and each core also switches between tasks (concurrent)."
+   },
+   {
+    "q": "Which sentence is correct?",
+    "o": [
+     "Concurrency and parallelism are the same thing",
+     "Concurrency is dealing with lots of things at once; parallelism is doing lots of things at once",
+     "Parallelism works on one core only",
+     "Only parallelism needs synchronisation"
+    ],
+    "a": 1,
+    "e": "They are different ideas, and both need synchronisation."
+   },
+   {
+    "q": "What does each thread have for itself?",
+    "o": [
+     "its own code section",
+     "its own open files",
+     "its own global data",
+     "its own registers, program counter and stack"
+    ],
+    "a": 3,
+    "e": "A thread has an ID, a program counter, a register set and a stack. Code, data and files are shared with the other threads of its process."
+   },
+   {
+    "q": "A process has three threads. How many copies of the code section and how many stacks are there?",
+    "o": [
+     "1 code section and 3 stacks",
+     "3 code sections and 3 stacks",
+     "1 code section and 1 stack",
+     "3 code sections and 1 stack"
+    ],
+    "a": 0,
+    "e": "The code is shared, but each thread has its own stack."
+   },
+   {
+    "q": "A word processor still responds to your typing while it checks the spelling in the background. Which benefit of threads is this?",
+    "o": [
+     "economy",
+     "scalability",
+     "responsiveness",
+     "mutual exclusion"
+    ],
+    "a": 2,
+    "e": "Responsiveness: one part is busy, and the rest of the program carries on."
+   },
+   {
+    "q": "Why are threads more <b>economical<\/b> than processes?",
+    "o": [
+     "They share the resources of their process, so creating and switching them costs less",
+     "They do not use the CPU",
+     "They never need memory",
+     "They cannot be interrupted"
+    ],
+    "a": 0,
+    "e": "No new memory and resources have to be allocated for a whole process."
+   },
+   {
+    "q": "How does a multithreaded web server handle a new request?",
+    "o": [
+     "It makes the client wait until all other clients have finished",
+     "It starts a new computer",
+     "It creates a thread to service the request and goes back to listening",
+     "It deletes the oldest request"
+    ],
+    "a": 2,
+    "e": "The new thread services the request while the server keeps listening for more."
+   },
+   {
+    "q": "A program contains this class. Which line in <code>main<\/code> starts a <b>new thread<\/b>?<pre>class MyThread extends Thread {\n  public void run() { System.out.println(\"hi\"); }\n}\n// in main:\nMyThread t = new MyThread();<\/pre>",
+    "o": [
+     "t.run();",
+     "t.start();",
+     "new MyThread();",
+     "t.sleep();"
+    ],
+    "a": 1,
+    "e": "start() creates the new thread, which then executes run(). Calling run() yourself is an ordinary method call in the current thread."
+   },
+   {
+    "q": "What is an advantage of <code>implements Runnable<\/code> over <code>extends Thread<\/code> in Java?",
+    "o": [
+     "The program needs no run() method",
+     "The thread never blocks",
+     "The thread always runs faster",
+     "The class can still extend another class"
+    ],
+    "a": 3,
+    "e": "A Java class can extend only one class, so Runnable leaves that place free."
+   },
+   {
+    "q": "In Java, a Thread object has been created, but <code>start()<\/code> has not been called yet. Which state is it in?",
+    "o": [
+     "NEW",
+     "RUNNABLE",
+     "WAITING",
+     "TERMINATED"
+    ],
+    "a": 0,
+    "e": "It stays in NEW until the program calls start()."
+   },
+   {
+    "q": "A Java thread calls <code>wait()<\/code> on an object, with no time limit. Which state does it enter?",
+    "o": [
+     "BLOCKED",
+     "TIMED_WAITING",
+     "WAITING",
+     "NEW"
+    ],
+    "a": 2,
+    "e": "WAITING: it waits indefinitely until another thread calls notify() or notifyAll()."
+   },
+   {
+    "q": "A Java thread wants to enter a synchronized method, but another thread is holding the lock. Which state is it in?",
+    "o": [
+     "TERMINATED",
+     "BLOCKED",
+     "NEW",
+     "TIMED_WAITING"
+    ],
+    "a": 1,
+    "e": "BLOCKED means waiting to get a monitor lock."
+   },
+   {
+    "q": "An account holds £10. You and a friend each deposit £1. You both read £10 before either of you writes. What is the final balance?",
+    "o": [
+     "£10",
+     "£12",
+     "£13",
+     "£11"
+    ],
+    "a": 3,
+    "e": "Both of you calculate £11, and the second write replaces the first. One deposit is lost."
+   },
+   {
+    "q": "What is a <b>race condition<\/b>?",
+    "o": [
+     "The result depends on the order in which processes access shared data",
+     "Two CPUs run at different speeds",
+     "A process finishes too early",
+     "A process waits for a lock forever"
+    ],
+    "a": 0,
+    "e": "Several processes access and change the same data concurrently, and the outcome depends on the order."
+   },
+   {
+    "q": "A circular buffer has <code>BUFFER_SIZE = 6<\/code> and <code>in = 5<\/code>. What is <code>in<\/code> after this line?<pre>in = (in + 1) % BUFFER_SIZE;<\/pre>",
+    "o": [
+     "5",
+     "6",
+     "0",
+     "1"
+    ],
+    "a": 2,
+    "e": "(5 + 1) % 6 = 0, so in wraps around to the start."
+   },
+   {
+    "q": "This is the start of the producer's loop. When does the producer wait?<pre>while (counter == BUFFER_SIZE)\n    ; /* do nothing */<\/pre>",
+    "o": [
+     "when the buffer is empty",
+     "when the buffer is full",
+     "when the consumer is waiting",
+     "never"
+    ],
+    "a": 1,
+    "e": "counter == BUFFER_SIZE means the buffer is full. Looping like this is called busy waiting."
+   },
+   {
+    "q": "The shared variable <code>counter<\/code> is 7. The producer runs <code>counter++<\/code> and the consumer runs <code>counter--<\/code>. Both read 7 first. The producer writes its result first, and the consumer writes last. What is the final value?",
+    "o": [
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "a": 0,
+    "e": "The producer writes 8, then the consumer writes 6 over it. The correct value would be 7."
+   },
+   {
+    "q": "What happens in the <b>entry section<\/b> of a process?",
+    "o": [
+     "It changes the shared data",
+     "It tells the others that it has left",
+     "It runs the rest of its code",
+     "It asks for permission to enter its critical section"
+    ],
+    "a": 3,
+    "e": "Entry section, critical section, exit section, remainder section."
+   },
+   {
+    "q": "If one process is executing in its critical section, no other process can be executing in its own. Which property is this?",
+    "o": [
+     "progress",
+     "bounded waiting",
+     "mutual exclusion",
+     "priority inheritance"
+    ],
+    "a": 2,
+    "e": "Mutual exclusion: one at a time."
+   },
+   {
+    "q": "Nobody is in the critical section and P1 wants to enter, but the decision is postponed forever. Which property is broken?",
+    "o": [
+     "mutual exclusion",
+     "progress",
+     "bounded waiting",
+     "none of them"
+    ],
+    "a": 1,
+    "e": "Progress: the choice of who enters next cannot be postponed indefinitely."
+   },
+   {
+    "q": "In Peterson's solution, P0 waits at the line below. Now <code>flag[1]<\/code> is true and <code>turn<\/code> is 0. What does P0 do?<pre>while (flag[1] == true && turn == 1)\n    ; // busy wait<\/pre>",
+    "o": [
+     "It enters its critical section",
+     "It keeps waiting",
+     "It deadlocks with P1",
+     "It sets flag[1] to false"
+    ],
+    "a": 0,
+    "e": "turn == 1 is false, so the loop ends and P0 goes in."
+   },
+   {
+    "q": "How many processes does Peterson's solution work for?",
+    "o": [
+     "one",
+     "any number",
+     "three",
+     "two"
+    ],
+    "a": 3,
+    "e": "It is restricted to two processes."
+   },
+   {
+    "q": "Why is this lock called a <b>spinlock<\/b>?<pre>acquire() {\n  while (!available)\n    ; /* busy wait */\n  available = false;\n}<\/pre>",
+    "o": [
+     "It sorts the waiting processes",
+     "It works only on hard disks",
+     "A waiting process keeps looping and uses CPU time",
+     "It opens after a fixed time"
+    ],
+    "a": 2,
+    "e": "Busy waiting: the process spins in the loop until the lock is available."
+   },
+   {
+    "q": "A semaphore S starts at 2. Three processes call <code>wait(S)<\/code>, and then one process calls <code>signal(S)<\/code>. How many of the three have got through in the end?",
+    "o": [
+     "1",
+     "3",
+     "2",
+     "0"
+    ],
+    "a": 1,
+    "e": "Two get through at once (S: 2 → 1 → 0). The third waits until signal(S), and then gets through."
+   },
+   {
+    "q": "S2 must run only after S1. P1 runs <code>S1; signal(synch);<\/code> and P2 runs <code>wait(synch); S2;<\/code>. What should <code>synch<\/code> be initialised to?",
+    "o": [
+     "0",
+     "1",
+     "2",
+     "any number"
+    ],
+    "a": 0,
+    "e": "With 0, P2 must wait until P1 has run S1 and signalled."
+   },
+   {
+    "q": "With a blocking semaphore, <code>wait<\/code> subtracts 1 from the value and the process sleeps on a list if the value is below 0. The value is now −3. How many processes are asleep on the list?",
+    "o": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "a": 3,
+    "e": "A negative value shows the number of waiting processes."
+   },
+   {
+    "q": "S and Q are semaphores that both start at 1. P0 runs <code>wait(S); wait(Q);<\/code> and P1 runs <code>wait(Q); wait(S);<\/code>. Each finishes its first wait. What happens next?",
+    "o": [
+     "P0 always wins",
+     "Both enter together",
+     "Deadlock: each waits for the other",
+     "S becomes 2"
+    ],
+    "a": 2,
+    "e": "P0 holds S and wants Q. P1 holds Q and wants S. Neither can ever signal."
+   },
+   {
+    "q": "Producer and consumer share a buffer of n places. Semaphore <code>empty<\/code> counts free places and <code>full<\/code> counts items. The buffer starts empty. What are the starting values?",
+    "o": [
+     "empty = 0, full = n",
+     "empty = n, full = 0",
+     "empty = 1, full = 1",
+     "empty = n, full = n"
+    ],
+    "a": 1,
+    "e": "All n places are free, and there are no items. A third semaphore, mutex, starts at 1."
+   },
+   {
+    "q": "What does a <b>monitor<\/b> guarantee?",
+    "o": [
+     "Only one process at a time is active inside it",
+     "No process ever waits",
+     "Each process gets its own copy of the data",
+     "The program has no bugs"
+    ],
+    "a": 0,
+    "e": "The shared data is reached only through the monitor's methods, and only one process may be active inside at a time."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (lecture key questions and code)",
+  "qs": [
+   {
+    "code": true,
+    "q": "What is the difference between concurrency and parallelism?",
+    "sol": "Concurrency: tasks overlap in time by taking turns, even on one core.\n  (dealing with lots of things at once)\nParallelism: tasks run at the same instant, on two or more CPUs/cores.\n  (doing lots of things at once)"
+   },
+   {
+    "code": true,
+    "q": "What are threads, how are they used and what are their benefits?",
+    "sol": "A thread is the basic unit of CPU utilisation.\nIts own: thread ID, program counter, registers, stack\nShared with its process: code, data, open files\nUsed for: browsers, word processors, web servers\nBenefits: responsiveness, resource sharing, economy, scalability"
+   },
+   {
+    "code": true,
+    "q": "What is the lifecycle of a thread in Java? Name the six states.",
+    "sol": "NEW -> start() -> RUNNABLE\nRUNNABLE <-> BLOCKED        (waiting for a lock)\nRUNNABLE <-> WAITING        (wait() ... notify()/notifyAll())\nRUNNABLE <-> TIMED_WAITING  (sleep(ms) or wait(ms))\nRUNNABLE -> TERMINATED      (run() ends, or an error)"
+   },
+   {
+    "code": true,
+    "q": "What can go wrong when two or more processes access the same data?",
+    "sol": "A race condition: the result depends on the order of access.\nUpdates can be lost, and the data becomes inconsistent.\nExample: 10 + 1 + 1 = 11 when both read 10 first."
+   },
+   {
+    "code": true,
+    "q": "What is the general solution to the critical-section problem? Name the three properties it needs.",
+    "sol": "Let only one process at a time into its critical section:\n  entry section -> critical section -> exit section -> remainder\nProperties: mutual exclusion, progress, bounded waiting\nPeterson's solution does this in software for two processes."
+   },
+   {
+    "code": true,
+    "q": "What different approaches can you use to implement this in software?",
+    "sol": "Mutex locks: acquire() / release()\nSemaphores: wait() / signal()\nMonitors: shared data + methods, one active process at a time"
+   },
+   {
+    "code": true,
+    "q": "Can you give two examples of classic synchronisation problems?",
+    "sol": "1. Bounded buffer (producer-consumer)\n2. Dining philosophers"
+   },
+   {
+    "code": true,
+    "q": "Write a Java class <code>Hello<\/code> that extends <code>Thread<\/code> and prints <code>Hello from a thread<\/code>. In <code>main<\/code>, create one and start it.",
+    "sol": "public class Hello extends Thread {\n  public void run() {\n    System.out.println(\"Hello from a thread\");\n  }\n  public static void main(String[] args) {\n    Hello h = new Hello();\n    h.start();   // not h.run()\n  }\n}"
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l7-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand threads and synchronisation well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
