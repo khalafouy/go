@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 8: Network Layer</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 8 – Network Layer</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 8 · Network Layer</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "What does the network layer provide?",
+    "o": [
+     "host-to-host logical communication",
+     "process-to-process communication",
+     "a physical signal on the wire",
+     "a graphical interface"
+    ],
+    "a": 0,
+    "e": "The network layer connects hosts. The transport layer connects processes."
+   },
+   {
+    "q": "Which sentence describes <b>forwarding<\/b>?",
+    "o": [
+     "giving an IP address to a new host",
+     "checking the data for bit errors",
+     "moving a packet from a router's input port to the right output port",
+     "working out the end-to-end path through the network"
+    ],
+    "a": 2,
+    "e": "Forwarding is the local action at one router. Routing works out the whole path."
+   },
+   {
+    "q": "Which sentence describes <b>routing<\/b>?",
+    "o": [
+     "converting binary to decimal",
+     "moving a packet from an input port to an output port",
+     "splitting a datagram into fragments",
+     "determining the end-to-end path that packets take"
+    ],
+    "a": 3,
+    "e": "Routing is network-wide, and it fills in the forwarding tables."
+   },
+   {
+    "q": "Which pair is correct?",
+    "o": [
+     "both belong to the data plane",
+     "forwarding = data plane, routing = control plane",
+     "forwarding = control plane, routing = data plane",
+     "both belong to the management plane"
+    ],
+    "a": 1,
+    "e": "The data plane moves packets. The control plane decides the paths."
+   },
+   {
+    "q": "What are typical timescales for forwarding and routing?",
+    "o": [
+     "both: nanoseconds",
+     "forwarding: milliseconds, routing: nanoseconds",
+     "both: minutes",
+     "forwarding: nanoseconds, routing: milliseconds"
+    ],
+    "a": 3,
+    "e": "Forwarding is done in hardware. Routing runs in software, in the router's CPU or an SDN controller."
+   },
+   {
+    "q": "A router has this forwarding table. A packet arrives with header value <code>0100<\/code>. Which output link is used?<pre>header value   output link\n0100           3\n0101           2\n0111           2\n1001           1<\/pre>",
+    "o": [
+     "2",
+     "1",
+     "3",
+     "4"
+    ],
+    "a": 2,
+    "e": "Find the row 0100 and read across: output link 3."
+   },
+   {
+    "q": "In SDN, what does the remote controller do?",
+    "o": [
+     "computes the routes and installs forwarding rules in the switches",
+     "replaces the links between routers",
+     "forwards every packet itself",
+     "gives each host a MAC address"
+    ],
+    "a": 0,
+    "e": "The controller is the control plane. The switches are pure data-plane devices."
+   },
+   {
+    "q": "What does an SDN <b>switch<\/b> do by itself?",
+    "o": [
+     "decides the traffic engineering policy",
+     "forwards packets, using the rules it was given",
+     "runs OSPF to compute routes",
+     "computes the global view of the network"
+    ],
+    "a": 1,
+    "e": "It has a hardware forwarding table, but no routing logic."
+   },
+   {
+    "q": "Which part of a router connects the input ports to the output ports?",
+    "o": [
+     "the MTU",
+     "the routing processor",
+     "the switching fabric",
+     "the forwarding table"
+    ],
+    "a": 2,
+    "e": "It can be a crossbar, a shared bus or a more advanced design."
+   },
+   {
+    "q": "Where in a router are packets queued and scheduled before they are sent on the outgoing link?",
+    "o": [
+     "the output ports",
+     "the network cable",
+     "the management plane",
+     "the routing processor"
+    ],
+    "a": 0,
+    "e": "Output ports queue and schedule packets, then handle the link-layer and physical functions."
+   },
+   {
+    "q": "A network has these link costs. What is the cost of the path u → v → w → z?<pre>u-v = 2   u-x = 1   u-w = 5\nv-x = 2   v-w = 3   x-w = 3\nx-y = 1   w-y = 1\nw-z = 5   y-z = 2<\/pre>",
+    "o": [
+     "4",
+     "8",
+     "3",
+     "10"
+    ],
+    "a": 3,
+    "e": "2 + 3 + 5 = 10."
+   },
+   {
+    "q": "Same kind of network. What is the <b>lowest<\/b> cost from u to z?<pre>u-v = 2   u-x = 1   u-w = 5\nv-x = 2   v-w = 3   x-w = 3\nx-y = 1   w-y = 1\nw-z = 5   y-z = 2<\/pre>",
+    "o": [
+     "10",
+     "4",
+     "5",
+     "6"
+    ],
+    "a": 1,
+    "e": "u → x → y → z = 1 + 1 + 2 = 4."
+   },
+   {
+    "q": "In which kind of algorithm does every router learn the <b>full topology<\/b>?",
+    "o": [
+     "link-state",
+     "load-insensitive",
+     "distance-vector",
+     "static"
+    ],
+    "a": 0,
+    "e": "In distance-vector algorithms, routers share information only with their neighbours."
+   },
+   {
+    "q": "What does a <b>load-sensitive<\/b> routing algorithm do?",
+    "o": [
+     "it works only inside one computer",
+     "it ignores the link costs",
+     "its link costs change with congestion",
+     "it never changes its routes"
+    ],
+    "a": 2,
+    "e": "Load-insensitive algorithms do not use the current congestion."
+   },
+   {
+    "q": "Which protocol is used for <b>inter-domain<\/b> routing on the Internet?",
+    "o": [
+     "OSPF",
+     "BGP",
+     "RIP",
+     "IS-IS"
+    ],
+    "a": 1,
+    "e": "OSPF, IS-IS and RIP work inside one autonomous system."
+   },
+   {
+    "q": "Which of these is a <b>distance-vector<\/b> protocol for intra-domain routing?",
+    "o": [
+     "OSPF",
+     "IS-IS",
+     "BGP",
+     "RIP"
+    ],
+    "a": 3,
+    "e": "RIP is the older distance-vector protocol. OSPF and IS-IS are link-state."
+   },
+   {
+    "q": "What mainly drives BGP's choice of route?",
+    "o": [
+     "the shortest path only",
+     "the colour of the cable",
+     "policy",
+     "the TTL of each packet"
+    ],
+    "a": 2,
+    "e": "BGP is policy-driven, scalable, and converges slowly by design (stability over speed)."
+   },
+   {
+    "q": "What happens to the TTL field at each router, and what happens at 0?",
+    "o": [
+     "it goes down by 1; at 0 the datagram is dropped",
+     "it stays the same",
+     "it goes up by 1; at 0 it is sent back",
+     "it is divided by 8"
+    ],
+    "a": 0,
+    "e": "This stops lost datagrams from circulating forever."
+   },
+   {
+    "q": "The protocol (upper layer) field of an IPv4 datagram is <code>17<\/code>. Who gets the payload?",
+    "o": [
+     "HTTP",
+     "UDP",
+     "TCP",
+     "ICMP"
+    ],
+    "a": 1,
+    "e": "TCP = 6, UDP = 17, ICMP = 1."
+   },
+   {
+    "q": "What does the IPv4 header checksum protect?",
+    "o": [
+     "the data only",
+     "the forwarding table",
+     "the header and the data",
+     "the IP header only"
+    ],
+    "a": 3,
+    "e": "It is recomputed at every hop, because the TTL changes."
+   },
+   {
+    "q": "A TCP segment travels in an IPv4 datagram. Neither header has options. How many bytes of header overhead are there?",
+    "o": [
+     "60",
+     "20",
+     "40",
+     "8"
+    ],
+    "a": 2,
+    "e": "20 bytes of IP header + 20 bytes of TCP header."
+   },
+   {
+    "q": "What is the <b>MTU<\/b> of a link?",
+    "o": [
+     "the lowest link cost",
+     "the largest payload the link can carry",
+     "the number of routers on the path",
+     "the time a packet may live"
+    ],
+    "a": 1,
+    "e": "MTU = Maximum Transmission Unit. For Ethernet it is 1500 bytes."
+   },
+   {
+    "q": "A <b>4000-byte<\/b> datagram (20-byte header) reaches a link with MTU 1500. How many fragments are made?",
+    "o": [
+     "3",
+     "1",
+     "2",
+     "4"
+    ],
+    "a": 0,
+    "e": "3980 bytes of data, at most 1480 per fragment: 1480 + 1480 + 1020."
+   },
+   {
+    "q": "A fragment's data starts at byte <b>1480<\/b> of the original data. What is its offset field?",
+    "o": [
+     "1500",
+     "370",
+     "1480",
+     "185"
+    ],
+    "a": 3,
+    "e": "The offset is in units of 8 bytes: 1480 / 8 = 185."
+   },
+   {
+    "q": "A fragment arrives with MF = 0 and offset = 370. Which fragment is it?",
+    "o": [
+     "it is not a fragment",
+     "the first one",
+     "the last one",
+     "one in the middle"
+    ],
+    "a": 2,
+    "e": "MF = 0 means no more fragments follow. The offset is not 0, so it is not a whole datagram."
+   },
+   {
+    "q": "Where are IPv4 fragments put back together?",
+    "o": [
+     "in the SDN controller",
+     "at the next router",
+     "at the source",
+     "at the destination"
+    ],
+    "a": 3,
+    "e": "The destination uses the identification, the MF flag and the offset."
+   },
+   {
+    "q": "What does an IP address belong to?",
+    "o": [
+     "an interface",
+     "a building",
+     "an application",
+     "a process"
+    ],
+    "a": 0,
+    "e": "A router with three interfaces has three IP addresses."
+   },
+   {
+    "q": "How do you write <code>11011111 00000001 00000001 00000001<\/code> in dotted decimal?",
+    "o": [
+     "221.1.1.1",
+     "223.1.1.1",
+     "255.1.1.1",
+     "223.0.0.1"
+    ],
+    "a": 1,
+    "e": "11011111 = 128 + 64 + 16 + 8 + 4 + 2 + 1 = 223."
+   },
+   {
+    "q": "Which address is in the same /24 subnet as <code>223.1.1.4<\/code>?",
+    "o": [
+     "223.1.1.2",
+     "223.1.2.4",
+     "223.2.1.4",
+     "224.1.1.4"
+    ],
+    "a": 0,
+    "e": "With /24, the first three numbers must be the same."
+   },
+   {
+    "q": "Three routers are connected in a triangle by 3 links. Each router also has one subnet of hosts. How many subnets are there in total?",
+    "o": [
+     "9",
+     "4",
+     "6",
+     "3"
+    ],
+    "a": 2,
+    "e": "3 host subnets + 3 links between routers. Each router-to-router link is a subnet too."
+   },
+   {
+    "q": "How many addresses are there in the block <code>200.23.16.0/23<\/code>?",
+    "o": [
+     "23",
+     "512",
+     "1024",
+     "256"
+    ],
+    "a": 1,
+    "e": "32 − 23 = 9 host bits, and 2⁹ = 512."
+   },
+   {
+    "q": "Which block is the <b>largest<\/b>?",
+    "o": [
+     "10.0.0.0/24",
+     "10.0.0.0/16",
+     "10.0.0.0/30",
+     "10.0.0.0/8"
+    ],
+    "a": 3,
+    "e": "A smaller number after the slash leaves more host bits."
+   },
+   {
+    "q": "How long is the IPv6 header, without extension headers?",
+    "o": [
+     "between 20 and 60 bytes",
+     "128 bytes",
+     "40 bytes, always",
+     "20 bytes, always"
+    ],
+    "a": 2,
+    "e": "It is fixed at 40 bytes, with no checksum or fragmentation fields."
+   },
+   {
+    "q": "An IPv6 packet is too big for the next link. What does the router do?",
+    "o": [
+     "changes it to IPv4",
+     "drops it and sends an ICMPv6 Packet Too Big message to the source",
+     "splits it into fragments",
+     "sends it anyway"
+    ],
+    "a": 1,
+    "e": "In IPv6 only the source fragments. This is how Path MTU Discovery works."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (the lecture's practice questions, plus one calculation)",
+  "qs": [
+   {
+    "code": true,
+    "q": "What are the two key network layer functions?",
+    "sol": "Forwarding: move a packet from the input port to the right output port (data plane)\nRouting: determine the end-to-end path (control plane)"
+   },
+   {
+    "code": true,
+    "q": "What IP datagram header field ensures that datagrams do not circulate forever?",
+    "sol": "Time to live (TTL).\nEach router subtracts 1. At 0, the datagram is dropped."
+   },
+   {
+    "code": true,
+    "q": "Which value limits the IP datagram size?",
+    "sol": "On a link: the MTU (1500 bytes for Ethernet).\nAbsolute limit: the 16-bit length field, so 65,535 bytes."
+   },
+   {
+    "code": true,
+    "q": "What is the size of an IPv4 address? What is the size of an IPv6 address?",
+    "sol": "IPv4: 32 bits (4 bytes)\nIPv6: 128 bits (16 bytes)"
+   },
+   {
+    "code": true,
+    "q": "What is the subnet mask of a Class B network?",
+    "sol": "255.255.0.0   (/16: 16 ones, then 16 zeros)"
+   },
+   {
+    "code": true,
+    "q": "What fields in the IPv4 datagram header are used in fragmentation?",
+    "sol": "Identification: which original datagram the fragment belongs to\nFlags (MF): 1 = more fragments follow, 0 = last fragment\nFragment offset: where the data fits, in 8-byte units"
+   },
+   {
+    "code": true,
+    "q": "Discuss the terms “Datagram” and “Fragment”. Explain how IP Datagram Fragmentation works.",
+    "sol": "Datagram: the network-layer packet, IP header + data.\nFragment: a piece of a datagram, sent as a datagram of its own.\n1. The datagram is bigger than the next link's MTU, so the router splits the data.\n2. Each piece gets its own header: same identification, MF flag, offset / 8.\n3. The destination reassembles them, or discards all if a piece is missing.\nExample: 4000 bytes, MTU 1500\n  lengths 1500, 1500, 1040\n  offsets 0, 185, 370\n  MF      1, 1, 0"
+   },
+   {
+    "code": true,
+    "q": "Describe the role of Forwarding and Routing in datagram transmission and how they interact to achieve this.",
+    "sol": "Routing computes good paths across the whole network.\nIt writes the results into each router's forwarding table.\nForwarding looks up each datagram's destination IP in that table\nand moves it to the right output port, hop by hop.\nIf the network changes, routing updates the tables and forwarding follows."
+   },
+   {
+    "code": true,
+    "q": "A <b>3000-byte<\/b> datagram (20-byte header) reaches a link with MTU 1500. Give the length, MF flag and offset of each fragment.",
+    "sol": "Data: 3000 - 20 = 2980 bytes = 1480 + 1480 + 20\nFragment 1: length 1500, MF 1, offset 0\nFragment 2: length 1500, MF 1, offset 185\nFragment 3: length 40,   MF 0, offset 370"
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l8-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand the network layer well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
