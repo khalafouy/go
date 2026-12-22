@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 6: Operating Systems I</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 6 – Operating Systems I</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 6 · Operating Systems I</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "What does an operating system provide?",
+    "o": [
+     "only a graphical desktop",
+     "the environment within which programs are executed",
+     "only access to the Internet",
+     "a compiler for every language"
+    ],
+    "a": 1,
+    "e": "It provides the environment in which programs run, with services for programs and their users."
+   },
+   {
+    "q": "A program needs to print a page. Why does it ask the operating system instead of controlling the printer itself?",
+    "o": [
+     "users and programs usually cannot control I/O devices directly",
+     "printers do not work with programs",
+     "the compiler forbids it",
+     "printing is a user interface service"
+    ],
+    "a": 0,
+    "e": "The OS must provide a means to do I/O, because programs do not control I/O devices directly."
+   },
+   {
+    "q": "Two processes read and write the same section of memory to exchange information. What is this called?",
+    "o": [
+     "message passing",
+     "accounting",
+     "shared memory",
+     "batch processing"
+    ],
+    "a": 2,
+    "e": "Shared memory: both processes use one shared section. In message passing, the OS moves packets between them."
+   },
+   {
+    "q": "The operating system moves packets of information, in predefined formats, from one process to another. What is this called?",
+    "o": [
+     "shared memory",
+     "a device queue",
+     "resource allocation",
+     "message passing"
+    ],
+    "a": 3,
+    "e": "That is message passing. It also works between processes on different computers."
+   },
+   {
+    "q": "Which service keeps track of how much CPU time each user has used?",
+    "o": [
+     "error detection",
+     "accounting",
+     "protection",
+     "program execution"
+    ],
+    "a": 1,
+    "e": "Accounting records which users use how much and what kinds of resources."
+   },
+   {
+    "q": "Which statement about <b>protection<\/b> and <b>security<\/b> is correct?",
+    "o": [
+     "protection controls access to system resources; security defends the system from outsiders",
+     "they are two names for the same thing",
+     "security shares out CPU time; protection counts it",
+     "protection is only about passwords"
+    ],
+    "a": 0,
+    "e": "Protection controls all access to resources inside the system. Security guards against outsiders, for example with authentication."
+   },
+   {
+    "q": "What does a command interpreter mainly do?",
+    "o": [
+     "translates C programs into machine code",
+     "draws icons and windows",
+     "schedules processes",
+     "fetches a command from the user and executes it"
+    ],
+    "a": 3,
+    "e": "Fetch a command, execute it, repeat."
+   },
+   {
+    "q": "What is a batch file?",
+    "o": [
+     "a file that only the kernel can read",
+     "a collection of CLI commands that are run together",
+     "a list of running processes",
+     "a compressed program"
+    ],
+    "a": 1,
+    "e": "It stores several commands in one file, so they run together, for example for network diagnostics."
+   },
+   {
+    "q": "Which description matches macOS?",
+    "o": [
+     "CLI only, with no GUI",
+     "a GUI with no shell",
+     "a GUI with a UNIX kernel underneath and shells available",
+     "a batch-only system"
+    ],
+    "a": 2,
+    "e": "macOS has a GUI, a UNIX kernel underneath, and shells available."
+   },
+   {
+    "q": "What is a <b>system call<\/b>?",
+    "o": [
+     "the programming interface to the services provided by the OS",
+     "a phone call to technical support",
+     "any function in a program",
+     "a program that starts at boot"
+    ],
+    "a": 0,
+    "e": "Programs request OS services through system calls."
+   },
+   {
+    "q": "How do most programs make system calls?",
+    "o": [
+     "by writing directly to the kernel's memory",
+     "by editing the system-call table",
+     "through a high-level API",
+     "through the GUI"
+    ],
+    "a": 2,
+    "e": "Programs mostly use an API such as Win32, POSIX or the Java API, rather than direct system calls."
+   },
+   {
+    "q": "How does the system-call interface find the right kernel code for a call?",
+    "o": [
+     "it searches the disk for the name",
+     "it uses the call's number as an index into a table",
+     "it asks the user",
+     "it compiles the call again"
+    ],
+    "a": 1,
+    "e": "Each system call has a number, and the interface keeps a table indexed by these numbers."
+   },
+   {
+    "q": "In a C program, <code>printf(\"Hi\");<\/code> is executed. What happens?",
+    "o": [
+     "printf() is itself the system call",
+     "the shell prints the text",
+     "nothing enters the kernel",
+     "the C library's printf() invokes the write() system call"
+    ],
+    "a": 3,
+    "e": "printf() is a library function. The standard C library invokes write(), which runs in kernel mode."
+   },
+   {
+    "q": "Which of these is <b>not<\/b> a way of passing parameters to the operating system?",
+    "o": [
+     "registers",
+     "a block or table in memory",
+     "the monitor",
+     "the stack"
+    ],
+    "a": 2,
+    "e": "Parameters are passed in registers, in a table/memory block, or on the stack."
+   },
+   {
+    "q": "Creating and terminating processes belong to which type of system call?",
+    "o": [
+     "process control",
+     "file management",
+     "device management",
+     "information maintenance"
+    ],
+    "a": 0,
+    "e": "Process control: create, terminate, end, abort, load, execute."
+   },
+   {
+    "q": "Which Unix system call creates a new process, like <code>CreateProcess()<\/code> in Windows?",
+    "o": [
+     "open()",
+     "fork()",
+     "chmod()",
+     "getpid()"
+    ],
+    "a": 1,
+    "e": "fork() creates a process. chmod() sets file permissions and getpid() returns the process ID."
+   },
+   {
+    "q": "A compiler, a debugger and an interpreter belong to which category of system programs?",
+    "o": [
+     "status information",
+     "background services",
+     "file management",
+     "programming-language support"
+    ],
+    "a": 3,
+    "e": "Compilers, assemblers, debuggers and interpreters are programming-language support."
+   },
+   {
+    "q": "What is a <b>daemon<\/b>?",
+    "o": [
+     "a system-program process that runs constantly in the background",
+     "a virus",
+     "a process that has crashed",
+     "a type of register"
+    ],
+    "a": 0,
+    "e": "Constantly running system-program processes are known as services, subsystems or daemons."
+   },
+   {
+    "q": "What is the difference between a program and a process?",
+    "o": [
+     "there is none",
+     "a process is stored on disk, a program is in the CPU",
+     "a process is a program in execution, loaded into memory",
+     "a program can run only once"
+    ],
+    "a": 2,
+    "e": "An executable file becomes a process when it is run and loaded into memory."
+   },
+   {
+    "q": "In this C program, where is <code>count<\/code> stored?<pre>int count = 0;\nint main(void) {\n    count = 7;\n    return 0;\n}<\/pre>",
+    "o": [
+     "stack",
+     "data section",
+     "heap",
+     "text section"
+    ],
+    "a": 1,
+    "e": "count is a global variable, so it is in the data section."
+   },
+   {
+    "q": "In this C program, where is <code>n<\/code> stored?<pre>int main(void) {\n    int n = 3;\n    return n;\n}<\/pre>",
+    "o": [
+     "stack",
+     "data section",
+     "heap",
+     "text section"
+    ],
+    "a": 0,
+    "e": "n is a local variable, so it is on the stack."
+   },
+   {
+    "q": "Which part of a process holds memory that is allocated dynamically while it runs?",
+    "o": [
+     "text",
+     "data",
+     "stack",
+     "heap"
+    ],
+    "a": 3,
+    "e": "The heap, for example memory from malloc() in C."
+   },
+   {
+    "q": "A process has everything it needs except the CPU. Which state is it in?",
+    "o": [
+     "new",
+     "waiting",
+     "ready",
+     "terminated"
+    ],
+    "a": 2,
+    "e": "Ready: waiting to be assigned to a processor. Waiting means it needs an event, such as I/O completion."
+   },
+   {
+    "q": "A process is waiting for I/O, and the I/O completes. Which state is next?",
+    "o": [
+     "running",
+     "ready",
+     "terminated",
+     "new"
+    ],
+    "a": 1,
+    "e": "It returns to ready and must be dispatched again."
+   },
+   {
+    "q": "A computer has one CPU with a single core, and 30 processes. At most, how many can be <b>running<\/b> at one instant?",
+    "o": [
+     "1",
+     "2",
+     "15",
+     "30"
+    ],
+    "a": 0,
+    "e": "Only one process can be running on a core at any time. Many can be ready or waiting."
+   },
+   {
+    "q": "Which of these is stored in the process control block (PCB)?",
+    "o": [
+     "the whole program code",
+     "the user's password",
+     "the contents of the disk",
+     "the program counter and CPU registers"
+    ],
+    "a": 3,
+    "e": "The PCB holds the state, program counter, registers, and scheduling, memory, accounting and I/O information."
+   },
+   {
+    "q": "The CPU switches from process P0 to process P1. What is the correct order?",
+    "o": [
+     "reload P1 from PCB 1, then save P0 into PCB 0",
+     "save P0 into PCB 0, then reload P1 from PCB 1",
+     "delete P0, then create P1",
+     "save P1 into PCB 0, then reload P0 from PCB 1"
+    ],
+    "a": 1,
+    "e": "First save the state of the old process, then load the saved state of the new one."
+   },
+   {
+    "q": "A process requests data from a disk that is busy with another request. Where does the process wait?",
+    "o": [
+     "in the ready queue",
+     "in the CPU",
+     "in the disk's device queue",
+     "in the command interpreter"
+    ],
+    "a": 2,
+    "e": "A device queue is the list of processes waiting to use that device."
+   },
+   {
+    "q": "A running process uses up its time slice, but has not finished. Where does it go?",
+    "o": [
+     "to the ready queue",
+     "to a device queue",
+     "to terminated",
+     "to the job scheduler's disk"
+    ],
+    "a": 0,
+    "e": "It only needs the CPU again, so it goes back to the ready queue."
+   },
+   {
+    "q": "Which scheduler controls the <b>degree of multiprogramming<\/b>?",
+    "o": [
+     "the short-term scheduler",
+     "the CPU scheduler",
+     "the device queue",
+     "the long-term scheduler"
+    ],
+    "a": 3,
+    "e": "The long-term (job) scheduler decides which processes are brought into the ready queue."
+   },
+   {
+    "q": "Why must the short-term scheduler be fast?",
+    "o": [
+     "it runs only at boot",
+     "it is invoked very frequently, every few milliseconds",
+     "it copies files",
+     "it has to compile each process"
+    ],
+    "a": 1,
+    "e": "It is invoked every few milliseconds, so a slow scheduler would waste CPU time."
+   },
+   {
+    "q": "A process does long calculations and hardly ever uses I/O. How do we describe it?",
+    "o": [
+     "I/O-bound",
+     "a daemon",
+     "CPU-bound",
+     "a batch file"
+    ],
+    "a": 2,
+    "e": "CPU-bound: more computation, with few very long CPU bursts."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (lecture key questions)",
+  "qs": [
+   {
+    "code": true,
+    "q": "What are the key services of an operating system?",
+    "sol": "For users and programs:\n- user interface, program execution, I/O operations\n- file-system manipulation, communications, error detection\nFor running the system well:\n- resource allocation, accounting, protection and security"
+   },
+   {
+    "code": true,
+    "q": "What are the main approaches that users, processes and other systems use to access operating system services?",
+    "sol": "Users: CLI (command interpreter), batch files, GUI\nProcesses: system calls, usually through an API\nOther systems: communication services over the network"
+   },
+   {
+    "code": true,
+    "q": "What are system calls?",
+    "sol": "The programming interface to the services provided by the OS.\n- each call has a number, used as an index into a table\n- the code runs in kernel mode; status and return values come back\n- mostly used through an API (Win32, POSIX, Java)"
+   },
+   {
+    "code": true,
+    "q": "What are system programs?",
+    "sol": "System utilities that provide a convenient environment for\nprogram development and execution.\nExamples: file tools, editors, compilers, loaders, daemons"
+   },
+   {
+    "code": true,
+    "q": "What is a process?",
+    "sol": "A program in execution: the unit of work in a system.\nAn executable file becomes a process when it is run\nand loaded into memory."
+   },
+   {
+    "code": true,
+    "q": "What does a process consist of?",
+    "sol": "Text  - the program code\nData  - global variables\nHeap  - memory allocated dynamically at run time\nStack - parameters, return addresses, local variables\nPlus the program counter and CPU registers (saved in its PCB)"
+   },
+   {
+    "code": true,
+    "q": "What are the possible states of a process? Give the event that causes each move between them.",
+    "sol": "New -> Ready: admitted\nReady -> Running: scheduler dispatch\nRunning -> Ready: interrupt (for example, time slice expired)\nRunning -> Waiting: I/O or event wait\nWaiting -> Ready: I/O or event completion\nRunning -> Terminated: exit"
+   },
+   {
+    "code": true,
+    "q": "How is a process scheduled in an operating system? Use the words state, PCB and queue.",
+    "sol": "1. The process is admitted: state = ready, its PCB joins the ready queue\n2. The short-term scheduler dispatches it: state = running\n3. When it stops running, its state is saved in its PCB\n4. I/O request -> waiting, PCB in a device queue;\n   time slice expired -> straight back to the ready queue\n5. I/O completes -> ready queue again, until it terminates"
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l6-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand Operating Systems I well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
