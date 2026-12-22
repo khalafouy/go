@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 4: Transport Layer II</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 4 – Transport Layer II</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 4 · Transport Layer II</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "Where is the state of a TCP connection kept?",
+    "o": [
+     "in every router on the path",
+     "in the DNS server",
+     "only in the two end systems",
+     "only in the server"
+    ],
+    "a": 2,
+    "e": "The connection is logical: its state lives only in the TCPs of the two end systems. Routers are oblivious to it."
+   },
+   {
+    "q": "What does it mean that TCP is <b>full duplex<\/b>?",
+    "o": [
+     "data can flow A → B and B → A at the same time",
+     "it sends every segment twice",
+     "it uses two ports per host",
+     "many receivers can join"
+    ],
+    "a": 0,
+    "e": "Application data can flow in both directions at the same time over one connection."
+   },
+   {
+    "q": "A TCP connection is always point-to-point. This means it is between…",
+    "o": [
+     "one sender and many receivers",
+     "one sender and one receiver",
+     "many senders and one receiver",
+     "two routers"
+    ],
+    "a": 1,
+    "e": "A single sender and a single receiver."
+   },
+   {
+    "q": "In the three-way handshake, which segments may carry application data?",
+    "o": [
+     "only the first",
+     "only the second",
+     "only the third",
+     "all three"
+    ],
+    "a": 2,
+    "e": "The first two segments carry no payload; the third may carry one."
+   },
+   {
+    "q": "What does a TCP connection consist of on each host?",
+    "o": [
+     "a dedicated wire",
+     "buffers, variables and a socket connection to a process",
+     "a routing table",
+     "only a port number"
+    ],
+    "a": 1,
+    "e": "Each host has its own buffers, variables and socket. Nothing is allocated in routers or switches."
+   },
+   {
+    "q": "A link has an MTU of 1,500 bytes, and the TCP/IP headers take 40 bytes. What is the MSS?",
+    "o": [
+     "1,540 bytes",
+     "1,500 bytes",
+     "1,460 bytes",
+     "40 bytes"
+    ],
+    "a": 2,
+    "e": "MSS = MTU − headers = 1,500 − 40 = 1,460 bytes."
+   },
+   {
+    "q": "The MSS is the maximum…",
+    "o": [
+     "amount of application-layer data in a segment",
+     "size of the whole TCP segment including headers",
+     "size of the receive buffer",
+     "number of segments in flight"
+    ],
+    "a": 0,
+    "e": "Despite its name, the MSS counts only the application data, not the headers."
+   },
+   {
+    "q": "How long is a typical TCP header (options field empty)?",
+    "o": [
+     "8 bytes",
+     "20 bytes",
+     "32 bytes",
+     "40 bytes"
+    ],
+    "a": 1,
+    "e": "20 bytes. The UDP header is 8 bytes."
+   },
+   {
+    "q": "The TCP header length field contains 8. How long is the header?",
+    "o": [
+     "8 bytes",
+     "20 bytes",
+     "32 bytes",
+     "64 bytes"
+    ],
+    "a": 2,
+    "e": "The field counts 32-bit (4-byte) words: 8 × 4 = 32 bytes, so 12 bytes of options."
+   },
+   {
+    "q": "Which flag bits are used to set up and tear down a connection?",
+    "o": [
+     "PSH and URG",
+     "CWR and ECE",
+     "RST, SYN and FIN",
+     "ACK and URG"
+    ],
+    "a": 2,
+    "e": "RST, SYN and FIN are used for connection setup and teardown. CWR/ECE are for explicit congestion notification."
+   },
+   {
+    "q": "What is the sequence number of a TCP segment?",
+    "o": [
+     "the number of the segment: 1, 2, 3…",
+     "the byte-stream number of the last byte in the segment",
+     "the byte-stream number of the first byte in the segment",
+     "the number of the next byte expected"
+    ],
+    "a": 2,
+    "e": "TCP numbers bytes, not segments. The next byte expected is the ACK number."
+   },
+   {
+    "q": "A file of 500,000 bytes (numbered from 0) is sent with an MSS of 1,000 bytes. What is the sequence number of the <b>fourth<\/b> segment?",
+    "o": [
+     "4",
+     "3,000",
+     "3,001",
+     "4,000"
+    ],
+    "a": 1,
+    "e": "Segments start at 0, 1,000, 2,000, 3,000. The fourth starts at 3,000."
+   },
+   {
+    "q": "Host B has received all bytes 0 – 535 from Host A. Which ACK number does it send?",
+    "o": [
+     "535",
+     "536",
+     "537",
+     "1"
+    ],
+    "a": 1,
+    "e": "The ACK number is the next byte expected: 536."
+   },
+   {
+    "q": "A client sends <code>Seq=42, ACK=79, data='C'<\/code> (1 byte). The server echoes 'C' back. What does the server's segment contain?",
+    "o": [
+     "Seq=79, ACK=42",
+     "Seq=43, ACK=79",
+     "Seq=80, ACK=43",
+     "Seq=79, ACK=43"
+    ],
+    "a": 3,
+    "e": "The server starts at its own byte 79 and expects the client's byte 42 + 1 = 43."
+   },
+   {
+    "q": "Host A sends a segment with Seq = 92 and 8 bytes of data. The ACK is lost and the timer expires. What does Host A do?",
+    "o": [
+     "sends the segment with Seq = 92 again",
+     "closes the connection",
+     "sends a segment with Seq = 100",
+     "nothing"
+    ],
+    "a": 0,
+    "e": "On a timeout, TCP retransmits the segment that caused it and restarts the timer."
+   },
+   {
+    "q": "What does it mean that TCP's ACKs are <b>cumulative<\/b>?",
+    "o": [
+     "ACK n acknowledges all bytes before byte n",
+     "ACK n acknowledges only byte n",
+     "ACKs are sent once per connection",
+     "each ACK is sent three times"
+    ],
+    "a": 0,
+    "e": "ACK n means every byte before n has been received."
+   },
+   {
+    "q": "What happens if the timeout is too <b>short<\/b>?",
+    "o": [
+     "unnecessary retransmissions, because the ACK arrives after the timeout",
+     "lost segments are resent late",
+     "the receive buffer overflows",
+     "the connection closes"
+    ],
+    "a": 0,
+    "e": "The ACK was on its way but came after the timer expired. Too long a timeout increases the delay instead."
+   },
+   {
+    "q": "Why does a TCP receiver send a <b>duplicate<\/b> ACK?",
+    "o": [
+     "it received an out-of-order segment and detected a gap",
+     "it wants to close the connection",
+     "its buffer is empty",
+     "the sender asked for it"
+    ],
+    "a": 0,
+    "e": "A segment with a larger sequence number than expected arrived, so it re-acknowledges the last in-order byte."
+   },
+   {
+    "q": "A sender transmits segments with Seq = 0, 500, 1,000, 1,500 and 2,000 (500 bytes each). It receives ACK = 500 and then three duplicate ACKs, all ACK = 500. What does it do?",
+    "o": [
+     "waits for the timeout",
+     "resends the segment with Seq = 0",
+     "resends the segment with Seq = 500 at once",
+     "resends all five segments"
+    ],
+    "a": 2,
+    "e": "Fast retransmit: three duplicate ACKs mean the segment starting at byte 500 is missing."
+   },
+   {
+    "q": "What is the purpose of <b>flow control<\/b>?",
+    "o": [
+     "to stop routers being congested",
+     "to stop the sender overflowing the receiver's buffer",
+     "to encrypt data",
+     "to choose the port numbers"
+    ],
+    "a": 1,
+    "e": "It matches the sending rate to the receiving application's reading rate."
+   },
+   {
+    "q": "RcvBuffer = 8,000, LastByteRcvd = 12,000, LastByteRead = 9,000. What is the receive window (rwnd)?",
+    "o": [
+     "3,000",
+     "4,000",
+     "5,000",
+     "8,000"
+    ],
+    "a": 2,
+    "e": "rwnd = RcvBuffer − (LastByteRcvd − LastByteRead) = 8,000 − 3,000 = 5,000 bytes."
+   },
+   {
+    "q": "A client's SYN segment has Seq = 500 and the server chooses 900 as its initial sequence number. What does the SYNACK contain?",
+    "o": [
+     "Seq = 500, ACK = 900",
+     "Seq = 900, ACK = 500",
+     "Seq = 501, ACK = 901",
+     "Seq = 900, ACK = 501"
+    ],
+    "a": 3,
+    "e": "The server uses its own number (900) and acknowledges client_isn + 1 = 501."
+   },
+   {
+    "q": "Which flag is set to 1 to ask to close a connection?",
+    "o": [
+     "SYN",
+     "PSH",
+     "URG",
+     "FIN"
+    ],
+    "a": 3,
+    "e": "FIN. Each side sends a FIN and each FIN is acknowledged."
+   },
+   {
+    "q": "Why does TCP use <b>end-to-end<\/b> congestion control?",
+    "o": [
+     "the IP layer gives no explicit feedback about congestion",
+     "routers refuse TCP segments",
+     "UDP is congested",
+     "the MSS is too small"
+    ],
+    "a": 0,
+    "e": "End systems must infer congestion themselves from loss and delayed ACKs."
+   },
+   {
+    "q": "cwnd = 8,000 bytes and rwnd = 20,000 bytes. How much unacknowledged data may the sender have?",
+    "o": [
+     "8,000 bytes",
+     "12,000 bytes",
+     "20,000 bytes",
+     "28,000 bytes"
+    ],
+    "a": 0,
+    "e": "LastByteSent − LastByteAcked ≤ min{cwnd, rwnd} = 8,000 bytes."
+   },
+   {
+    "q": "With AIMD, cwnd is 20 MSS when a loss is detected. Then three RTTs pass with no loss. What is cwnd now?",
+    "o": [
+     "10 MSS",
+     "13 MSS",
+     "23 MSS",
+     "17 MSS"
+    ],
+    "a": 1,
+    "e": "20 ÷ 2 = 10, then + 1 MSS per RTT for 3 RTTs = 13 MSS."
+   },
+   {
+    "q": "Which of these is a reason to choose <b>UDP<\/b> instead of TCP?",
+    "o": [
+     "guaranteed delivery",
+     "congestion control",
+     "in-order delivery",
+     "no connection establishment delay"
+    ],
+    "a": 3,
+    "e": "UDP has no handshake, no connection state and only an 8-byte header."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (lecture practice questions)",
+  "qs": [
+   {
+    "code": true,
+    "q": "What fields in the TCP segment header are critical for TCP's reliable data transfer service?",
+    "sol": "The sequence number field (32 bits)\nThe acknowledgement number field (32 bits)"
+   },
+   {
+    "code": true,
+    "q": "After how many duplicate ACKs does a TCP sender perform fast retransmit?",
+    "sol": "Three duplicate ACKs\n(1 original ACK + 3 duplicates = 4 identical ACKs in total)"
+   },
+   {
+    "code": true,
+    "q": "What field in the TCP header is used for Flow Control?",
+    "sol": "The receive window field (16 bits)\n- it announces the free space in the receive buffer"
+   },
+   {
+    "code": true,
+    "q": "What limits the maximum amount of data that can be placed in a TCP segment?",
+    "sol": "The maximum segment size (MSS)\n- set from the MTU: data + TCP/IP headers (typically 40 bytes)\n  must fit in a single link-layer frame"
+   },
+   {
+    "code": true,
+    "q": "How many senders and receivers can participate in a single TCP connection?",
+    "sol": "One sender and one receiver (point-to-point)\n- data can still flow both ways (full duplex)"
+   },
+   {
+    "code": true,
+    "q": "Discuss how Sequence and Acknowledgement numbers are used to support reliability in TCP.",
+    "sol": "1. Seq numbers label the bytes: the receiver can put data in order,\n   detect gaps and discard duplicates\n2. The ACK number = next byte expected, and it is cumulative:\n   the sender knows what has arrived\n3. No ACK before the timeout -> retransmit the segment\n4. Three duplicate ACKs -> fast retransmit of the missing segment\nExample: Seq=92 with 8 bytes -> ACK=100"
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l4-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand Transport Layer II well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
