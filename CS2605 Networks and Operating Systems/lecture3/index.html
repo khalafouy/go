@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 3: Transport Layer I</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 3 – Transport Layer I</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 3 · Transport Layer I</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "The transport layer provides logical communication between…",
+    "o": [
+     "hosts",
+     "application processes running on different hosts",
+     "routers",
+     "network cards"
+    ],
+    "a": 1,
+    "e": "Transport: process to process. The network layer provides logical communication between hosts."
+   },
+   {
+    "q": "Where are transport layer protocols implemented?",
+    "o": [
+     "In every router",
+     "Only in web servers",
+     "In the end systems, not in network routers",
+     "In the physical links"
+    ],
+    "a": 2,
+    "e": "They run in the end systems. Routers act only on the network layer fields."
+   },
+   {
+    "q": "What is a transport layer packet called?",
+    "o": [
+     "a segment",
+     "a datagram",
+     "a frame",
+     "a message"
+    ],
+    "a": 0,
+    "e": "Transport layer packet = segment. The network layer packet is a datagram."
+   },
+   {
+    "q": "On the sending side, what does the transport layer do with an application message?",
+    "o": [
+     "Sends it straight to the router",
+     "Encrypts it",
+     "Adds a network layer header",
+     "Possibly breaks it into smaller chunks and adds a transport layer header to each"
+    ],
+    "a": 3,
+    "e": "Chunks + transport header = segments, which are passed to the network layer."
+   },
+   {
+    "q": "A segment is encapsulated inside…",
+    "o": [
+     "an HTTP message",
+     "a socket",
+     "a network layer datagram",
+     "another segment"
+    ],
+    "a": 2,
+    "e": "The network layer wraps the segment in its own packet, the datagram."
+   },
+   {
+    "q": "A segment crosses three routers on its way to the destination. Which devices examine its transport layer header?",
+    "o": [
+     "All three routers",
+     "Only the receiving host",
+     "The first router only",
+     "The last router only"
+    ],
+    "a": 1,
+    "e": "Routers do not examine the fields of the segment encapsulated in the datagram."
+   },
+   {
+    "q": "The IP service model is…",
+    "o": [
+     "reliable delivery",
+     "in-order delivery",
+     "guaranteed bandwidth",
+     "best effort delivery"
+    ],
+    "a": 3,
+    "e": "IP tries its best but gives no guarantees."
+   },
+   {
+    "q": "Which description fits UDP?",
+    "o": [
+     "Unreliable, unordered delivery",
+     "Reliable, in-order delivery",
+     "Reliable but unordered delivery",
+     "Connection-oriented delivery"
+    ],
+    "a": 0,
+    "e": "UDP is a no-frills extension of best effort IP."
+   },
+   {
+    "q": "Which of these does TCP add that UDP does not?",
+    "o": [
+     "Port numbers",
+     "Error detection",
+     "Connection setup, flow control and congestion control",
+     "Demultiplexing"
+    ],
+    "a": 2,
+    "e": "Both have ports, mux/demux and error detection. Connection setup, flow control and congestion control are TCP only."
+   },
+   {
+    "q": "Which transport layer service does UDP provide?",
+    "o": [
+     "Acknowledgements",
+     "Retransmissions",
+     "Flow control",
+     "Error detection"
+    ],
+    "a": 3,
+    "e": "Integrity checking (error detection) is done by both UDP and TCP."
+   },
+   {
+    "q": "What does process-level addressing do?",
+    "o": [
+     "Identifies the host",
+     "Differentiates between processes (applications) on a host",
+     "Finds the fastest route",
+     "Counts lost packets"
+    ],
+    "a": 1,
+    "e": "Network layer addressing identifies hosts; process-level addressing tells the processes apart."
+   },
+   {
+    "q": "Gathering data chunks from different sockets, adding header information to create segments, and passing them to the network layer is called…",
+    "o": [
+     "demultiplexing",
+     "flow control",
+     "multiplexing",
+     "connection management"
+    ],
+    "a": 2,
+    "e": "That is multiplexing, at the sending host."
+   },
+   {
+    "q": "Delivering received segments to the correct socket is called…",
+    "o": [
+     "demultiplexing",
+     "multiplexing",
+     "encapsulation",
+     "congestion control"
+    ],
+    "a": 0,
+    "e": "That is demultiplexing, at the destination host."
+   },
+   {
+    "q": "A UDP socket is fully identified by…",
+    "o": [
+     "source IP and source port",
+     "destination IP address and destination port number",
+     "source port and destination port",
+     "all four values"
+    ],
+    "a": 1,
+    "e": "It is a 2-tuple: destination IP + destination port."
+   },
+   {
+    "q": "A TCP socket is identified by…",
+    "o": [
+     "destination port only",
+     "destination IP and destination port",
+     "source IP and source port",
+     "source IP, source port, destination IP and destination port"
+    ],
+    "a": 3,
+    "e": "It is a 4-tuple."
+   },
+   {
+    "q": "Two <b>UDP</b> segments arrive at host B. How many different sockets do they go to?<pre>            source IP  source port  dest IP  dest port\nSegment 1   A          4001         B        53\nSegment 2   C          7120         B        53</pre>",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "a": 0,
+    "e": "Same destination IP and port, so the same UDP socket. The source values do not matter."
+   },
+   {
+    "q": "Three <b>TCP</b> segments (not connection requests) arrive at web server B. How many different sockets do they go to?<pre>            source IP  source port  dest IP  dest port\nSegment 1   A          9157         B        80\nSegment 2   C          5775         B        80\nSegment 3   C          9157         B        80</pre>",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "0"
+    ],
+    "a": 2,
+    "e": "All three 4-tuples are different, so three different sockets."
+   },
+   {
+    "q": "Three <b>TCP</b> segments (not connection requests) arrive at web server B. How many different sockets do they go to?<pre>            source IP  source port  dest IP  dest port\nSegment 1   A          9157         B        80\nSegment 2   A          9158         B        80\nSegment 3   A          9157         B        80</pre>",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "0"
+    ],
+    "a": 1,
+    "e": "Segments 1 and 3 have the same 4-tuple, so the same connection. Segment 2 has another source port."
+   },
+   {
+    "q": "Many clients send segments to a web server on port 80. How does the server tell the clients apart?",
+    "o": [
+     "By destination port",
+     "By destination IP address",
+     "By source IP addresses and source port numbers",
+     "It cannot"
+    ],
+    "a": 2,
+    "e": "The destination is always the same (server, port 80), so the source values make the difference."
+   },
+   {
+    "q": "A threaded web server uses…",
+    "o": [
+     "one process, with a new thread and a new connection socket for each client connection",
+     "one socket for all clients",
+     "a new host for each client",
+     "UDP instead of TCP"
+    ],
+    "a": 0,
+    "e": "One process can have many connection sockets attached, each with a different identifier. A thread is a lightweight subprocess."
+   },
+   {
+    "q": "A page has 1 HTML file and 4 images. The browser uses <b>non-persistent</b> HTTP. How many connection sockets does the server create for this page?",
+    "o": [
+     "1",
+     "2",
+     "4",
+     "5"
+    ],
+    "a": 3,
+    "e": "A new TCP connection, and so a new socket, for each request/response: 1 + 4 = 5."
+   },
+   {
+    "q": "With <b>persistent</b> HTTP, during the connection the client and server exchange HTTP messages…",
+    "o": [
+     "via a new socket for each message",
+     "via the same server socket",
+     "without any socket",
+     "over UDP"
+    ],
+    "a": 1,
+    "e": "The same server socket is used for the whole duration of the persistent connection."
+   },
+   {
+    "q": "Apart from multiplexing/demultiplexing and some light error checking, what does UDP add to IP?",
+    "o": [
+     "Reliability",
+     "In-order delivery",
+     "Nothing",
+     "Flow control"
+    ],
+    "a": 2,
+    "e": "UDP adds nothing else to IP."
+   },
+   {
+    "q": "What are the four fields of the UDP header?",
+    "o": [
+     "source port, destination port, length, checksum",
+     "source IP, destination IP, length, checksum",
+     "source port, destination port, sequence number, checksum",
+     "source port, destination port, length, acknowledgement number"
+    ],
+    "a": 0,
+    "e": "Four 16-bit fields, 8 bytes in total. IP addresses are in the network layer header; sequence and acknowledgement numbers are not in UDP."
+   },
+   {
+    "q": "A UDP segment has an 8-byte header and carries 200 bytes of application data. What is the value of its length field?",
+    "o": [
+     "8",
+     "192",
+     "200",
+     "208"
+    ],
+    "a": 3,
+    "e": "Length = header + data = 8 + 200 = 208 bytes."
+   },
+   {
+    "q": "Why does UDP need an explicit length field?",
+    "o": [
+     "Because the header size changes",
+     "Because the size of the data field may differ from one segment to the next",
+     "To count the routers",
+     "To set the speed"
+    ],
+    "a": 1,
+    "e": "The data can be a different size in each UDP segment."
+   },
+   {
+    "q": "The UDP receiver computes the checksum of the received segment and it does <b>not</b> equal the checksum field. What does this mean?",
+    "o": [
+     "The segment arrived out of order",
+     "The connection is closed",
+     "An error was introduced into the segment",
+     "The segment is too long"
+    ],
+    "a": 2,
+    "e": "Different values mean the segment was changed on the way. UDP detects the error but does not repair it."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (lecture practice questions)",
+  "qs": [
+   {
+    "code": true,
+    "q": "The Transport layer provides logical communication between ____.",
+    "sol": "application processes (running on different hosts)\nThe network layer: between hosts"
+   },
+   {
+    "code": true,
+    "q": "What transport protocols are available to applications?",
+    "sol": "TCP - Transmission Control Protocol\nUDP - User Datagram Protocol"
+   },
+   {
+    "code": true,
+    "q": "What is the transport layer's reliable protocol?",
+    "sol": "TCP\nreliable, in-order delivery\n(connection setup, flow control, congestion control)"
+   },
+   {
+    "code": true,
+    "q": "What is the transport layer's unreliable protocol?",
+    "sol": "UDP\nunreliable, unordered delivery\n(no extension of IP's best effort)"
+   },
+   {
+    "code": true,
+    "q": "In connectionless demultiplexing, what information defines a UDP socket?",
+    "sol": "A 2-tuple:\n1. destination IP address\n2. destination port number"
+   },
+   {
+    "code": true,
+    "q": "In connection-oriented demultiplexing, what information defines a TCP socket?",
+    "sol": "A 4-tuple:\n1. source IP address\n2. source port number\n3. destination IP address\n4. destination port number"
+   },
+   {
+    "code": true,
+    "q": "Which of the following is not included in a UDP segment header? (the slide gives no options)",
+    "sol": "The header has only: source port, destination port, length, checksum.\nAnything else is not included,\ne.g. sequence number, acknowledgement number, IP addresses"
+   },
+   {
+    "code": true,
+    "q": "Explain what are multiplexing and demultiplexing and how do they work.",
+    "sol": "Multiplexing (sending host):\ngather data chunks from different sockets, add header\ninformation to create segments, pass them to the network layer\n\nDemultiplexing (destination host):\nread the header fields of each received segment and\ndeliver it to the correct socket\n\nFinding the socket:\nUDP -> destination IP + destination port\nTCP -> source IP + source port + destination IP + destination port"
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l3-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand Transport Layer I well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
