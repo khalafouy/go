@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 22: Writing Programs</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 22 – Writing Programs</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 22 · Writing Programs</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "أي برنامج Haskell بيبدأ من function اسمها إيه، ونوعها إيه؟",
+    "o": [
+     "run ونوعها Int",
+     "main وبتاخد [String]",
+     "main ونوعها IO type",
+     "start ونوعها String"
+    ],
+    "a": 2,
+    "e": "main مش بتاخد arguments ودايمًا بترجّع IO type."
+   },
+   {
+    "q": "إزاي تعمل compile للملف <code>hello.hs</code>؟",
+    "o": [
+     "ghci hello",
+     "./hello.hs",
+     "ghc hello.hs",
+     "run hello.hs"
+    ],
+    "a": 2,
+    "e": "ghc بيطلّع برنامج جاهز اسمه hello."
+   },
+   {
+    "q": "نوع <code>getArgs</code> إيه؟",
+    "o": [
+     "[String]",
+     "String -> IO ()",
+     "IO [String]",
+     "IO String"
+    ],
+    "a": 2,
+    "e": "بترجّع list of String جوه IO."
+   },
+   {
+    "q": "عشان تستخدم <code>getArgs</code> محتاج أنهي import؟",
+    "o": [
+     "مش محتاجة import",
+     "Control.Monad",
+     "System.Environment",
+     "Data.Char"
+    ],
+    "a": 2,
+    "e": "getArgs موجودة في System.Environment."
+   },
+   {
+    "q": "عندنا البرنامج ده في ملف args.hs:<pre>import System.Environment\n\nmain :: IO ()\nmain = do\n    args &lt;- getArgs\n    putStrLn (show args)</pre>شغّلنا <code>./args a 12</code>. هيطبع إيه؟",
+    "o": [
+     "[\"a\",\"12\"]",
+     "a 12",
+     "[\"a\",12]",
+     "[a,12]"
+    ],
+    "a": 0,
+    "e": "كل الـ arguments بتيجي String."
+   },
+   {
+    "q": "إزاي نعمل تكرار (loop) في كود IO؟",
+    "o": [
+     "بـ for",
+     "مينفعش نكرر",
+     "بـ while",
+     "بالـ recursion"
+    ],
+    "a": 3,
+    "e": "مفيش loops في Haskell، بنستخدم recursion."
+   },
+   {
+    "q": "عندنا:<pre>printN :: String -&gt; Int -&gt; IO ()\nprintN _   0 = return ()\nprintN str n =\n    do\n        putStrLn str\n        printN str (n-1)</pre>ناتج <code>printN &quot;hi&quot; 0</code> إيه؟",
+    "o": [
+     "مفيش حاجة بتتطبع",
+     "error",
+     "hi",
+     "0"
+    ],
+    "a": 0,
+    "e": "الـ base case هو return ()، يعني متعملش حاجة."
+   },
+   {
+    "q": "عندنا البرنامج repeat_string:<pre>import System.Environment\n\nprintN :: String -&gt; Int -&gt; IO ()\nprintN _   0 = return ()\nprintN str n =\n    do\n        putStrLn str\n        printN str (n-1)\n\nmain :: IO ()\nmain = do\n    args &lt;- getArgs\n    let n = read (args !! 0) :: Int\n    printN (args !! 1) n</pre>شغّلنا <code>./repeat_string 2 bye</code>. هيطبع إيه؟",
+    "o": [
+     "bye مرة واحدة",
+     "byebye في سطر واحد",
+     "bye مرتين، كل مرة في سطر",
+     "2 bye"
+    ],
+    "a": 2,
+    "e": "أول argument هو العدد، والتاني هو الكلمة."
+   },
+   {
+    "q": "عندنا:<pre>mystery :: Int -&gt; IO ()\nmystery n = do\n    ans &lt;- getLine\n    let parsed = read ans\n    if parsed == n\n        then putStrLn &quot;!&quot;\n        else do\n            if parsed &gt; n\n                then putStrLn &quot;&gt;&quot;\n                else putStrLn &quot;&lt;&quot;\n            mystery n</pre>شغّلنا <code>mystery 7</code> والمستخدم كتب 9 وبعدين 7. إيه اللي هيتطبع؟",
+    "o": [
+     "> then <",
+     "< then !",
+     "! only",
+     "> then !"
+    ],
+    "a": 3,
+    "e": "9 أكبر من 7 فبتطبع <code>&gt;</code>، وبعدين 7 صح فبتطبع <code>!</code> وتقف."
+   },
+   {
+    "q": "ملف a.txt فيه سطرين: one و two. ناتج <code>readFile &quot;a.txt&quot;</code> في ghci إيه؟",
+    "o": [
+     "one",
+     "\"one\\ntwo\\n\"",
+     "[\"one\",\"two\"]",
+     "\"one two\""
+    ],
+    "a": 1,
+    "e": "readFile بترجّع الملف كله String واحدة."
+   },
+   {
+    "q": "ملف out.txt فيه كلام قديم، وشغّلنا <code>writeFile &quot;out.txt&quot; &quot;new&quot;</code>. الملف هيبقى فيه إيه؟",
+    "o": [
+     "new وبعدها الكلام القديم",
+     "new بس",
+     "الكلام القديم وبعده new",
+     "error لأن الملف موجود"
+    ],
+    "a": 1,
+    "e": "writeFile بتمسح القديم وتكتب الجديد."
+   },
+   {
+    "q": "عندنا:<pre>mystery2 :: String -&gt; String -&gt; IO ()\nmystery2 r w = do\n    d &lt;- readFile r\n    let l = lines d\n        p = filter (\\x -&gt; length x &lt;= 5) l\n        o = unlines p\n    writeFile w o</pre>الملف in.txt فيه السطور: cat ، elephant ، horse. بعد <code>mystery2 &quot;in.txt&quot; &quot;out.txt&quot;</code> الملف out.txt هيبقى فيه إيه؟",
+    "o": [
+     "التلاتة",
+     "cat و horse",
+     "elephant",
+     "cat بس"
+    ],
+    "a": 1,
+    "e": "بتسيب السطور اللي طولها 5 أو أقل، و horse طولها 5."
+   },
+   {
+    "q": "<code>print x</code> هي نفسها إيه؟",
+    "o": [
+     "show x",
+     "putStr x",
+     "putStrLn (show x)",
+     "return x"
+    ],
+    "a": 2,
+    "e": "print = putStrLn . show"
+   },
+   {
+    "q": "إيه اللي هيظهر على الشاشة لو كتبنا <code>print &quot;hi&quot;</code>؟",
+    "o": [
+     "مفيش حاجة",
+     "error",
+     "hi من غير علامات",
+     "\"hi\" بعلامات التنصيص"
+    ],
+    "a": 3,
+    "e": "show بتضيف علامات التنصيص للـ String."
+   },
+   {
+    "q": "عندنا:<pre>print_three a b c = do\n    putStr a\n    putStr b\n    putStr c\n    putStr &quot;\\n&quot;</pre>ناتج <code>print_three &quot;a&quot; &quot;b&quot; &quot;c&quot;</code> إيه؟",
+    "o": [
+     "abc",
+     "a b c",
+     "\"abc\"",
+     "كل حرف في سطر"
+    ],
+    "a": 0,
+    "e": "putStr مش بتنزل سطر جديد."
+   },
+   {
+    "q": "إيه اللي بتعمله <code>readLn</code>؟",
+    "o": [
+     "بتقرا ملف",
+     "بتقرا سطر وتعمله read",
+     "بتقرا حرف واحد",
+     "بترجّع String دايمًا"
+    ],
+    "a": 1,
+    "e": "readLn = getLine وبعدها read."
+   },
+   {
+    "q": "ناتج <code>sequence [getLine, getLine]</code> لو المستخدم كتب x وبعدين y؟",
+    "o": [
+     "[\"x\",\"y\"]",
+     "\"xy\"",
+     "(\"x\",\"y\")",
+     "[(),()]"
+    ],
+    "a": 0,
+    "e": "بتجمّع نتايج الـ actions في list."
+   },
+   {
+    "q": "ليه <code>sequence (map print [1,2])</code> في ghci بتطبع في الآخر <code>[(),()]</code>؟",
+    "o": [
+     "دي غلطة",
+     "دي نتايج print، وكل print بترجّع ()",
+     "عشان الـ list فاضية",
+     "عشان نسينا return"
+    ],
+    "a": 1,
+    "e": "sequence بترجّع list من نتايج كل action."
+   },
+   {
+    "q": "<code>mapM f xs</code> هي نفسها إيه؟",
+    "o": [
+     "sequence (map f xs)",
+     "map f xs",
+     "filter f xs",
+     "forever (f xs)"
+    ],
+    "a": 0,
+    "e": "mapM بتجمع map و sequence."
+   },
+   {
+    "q": "إيه اللي هيحصل مع <code>when False (print &quot;hi&quot;)</code>؟",
+    "o": [
+     "\"hi\"",
+     "False",
+     "مفيش حاجة بتتطبع",
+     "error"
+    ],
+    "a": 2,
+    "e": "when بتنفّذ بس لو الشرط True."
+   },
+   {
+    "q": "أنهي سطر هيطبع \"hi\"؟",
+    "o": [
+     "when False (print \"hi\")",
+     "unless False (print \"hi\")",
+     "unless True (print \"hi\")",
+     "ولا واحد"
+    ],
+    "a": 1,
+    "e": "unless بتنفّذ لو الشرط False."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب:<pre>main :: IO ()\nmain = do\n    args &lt;- getArgs\n    putStrLn (args !! 0)</pre>وطلعله: Variable not in scope: getArgs. الحل؟",
+    "o": [
+     "يشيل do",
+     "يضيف import System.Environment",
+     "يضيف import Control.Monad",
+     "يستخدم let بدل السهم"
+    ],
+    "a": 1,
+    "e": "getArgs محتاجة import System.Environment."
+   },
+   {
+    "q": "طالب عايز يطبع السطر معكوس وكتب:<pre>main = putStrLn (reverse getLine)</pre>المشكلة؟",
+    "o": [
+     "الكود صح",
+     "getLine نوعها IO String؛ لازم نفتحها بالسهم الأول",
+     "ناقص import",
+     "reverse مش بتشتغل على String"
+    ],
+    "a": 1,
+    "e": "x ⁦<-⁩ getLine وبعدين putStrLn (reverse x)."
+   },
+   {
+    "q": "طالب كتب برنامج يجمع رقمين:<pre>import System.Environment\n\nmain = do\n    args &lt;- getArgs\n    putStrLn ((args !! 0) ++ (args !! 1))</pre>وشغّله بـ 3 و 4. هيطبع إيه؟",
+    "o": [
+     "7",
+     "error",
+     "34",
+     "3 4"
+    ],
+    "a": 2,
+    "e": "⁦++⁩ بتلزق String؛ لازم read عشان نجمع."
+   },
+   {
+    "q": "طالب عايز يطبع محتوى ملف بنفس شكله وكتب:<pre>main = do\n    text &lt;- readFile &quot;a.txt&quot;\n    print text</pre>المشكلة؟",
+    "o": [
+     "readFile محتاجة import",
+     "لازم let مش السهم",
+     "print بتطبع علامات التنصيص و \\n؛ الصح putStr",
+     "الكود صح"
+    ],
+    "a": 2,
+    "e": "putStr text بتطبع الملف زي ما هو."
+   },
+   {
+    "q": "برنامج repeat_string:<pre>import System.Environment\n\nprintN :: String -&gt; Int -&gt; IO ()\nprintN _   0 = return ()\nprintN str n =\n    do\n        putStrLn str\n        printN str (n-1)\n\nmain :: IO ()\nmain = do\n    args &lt;- getArgs\n    let n = read (args !! 0) :: Int\n    printN (args !! 1) n</pre>شغّلناه من غير أي arguments. إيه اللي هيحصل؟",
+    "o": [
+     "هيكرر للأبد",
+     "مش هيطبع حاجة",
+     "هيطبع سطر فاضي",
+     "error: index too large"
+    ],
+    "a": 3,
+    "e": "args فاضية، فـ args ⁦!!⁩ 0 بتقع."
+   },
+   {
+    "q": "طالب عايز يكتب كل السطور في ملف وعمل:<pre>save :: String -&gt; IO ()\nsave f = do\n    x &lt;- getLine\n    if x == &quot;&quot;\n        then return ()\n        else do\n            writeFile f x\n            save f</pre>المستخدم كتب one وبعدين two وبعدين سطر فاضي. الملف هيبقى فيه إيه؟",
+    "o": [
+     "فاضي",
+     "one و two",
+     "two بس",
+     "one بس"
+    ],
+    "a": 2,
+    "e": "writeFile بتمسح القديم كل مرة؛ نجمّع السطور الأول وبعدين نكتب مرة واحدة."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) عندك البرنامج ده في ملف repeat_string.hs:<pre>import System.Environment\n\nprintN :: String -&gt; Int -&gt; IO ()\nprintN _   0 = return ()\nprintN str n =\n    do\n        putStrLn str\n        printN str (n-1)\n\nmain :: IO ()\nmain = do\n    args &lt;- getArgs\n    let n = read (args !! 0) :: Int\n    printN (args !! 1) n</pre>اكتب الأوامر اللي تعمله compile وتشغّله عشان يطبع hello تلات مرات.",
+    "sol": "$ ghc repeat_string.hs\n$ ./repeat_string 3 hello"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) اكتب برنامج يطلب من المستخدم سطر، ويطبعه معكوس.",
+    "sol": "main :: IO ()\nmain = do\n    x <- getLine\n    putStrLn (reverse x)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) اكتب برنامج ياخد رقمين command line arguments ويطبع مجموعهم.",
+    "sol": "import System.Environment\n\nmain :: IO ()\nmain = do\n    args <- getArgs\n    let x = read (args !! 0) :: Int\n        y = read (args !! 1) :: Int\n    print (x + y)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) اكتب برنامج ياخد اسم ملف command line argument ويطبع محتواه.",
+    "sol": "import System.Environment\n\nmain :: IO ()\nmain = do\n    args <- getArgs\n    text <- readFile (args !! 0)\n    putStr text"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5 *) اكتب برنامج ياخد اسم ملف، ويفضل يقرا سطور من المستخدم لحد سطر فاضي، وبعدين يكتب كل السطور في الملف.",
+    "sol": "import System.Environment\n\ngetLines :: IO [String]\ngetLines = do\n    x <- getLine\n    if x == \"\"\n        then return []\n        else do\n            xs <- getLines\n            return (x : xs)\n\nmain :: IO ()\nmain = do\n    args <- getArgs\n    ls <- getLines\n    writeFile (args !! 0) (unlines ls)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>shoutFile :: String -&gt; String -&gt; IO ()</code> تقرا الملف الأول وتكتبه في التاني كله بالحروف الكبيرة.",
+    "sol": "import Data.Char\n\nshoutFile :: String -> String -> IO ()\nshoutFile r w = do\n    d <- readFile r\n    writeFile w (map toUpper d)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>printIfBig :: Int -&gt; IO ()</code> تطبع الرقم لو أكبر من 100، وغير كده متعملش حاجة. استخدم <code>when</code>.",
+    "sol": "import Control.Monad\n\nprintIfBig :: Int -> IO ()\nprintIfBig n = when (n > 100) (print n)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>printSquares :: [Int] -&gt; IO [()]</code> تطبع مربع كل رقم في الـ list في سطر. استخدم <code>mapM</code>.",
+    "sol": "printSquares :: [Int] -> IO [()]\nprintSquares xs = mapM print (map (\\x -> x * x) xs)"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l22-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
