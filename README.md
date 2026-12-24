@@ -2,6 +2,7 @@
 
 Redirect links used by the QR codes in the Haskell lecture videos.
 
+- `https://khalafouy.github.io/go/l3/` → Lecture 3 (Getting Started with Haskell) interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/l8/` → Lecture 8 interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/l9/` → Lecture 9 interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/l14/` → Lecture 14 (Map and Filter) interactive practice questions (TARGET empty = show the quiz page itself)

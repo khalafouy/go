@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 3: Getting Started with Haskell</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 3 – Getting Started with Haskell</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 3 · Getting Started with Haskell</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "إيه الفرق بين <code>^<\/code> و <code>**<\/code>؟",
+    "o": [
+     "^ للكسور، و ** للأُس الصحيح بس",
+     "^ للأُس الصحيح، و ** بتشتغل مع الكسور",
+     "مفيش أي فرق",
+     "^ للضرب، و ** للأُس"
+    ],
+    "a": 1,
+    "e": "2^10 = 1024، أما 2**2.5 فأُسها كسر فلازم **."
+   },
+   {
+    "q": "ناتج <code>5 / 2<\/code> في ghci إيه؟",
+    "o": [
+     "2.5",
+     "2",
+     "error",
+     "2.0"
+    ],
+    "a": 0,
+    "e": "علامة / بتطلّع رقم عشري."
+   },
+   {
+    "q": "ناتج <code>not (True &amp;&amp; False)<\/code> إيه؟",
+    "o": [
+     "False",
+     "not False",
+     "error",
+     "True"
+    ],
+    "a": 3,
+    "e": "True && False = False، و not بتقلبها True."
+   },
+   {
+    "q": "ناتج <code>False || not False<\/code> إيه؟",
+    "o": [
+     "error",
+     "True",
+     "False",
+     "not"
+    ],
+    "a": 1,
+    "e": "not False = True، و False || True = True."
+   },
+   {
+    "q": "إزاي نكتب \"مش بيساوي\" في Haskell؟",
+    "o": [
+     "/=",
+     "=/=",
+     "<>",
+     "!="
+    ],
+    "a": 0,
+    "e": "شكلها زي علامة يساوي مشطوبة."
+   },
+   {
+    "q": "ناتج <code>&quot;hello&quot; == &quot;Hello&quot;<\/code> إيه؟",
+    "o": [
+     "error",
+     "False",
+     "True",
+     "\"hello\""
+    ],
+    "a": 1,
+    "e": "الحرف الـ small غير الـ capital."
+   },
+   {
+    "q": "ناتج <code>50 * (100 - 4999)<\/code> إيه؟",
+    "o": [
+     "error",
+     "-244950",
+     "4999",
+     "1"
+    ],
+    "a": 1,
+    "e": "القوس الأول: 100 - 4999 = -4899، وبعدين في 50."
+   },
+   {
+    "q": "أنهي سطر صح؟",
+    "o": [
+     "5 * -3",
+     "5 * (-3)",
+     "5 (* -3)",
+     "5 * - (3"
+    ],
+    "a": 1,
+    "e": "الرقم السالب بعد operator لازم يبقى في قوس."
+   },
+   {
+    "q": "في Python كتبنا <code>max(3, 7)<\/code>. نكتبها إزاي في Haskell؟",
+    "o": [
+     "max(3, 7)",
+     "max 3, 7",
+     "max[3 7]",
+     "max 3 7"
+    ],
+    "a": 3,
+    "e": "الفاصلة بقت مسافة، والقوس مبقاش موجود."
+   },
+   {
+    "q": "ناتج <code>max 2 1 + 3<\/code> إيه؟",
+    "o": [
+     "error",
+     "4",
+     "5",
+     "2"
+    ],
+    "a": 2,
+    "e": "الـ function الأول: max 2 1 = 2، وبعدين + 3."
+   },
+   {
+    "q": "ناتج <code>min 28 100/4<\/code> إيه؟",
+    "o": [
+     "7.0",
+     "25.0",
+     "28.0",
+     "error"
+    ],
+    "a": 0,
+    "e": "min 28 100 = 28 الأول، وبعدين 28/4 = 7.0."
+   },
+   {
+    "q": "ناتج <code>min 28 (100/4)<\/code> إيه؟",
+    "o": [
+     "25.0",
+     "28.0",
+     "7.0",
+     "error"
+    ],
+    "a": 0,
+    "e": "القوس خلّى القسمة الأول: min 28 25.0."
+   },
+   {
+    "q": "ناتج <code>17 `mod` 5<\/code> إيه؟",
+    "o": [
+     "3.4",
+     "2",
+     "12",
+     "3"
+    ],
+    "a": 1,
+    "e": "17 = 5 * 3 + 2، والباقي 2."
+   },
+   {
+    "q": "أنهي سطر بيدّي نفس ناتج <code>7 + 2<\/code>؟",
+    "o": [
+     "+ 7 2",
+     "`+` 7 2",
+     "7 (+) 2",
+     "(+) 7 2"
+    ],
+    "a": 3,
+    "e": "القوسين حوالين الـ operator بيخلّوه function عادية تتكتب في الأول."
+   },
+   {
+    "q": "(تمرين المحاضرة) الـ function <code>succ<\/code> بتزوّد 1 على الرقم (<code>succ 4 = 5<\/code>). ناتج <code>succ 1 ^ succ 1<\/code> إيه؟",
+    "o": [
+     "4",
+     "3",
+     "1",
+     "2"
+    ],
+    "a": 0,
+    "e": "2 ^ 2 = 4، لأن الـ functions بتتنفّذ قبل ^."
+   },
+   {
+    "q": "(تمرين المحاضرة) الـ function <code>succ<\/code> بتزوّد 1 على الرقم (<code>succ 4 = 5<\/code>). ناتج <code>succ 1 `min` succ (succ 1)<\/code> إيه؟",
+    "o": [
+     "2",
+     "error",
+     "3",
+     "1"
+    ],
+    "a": 0,
+    "e": "2 `min` 3 = 2."
+   },
+   {
+    "q": "(تمرين المحاضرة) ناتج <code>max ((/) 10 2) ((*) 2 2)<\/code> إيه؟",
+    "o": [
+     "5.0",
+     "4.0",
+     "20",
+     "5"
+    ],
+    "a": 0,
+    "e": "(/) 10 2 = 5.0، و (*) 2 2 = 4، والأكبر 5.0."
+   },
+   {
+    "q": "الـ function <code>succ<\/code> بتزوّد 1 على الرقم (<code>succ 4 = 5<\/code>). ناتج <code>succ 2 * 3<\/code> إيه؟",
+    "o": [
+     "6",
+     "9",
+     "8",
+     "7"
+    ],
+    "a": 1,
+    "e": "succ 2 = 3 الأول، وبعدين 3 * 3 = 9."
+   },
+   {
+    "q": "عندنا:<pre>addSquares x y = x**2 + y**2<\/pre>ناتج <code>addSquares 1 2<\/code> إيه؟",
+    "o": [
+     "9.0",
+     "5.0",
+     "error",
+     "3.0"
+    ],
+    "a": 1,
+    "e": "1.0 + 4.0 = 5.0، و ** بتطلّع رقم عشري."
+   },
+   {
+    "q": "عندنا:<pre>maxThree x y z = max (max x y) z<\/pre>لما ننادي <code>maxThree 4 6 5<\/code>، إيه الخطوة اللي بعد كده؟",
+    "o": [
+     "max 4 5",
+     "max 6 5",
+     "max 6 4",
+     "max 4 6 5"
+    ],
+    "a": 1,
+    "e": "max 4 6 = 6، فيفضل max 6 5."
+   },
+   {
+    "q": "عندنا:<pre>pow2 x = 2^x\nbin_to_dec b1 b2 = b1 * pow2 1 + b2 * pow2 0<\/pre>ناتج <code>bin_to_dec 1 0<\/code> إيه؟",
+    "o": [
+     "2",
+     "10",
+     "3",
+     "1"
+    ],
+    "a": 0,
+    "e": "1 * 2 + 0 * 1 = 2."
+   },
+   {
+    "q": "إزاي نحمّل الملف <code>our_code.hs<\/code> في ghci؟",
+    "o": [
+     "import our_code.hs",
+     "load(our_code.hs)",
+     ":l our_code.hs",
+     "run our_code.hs"
+    ],
+    "a": 2,
+    "e": ":l اختصار load."
+   },
+   {
+    "q": "في البرنامج ده:<pre>addTwo x = x + 2\nmain = putStrLn (show (addTwo 4))<\/pre>دور <code>show<\/code> إيه؟",
+    "o": [
+     "بتحوّل الناتج لـ string",
+     "بتطبع على الشاشة",
+     "بتزوّد 2",
+     "بتشغّل البرنامج"
+    ],
+    "a": 0,
+    "e": "show بتحوّل لـ string، و putStrLn هي اللي بتطبع."
+   },
+   {
+    "q": "أنهي سطر فيه comment مكتوب صح؟",
+    "o": [
+     "1 + 1 // hello",
+     "1 + 1 /* hello */",
+     "1 + 1 # hello",
+     "1 + 1 -- hello"
+    ],
+    "a": 3,
+    "e": "-- للسطر الواحد، و {- -} لأكتر من سطر."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب في ملف:<pre>AddTwo x = x + 2<\/pre>والملف مش بيتحمّل. الغلط فين؟",
+    "o": [
+     "ناقص return",
+     "لازم أقواس حوالين x",
+     "اسم الـ function لازم يبدأ بحرف small",
+     "ناقص def في الأول"
+    ],
+    "a": 2,
+    "e": "الصح: addTwo x = x + 2"
+   },
+   {
+    "q": "طالب كتب:<pre>all_equal x y z = x == y == z<\/pre>وطلع error. الحل؟",
+    "o": [
+     "x == y && y == z",
+     "x == y || y == z",
+     "x = y = z",
+     "(x == y) == z"
+    ],
+    "a": 0,
+    "e": "== بتقارن اتنين بس، فنقارن مرتين ونربطهم بـ &&. و (x == y) == z غلط لأنها بتقارن True/False بـ z."
+   },
+   {
+    "q": "طالب عايز الأصغر من 4 أرقام، فكتب:<pre>minFour a b c d = min a b c d<\/pre>الغلط إيه؟",
+    "o": [
+     "لازم فواصل بين الـ arguments",
+     "الاسم لازم يبقى min4",
+     "مفيش غلط",
+     "min بتاخد 2 arguments بس"
+    ],
+    "a": 3,
+    "e": "الصح: min (min (min a b) c) d"
+   },
+   {
+    "q": "طالب كتب القانون العام كده:<pre>quadratic a b c = ((-b) + sqrt (b**2 - 4*a*c)) / 2*a<\/pre>مع a = 2 الناتج بيطلع غلط. ليه؟",
+    "o": [
+     "المقام لازم يبقى (2*a) في قوس",
+     "sqrt مش موجودة في Haskell",
+     "لازم نشيل القوس من (-b)",
+     "b**2 لازم تبقى b*2"
+    ],
+    "a": 0,
+    "e": "من غير القوس، بيقسم على 2 وبعدين يضرب في a."
+   },
+   {
+    "q": "طالب كتب <code>addTwo -3<\/code> في ghci وطلع error، مع إن:<pre>addTwo x = x + 2<\/pre>الحل؟",
+    "o": [
+     "addTwo - 3",
+     "addTwo (-3)",
+     "(addTwo) -3",
+     "addTwo(- 3"
+    ],
+    "a": 1,
+    "e": "من غير القوس، Haskell بيفهمها addTwo ناقص 3."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>double x<\/code> ترجّع ضعف x. مثال: <code>double 4<\/code> = <code>8<\/code>",
+    "sol": "double x = 2 * x"
+   },
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>pow3 x<\/code> ترجّع 3 أُس x. مثال: <code>pow3 2<\/code> = <code>9<\/code>",
+    "sol": "pow3 x = 3^x"
+   },
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>not_all_equal x y z<\/code> ترجّع True لو التلاتة مش كلهم زي بعض. مثال: <code>not_all_equal 2 2 3<\/code> = <code>True<\/code>",
+    "sol": "not_all_equal x y z = not (x == y && y == z)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>minplus2 a b c d<\/code> تجمع الأصغر من a و b مع الأصغر من c و d. مثال: <code>minplus2 1 2 3 4<\/code> = <code>4<\/code>",
+    "sol": "minplus2 a b c d = min a b + min c d"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>average x y<\/code> ترجّع متوسط رقمين. مثال: <code>average 4 7<\/code> = <code>5.5<\/code>",
+    "sol": "average x y = (x + y) / 2"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>is_even x<\/code> ترجّع True لو x زوجي، باستخدام <code>mod<\/code>. مثال: <code>is_even 10<\/code> = <code>True<\/code>",
+    "sol": "is_even x = x `mod` 2 == 0"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>between low high x<\/code> ترجّع True لو x بين low و high (والطرفين محسوبين). مثال: <code>between 1 5 5<\/code> = <code>True<\/code>",
+    "sol": "between low high x = low <= x && x <= high"
+   },
+   {
+    "code": true,
+    "q": "عندك:<pre>pow2 x = 2^x\nbin_to_dec b1 b2 = b1 * pow2 1 + b2 * pow2 0<\/pre>اكتب <code>bin3_to_dec b1 b2 b3<\/code> تحوّل رقم binary من 3 خانات لـ decimal، واستخدم <code>pow2<\/code>. مثال: <code>bin3_to_dec 1 0 1<\/code> = <code>5<\/code>",
+    "sol": "bin3_to_dec b1 b2 b3 = b1 * pow2 2 + b2 * pow2 1 + b3 * pow2 0"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l3-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
