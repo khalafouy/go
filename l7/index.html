@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 7: Recursion</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 7 – Recursion</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 7 · Recursion</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "يعني إيه recursive function؟",
+    "o": [
+     "function ملهاش arguments",
+     "function جواها while loop",
+     "function بتنادي على نفسها",
+     "function بترجّع function"
+    ],
+    "a": 2,
+    "e": "الـ recursion = الـ function بتنادي نفسها."
+   },
+   {
+    "q": "إيه الحاجتين اللي لازم يبقوا في أي recursive function؟",
+    "o": [
+     "if و else",
+     "guard و otherwise",
+     "loop و counter",
+     "base case و recursive rule"
+    ],
+    "a": 3,
+    "e": "base case نقف عندها، و recursive rule تقرّبنا منها."
+   },
+   {
+    "q": "عندنا:<pre>factorial 1 = 1\nfactorial n = n * factorial (n-1)</pre>ناتج <code>factorial 5</code> إيه؟",
+    "o": [
+     "24",
+     "120",
+     "20",
+     "15"
+    ],
+    "a": 1,
+    "e": "5 * 4 * 3 * 2 * 1 = 120."
+   },
+   {
+    "q": "عندنا:<pre>factorial 1 = 1\nfactorial n = n * factorial (n-1)</pre>أول خطوة في حساب <code>factorial 4</code> إيه؟",
+    "o": [
+     "4 + factorial 3",
+     "factorial 3",
+     "4 * factorial 3",
+     "3 * factorial 4"
+    ],
+    "a": 2,
+    "e": "بنعوّض عن n بـ 4 في السطر التاني."
+   },
+   {
+    "q": "Haskell بيجرّب سطور الـ pattern matching بأنهي ترتيب؟",
+    "o": [
+     "بيختار السطر الأدق",
+     "من فوق لتحت، وأول سطر يطابق يكسب",
+     "من تحت لفوق",
+     "ترتيب عشوائي"
+    ],
+    "a": 1,
+    "e": "عشان كده الـ catch-all لازم ييجي في الآخر."
+   },
+   {
+    "q": "عندنا:<pre>sayMe 1 = &quot;One!&quot;\nsayMe 2 = &quot;Two!&quot;\nsayMe x = &quot;Not between 1 and 2&quot;</pre>ناتج <code>sayMe 7</code> إيه؟",
+    "o": [
+     "error",
+     "\"7\"",
+     "\"Not between 1 and 2\"",
+     "\"Two!\""
+    ],
+    "a": 2,
+    "e": "7 مش 1 ولا 2، فالـ catch-all يمسكها."
+   },
+   {
+    "q": "عندنا:<pre>factorial n = n * factorial (n-1)</pre>إيه اللي هيحصل مع <code>factorial 2</code>؟",
+    "o": [
+     "2",
+     "1",
+     "0",
+     "مش هتخلص، مفيش base case"
+    ],
+    "a": 3,
+    "e": "هتعدّي على 0 وبعدها -1 وتفضل نازلة."
+   },
+   {
+    "q": "إيه المقابل لشرط وقوف الـ loop في الـ recursion؟",
+    "o": [
+     "الـ type",
+     "الـ base case",
+     "اسم الـ function",
+     "الـ recursive rule"
+    ],
+    "a": 1,
+    "e": "الـ base case هي اللي بتوقّف."
+   },
+   {
+    "q": "عندنا:<pre>pow16 0 = 1\npow16 x = 16 * pow16 (x-1)</pre>ناتج <code>pow16 2</code> إيه؟",
+    "o": [
+     "32",
+     "16",
+     "256",
+     "4096"
+    ],
+    "a": 2,
+    "e": "16 * 16 * 1 = 256."
+   },
+   {
+    "q": "عندنا:<pre>multiply x 1 = x\nmultiply x y = x + multiply x (y-1)</pre>ناتج <code>multiply 6 3</code> إيه؟",
+    "o": [
+     "9",
+     "12",
+     "216",
+     "18"
+    ],
+    "a": 3,
+    "e": "6 + 6 + 6 = 18."
+   },
+   {
+    "q": "عندنا:<pre>multiply x 1 = x\nmultiply x y = x + multiply x (y-1)</pre>أنهي argument اللي بيصغر في كل نداء؟",
+    "o": [
+     "ولا واحد",
+     "y بس",
+     "x بس",
+     "الاتنين"
+    ],
+    "a": 1,
+    "e": "x ثابتة، و y بتقل واحد لحد ما توصل 1."
+   },
+   {
+    "q": "(تمرين المحاضرة) عندنا:<pre>mystery 1 = 1\nmystery x = x + mystery (x-1)</pre>ناتج <code>mystery 5</code> إيه؟",
+    "o": [
+     "10",
+     "120",
+     "5",
+     "15"
+    ],
+    "a": 3,
+    "e": "5 + 4 + 3 + 2 + 1 = 15."
+   },
+   {
+    "q": "(تمرين المحاضرة) عندنا:<pre>mystery2 (-1) = -1\nmystery2 x    = x * mystery2 (x+1)</pre>ناتج <code>mystery2 (-4)</code> إيه؟",
+    "o": [
+     "مش هتخلص",
+     "-10",
+     "24",
+     "-24"
+    ],
+    "a": 2,
+    "e": "(-4) * (-3) * (-2) * (-1) = 24."
+   },
+   {
+    "q": "(تمرين المحاضرة) عندنا:<pre>mystery3 n = n * mystery3 (n-1)\nmystery3 1 = 1</pre>إيه اللي هيحصل مع <code>mystery3 3</code>؟",
+    "o": [
+     "6",
+     "1",
+     "مش هتخلص، سطر n بيمسك كل حاجة",
+     "3"
+    ],
+    "a": 2,
+    "e": "الـ base case تحت الـ catch-all، فعمرها ما بتشتغل."
+   },
+   {
+    "q": "عندنا:<pre>is_even 0 = True\nis_even 1 = False\nis_even n = is_even (n-2)</pre>خطوات <code>is_even 5</code> إيه؟",
+    "o": [
+     "is_even 4 → is_even 3 → False",
+     "is_even 0 → True",
+     "is_even 3 → is_even 1 → True",
+     "is_even 3 → is_even 1 → False"
+    ],
+    "a": 3,
+    "e": "بننقّص 2 كل مرة."
+   },
+   {
+    "q": "عندنا:<pre>fibonacci 0 = 0\nfibonacci 1 = 1\nfibonacci n = fibonacci (n-1) + fibonacci (n-2)</pre>ناتج <code>fibonacci 7</code> إيه؟",
+    "o": [
+     "13",
+     "8",
+     "21",
+     "7"
+    ],
+    "a": 0,
+    "e": "0, 1, 1, 2, 3, 5, 8, 13: ده fibonacci 7."
+   },
+   {
+    "q": "عندنا:<pre>even_sum x\n  | x == 0         = 0\n  | x `mod` 2 == 0 = x + even_sum (x-1)\n  | otherwise      = even_sum (x-1)</pre>ناتج <code>even_sum 7</code> إيه؟",
+    "o": [
+     "12",
+     "6",
+     "16",
+     "28"
+    ],
+    "a": 0,
+    "e": "6 + 4 + 2 = 12."
+   },
+   {
+    "q": "في الـ guards، <code>otherwise</code> بتعمل إيه؟",
+    "o": [
+     "بتبدأ الـ function من الأول",
+     "بتمسك أي حالة مفيش شرط قبلها طلع True",
+     "بتوقف البرنامج",
+     "بترجّع False"
+    ],
+    "a": 1,
+    "e": "هي الـ catch-all بتاعة الـ guards."
+   },
+   {
+    "q": "عايز تقسم الحل حسب <code>x &gt; 100</code> أو لأ. إيه الأنسب؟",
+    "o": [
+     "مينفعش في Haskell",
+     "guards",
+     "while loop",
+     "pattern matching"
+    ],
+    "a": 1,
+    "e": "الشروط = guards، والقيم والأشكال المحددة = pattern matching."
+   },
+   {
+    "q": "عندنا:<pre>gcd&#x27; a b\n  | a == b = a\n  | a &gt; b  = gcd&#x27; (a - b) b\n  | b &gt; a  = gcd&#x27; a (b - a)</pre>ناتج <code>gcd&#x27; 12 18</code> إيه؟",
+    "o": [
+     "36",
+     "3",
+     "2",
+     "6"
+    ],
+    "a": 3,
+    "e": "gcd' 12 18 → gcd' 12 6 → gcd' 6 6 → 6."
+   },
+   {
+    "q": "عندنا:<pre>gcd&#x27; a b\n  | a == b = a\n  | a &gt; b  = gcd&#x27; (a - b) b\n  | b &gt; a  = gcd&#x27; a (b - a)</pre>إيه الـ base case هنا؟",
+    "o": [
+     "a == b",
+     "b > a",
+     "a > b",
+     "a == 0"
+    ],
+    "a": 0,
+    "e": "لما يتساووا نرجّع a."
+   },
+   {
+    "q": "الـ trick لتصميم recursive function إيه؟",
+    "o": [
+     "ابدأ دايمًا بالرقم الأكبر",
+     "تخيّل إنها شغالة للحالات الأصغر، وكمّل خطوة واحدة",
+     "خلّي كل الـ arguments تتغيّر",
+     "اكتبها بـ loop الأول"
+    ],
+    "a": 1,
+    "e": "معاك factorial (n-1)؟ اضرب في n وخلاص."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب:<pre>sayMe x = &quot;Other&quot;\nsayMe 1 = &quot;One!&quot;</pre>ناتج <code>sayMe 1</code> إيه، وليه؟",
+    "o": [
+     "مش هتخلص",
+     "\"One!\"، لأنه السطر الأدق",
+     "compile error",
+     "\"Other\"، لأن الـ catch-all جه الأول"
+    ],
+    "a": 3,
+    "e": "GHC ممكن يطلّع warning، بس الكود بيشتغل وبيرجّع \"Other\". الصح نحط الـ catch-all في الآخر."
+   },
+   {
+    "q": "طالب كتب:<pre>factorial 1 = 1\nfactorial n = n * factorial n</pre>المشكلة في <code>factorial 3</code> إيه؟",
+    "o": [
+     "الناتج هيبقى 9",
+     "n مش بتصغر، فمش هتخلص",
+     "مفيش مشكلة",
+     "الـ base case غلط"
+    ],
+    "a": 1,
+    "e": "لازم factorial (n-1)."
+   },
+   {
+    "q": "طالب كتب:<pre>factorial n =\n  | n == 1    = 1\n  | otherwise = n * factorial (n-1)</pre>إيه الغلط؟",
+    "o": [
+     "ناقص then",
+     "علامة = بعد factorial n قبل الـ guards",
+     "otherwise لازم تبقى else",
+     "n == 1 لازم تبقى n = 1"
+    ],
+    "a": 1,
+    "e": "مع الـ guards مفيش = بعد الـ arguments."
+   },
+   {
+    "q": "طالب كتب:<pre>factorial 1 = 1\nfactorial n = n * factorial n-1</pre>Haskell بيفهم السطر التاني إزاي؟",
+    "o": [
+     "type error بس",
+     "n * factorial (n-1)، والكود سليم",
+     "(n * factorial) (n-1)",
+     "n * (factorial n) - 1، فمش هتخلص"
+    ],
+    "a": 3,
+    "e": "الـ function application بتتحسب قبل الطرح، فالقوس لازم."
+   },
+   {
+    "q": "طالب كتب:<pre>div3 0 = True\ndiv3 x = div3 (x-3)</pre>إيه اللي هيحصل مع <code>div3 7</code>؟",
+    "o": [
+     "مش هتخلص: 7, 4, 1, -2, ...",
+     "False",
+     "compile error",
+     "True"
+    ],
+    "a": 0,
+    "e": "محتاجين كمان base cases لـ 1 و 2."
+   },
+   {
+    "q": "طالب كتب:<pre>max_guard a b\n  | a &gt; b = a\n  | a &lt; b = b</pre>أنهي نداء هيقع؟",
+    "o": [
+     "max_guard 5 5",
+     "max_guard 3 7",
+     "max_guard 7 3",
+     "ولا واحد"
+    ],
+    "a": 0,
+    "e": "حالة التساوي مش متغطية. الحل otherwise."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) اكتب <code>convertMe s</code> بالـ pattern matching: ترجّع 1 لـ \"one\"، و 2 لـ \"two\"، و 3 لـ \"three\"، و 0 لأي string تانية.",
+    "sol": "convertMe \"one\"   = 1\nconvertMe \"two\"   = 2\nconvertMe \"three\" = 3\nconvertMe s       = 0"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) اكتب <code>max_guard a b</code> بالـ guards ترجّع الأكبر. مثال: <code>max_guard 3 7</code> = <code>7</code>",
+    "sol": "max_guard a b\n  | a > b     = a\n  | otherwise = b"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) اكتب <code>factorial_square x</code>: لو x = 1 الناتج 1، ولو أكبر الناتج <code>x^2 * factorial_square (x-1)</code>. مثال: <code>factorial_square 3</code> = <code>36</code>",
+    "sol": "factorial_square 1 = 1\nfactorial_square x = x^2 * factorial_square (x-1)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4) اكتب <code>pow x y</code> تحسب x أس y من غير <code>^</code> أو <code>**</code>. مثال: <code>pow 2 5</code> = <code>32</code>",
+    "sol": "pow x 0 = 1\npow x y = x * pow x (y-1)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 5) اكتب <code>odd_sum x</code>: مجموع الأرقام الفردية الأصغر من أو تساوي x. مثال: <code>odd_sum 5</code> = <code>9</code>",
+    "sol": "odd_sum x\n  | x == 0         = 0\n  | x `mod` 2 == 1 = x + odd_sum (x-1)\n  | otherwise      = odd_sum (x-1)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 6) اكتب <code>div3 x</code> ترجّع True لو x بيقبل القسمة على 3، بالـ recursion ومن غير <code>mod</code>. مثال: <code>div3 9</code> = <code>True</code>",
+    "sol": "div3 0 = True\ndiv3 1 = False\ndiv3 2 = False\ndiv3 x = div3 (x-3)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 7) عندك:<pre>fibonacci 0 = 0\nfibonacci 1 = 1\nfibonacci n = fibonacci (n-1) + fibonacci (n-2)</pre>اكتب <code>fib_sum x</code>: مجموع أول x من أرقام fibonacci. مثال: <code>fib_sum 5</code> = <code>7</code>",
+    "sol": "fib_sum 0 = 0\nfib_sum x = fibonacci (x-1) + fib_sum (x-1)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 8 ⭐) اكتب <code>prime x</code> مع helper اسمها <code>divisions x y</code>. مثال: <code>prime 7</code> = <code>True</code>، و <code>prime 9</code> = <code>False</code>",
+    "sol": "divisions x y\n  | y == 1         = True\n  | x `mod` y == 0 = False\n  | otherwise      = divisions x (y-1)\n\nprime 1 = False\nprime x = divisions x (x-1)"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) اكتب <code>count_down n</code> ترجّع عدد الخطوات لحد الصفر لو بننقّص 2 كل مرة، والـ 1 تتحسب خطوة. مثال: <code>count_down 5</code> = <code>3</code>",
+    "sol": "count_down 0 = 0\ncount_down 1 = 1\ncount_down n = 1 + count_down (n-2)"
+   },
+   {
+    "code": true,
+    "q": "(زيادة) اكتب <code>sum_digits n</code> تجمع أرقام العدد، باستخدام <code>div</code> و <code>mod</code>. مثال: <code>sum_digits 472</code> = <code>13</code>",
+    "sol": "sum_digits n\n  | n < 10    = n\n  | otherwise = n `mod` 10 + sum_digits (n `div` 10)"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l7-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
