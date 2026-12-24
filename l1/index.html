@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 1: Programming Paradigms</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 1 – Programming Paradigms</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو على Python، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 1 · Programming Paradigms</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "يعني إيه programming paradigm؟",
+    "o": [
+     "برنامج بيشغّل الكود",
+     "أسلوب في التفكير وكتابة البرامج",
+     "نوع من الـ loops",
+     "لغة برمجة جديدة"
+    ],
+    "a": 1,
+    "e": "الـ paradigm أسلوب برمجة، زي imperative و functional."
+   },
+   {
+    "q": "أنهي لغة من دول functional؟",
+    "o": [
+     "Go",
+     "Java",
+     "Haskell",
+     "C"
+    ],
+    "a": 2,
+    "e": "Haskell لغة pure functional، والباقي في قايمة الـ imperative."
+   },
+   {
+    "q": "أنهي لغة من دول في قايمة الـ imperative؟",
+    "o": [
+     "Python",
+     "LISP",
+     "OCaml",
+     "Elm"
+    ],
+    "a": 0,
+    "e": "Python imperative في الأساس، بس بتدعم الأسلوب الـ functional."
+   },
+   {
+    "q": "أنهي وصف للـ imperative program؟",
+    "o": [
+     "برنامج من غير variables",
+     "برنامج لازم يكون فيه recursion",
+     "قايمة أوامر للكمبيوتر تتنفّذ بالترتيب",
+     "تعريف رياضي من غير خطوات"
+    ],
+    "a": 2,
+    "e": "الـ imperative بيقول للكمبيوتر يحسب إزاي خطوة بخطوة."
+   },
+   {
+    "q": "أنهي حاجة من علامات الـ functional programming؟",
+    "o": [
+     "while loops كتير",
+     "ترتيب الأوامر أهم حاجة",
+     "variables بتتغيّر جوه loop",
+     "استخدام recursion بدل الـ loops"
+    ],
+    "a": 3,
+    "e": "من غير variables، ومن غير loops، والتكرار بالـ recursion."
+   },
+   {
+    "q": "ناتج <code>factorial(4)</code> إيه؟ (الـ factorial بتضرب الرقم في كل الأرقام اللي تحته لحد 1)",
+    "o": [
+     "16",
+     "10",
+     "120",
+     "24"
+    ],
+    "a": 3,
+    "e": "4 * 3 * 2 * 1 = 24"
+   },
+   {
+    "q": "الكود ده مكتوب بأنهي أسلوب؟<pre>def factorial(n):\n    answer = 1\n    current = 1\n    while current &lt;= n:\n        answer = answer * current\n        current = current + 1\n    return answer</pre>",
+    "o": [
+     "functional",
+     "imperative",
+     "ولا واحد فيهم",
+     "الاتنين مع بعض"
+    ],
+    "a": 1,
+    "e": "فيه variables بتتغيّر (answer و current) وفيه while loop."
+   },
+   {
+    "q": "الكود ده مكتوب بأنهي أسلوب؟<pre>def factorial(n):\n    if n &gt; 1:\n        return n * factorial(n-1)\n    else:\n        return 1</pre>",
+    "o": [
+     "مش هيشتغل في Python",
+     "ولا واحد فيهم",
+     "imperative",
+     "functional"
+    ],
+    "a": 3,
+    "e": "مفيش variables متعرّفة ولا loops، والـ function بتنادي نفسها."
+   },
+   {
+    "q": "شغّلنا <code>factorial(5)</code> بالكود ده:<pre>def factorial(n):\n    answer = 1\n    current = 1\n    while current &lt;= n:\n        answer = answer * current\n        current = current + 1\n    return answer</pre>قيمة <code>answer</code> بعد ما اللفة التالتة تخلص بكام؟",
+    "o": [
+     "3",
+     "24",
+     "2",
+     "6"
+    ],
+    "a": 3,
+    "e": "1*1=1، وبعدها 1*2=2، وبعدها 2*3=6."
+   },
+   {
+    "q": "شغّلنا <code>factorial(5)</code> بالكود ده:<pre>def factorial(n):\n    answer = 1\n    current = 1\n    while current &lt;= n:\n        answer = answer * current\n        current = current + 1\n    return answer</pre>قيمة <code>current</code> لما الـ loop تقف بكام؟",
+    "o": [
+     "5",
+     "6",
+     "1",
+     "120"
+    ],
+    "a": 1,
+    "e": "الـ loop بتقف لما current <= 5 تبقى غلط، يعني current = 6."
+   },
+   {
+    "q": "عندنا:<pre>def factorial(n):\n    if n &gt; 1:\n        return n * factorial(n-1)\n    else:\n        return 1</pre>أول خطوة في حساب <code>factorial(3)</code> إيه؟",
+    "o": [
+     "3 * factorial(3)",
+     "3 * factorial(2)",
+     "1 * factorial(2)",
+     "factorial(2) * factorial(1)"
+    ],
+    "a": 1,
+    "e": "3 أكبر من 1، فبنرجّع n * factorial(n-1)."
+   },
+   {
+    "q": "عندنا:<pre>def factorial(n):\n    if n &gt; 1:\n        return n * factorial(n-1)\n    else:\n        return 1</pre>الـ base case (اللي بنقف عنده) فين؟",
+    "o": [
+     "else: return 1",
+     "return n * factorial(n-1)",
+     "def factorial(n)",
+     "if n > 1"
+    ],
+    "a": 0,
+    "e": "عند n = 1 بنرجّع 1 من غير ما ننادي الـ function تاني."
+   },
+   {
+    "q": "عندنا:<pre>def mystery(n):\n    if n &gt; 0:\n        return 2 + mystery(n-1)\n    else:\n        return 0</pre>ناتج <code>mystery(3)</code> إيه؟",
+    "o": [
+     "3",
+     "6",
+     "8",
+     "5"
+    ],
+    "a": 1,
+    "e": "2 + 2 + 2 + 0 = 6"
+   },
+   {
+    "q": "عندنا:<pre>def power(x, n):\n    if n == 0:\n        return 1\n    else:\n        return x * power(x, n-1)</pre>ناتج <code>power(2, 3)</code> إيه؟",
+    "o": [
+     "8",
+     "9",
+     "5",
+     "6"
+    ],
+    "a": 0,
+    "e": "2 * 2 * 2 * 1 = 8"
+   },
+   {
+    "q": "ينفع نكتب بأسلوب functional في Python؟",
+    "o": [
+     "لأ، Python مفيهاش recursion",
+     "أيوه، بس من غير functions",
+     "لأ، لازم Haskell",
+     "أيوه، functional أسلوب وينفع في أي لغة"
+    ],
+    "a": 3,
+    "e": "كتبنا factorial بالـ recursion في Python عادي."
+   },
+   {
+    "q": "أنهي جملة صح عن Haskell؟",
+    "o": [
+     "pure functional، وصعب تكتب فيها imperative بسهولة",
+     "مفيهاش functions",
+     "نسخة من Python",
+     "لغة imperative سريعة"
+    ],
+    "a": 0,
+    "e": "عشان كده هي مناسبة لتعلّم الأسلوب الـ functional."
+   },
+   {
+    "q": "ليه الـ functional programming مهم مع أجهزة الـ multi-core والـ GPU؟",
+    "o": [
+     "لأنه مش محتاج processor",
+     "لأنه بيشتغل على core واحد بس",
+     "لأنه بيستخدم loops أكتر",
+     "لأنه ممتاز للـ parallel systems"
+    ],
+    "a": 3,
+    "e": "ده من أسباب دراسة الـ functional في المحاضرة."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "الكود ده المفروض يجمع الأرقام من 1 لـ n:<pre>def sum_to(n):\n    return n + sum_to(n-1)</pre>إيه المشكلة؟",
+    "o": [
+     "لازم while عشان يشتغل",
+     "ناقص base case، فمش هيقف",
+     "المفروض n * بدل n +",
+     "مفيش مشكلة"
+    ],
+    "a": 1,
+    "e": "هينزل للسالب ومش هيقف لحد ما يطلع RecursionError.",
+    "sol": "def sum_to(n):\n    if n > 0:\n        return n + sum_to(n-1)\n    else:\n        return 0"
+   },
+   {
+    "q": "الكود ده المفروض يحسب الـ factorial:<pre>def factorial(n):\n    if n &gt; 1:\n        return n * factorial(n)\n    else:\n        return 1</pre>إيه المشكلة؟",
+    "o": [
+     "الرقم مش بيصغر، المفروض factorial(n-1)",
+     "مفيش مشكلة",
+     "المفروض return 0 في الآخر",
+     "المفروض n < 1"
+    ],
+    "a": 0,
+    "e": "لازم كل نداء يقرّب من الـ base case.",
+    "sol": "def factorial(n):\n    if n > 1:\n        return n * factorial(n-1)\n    else:\n        return 1"
+   },
+   {
+    "q": "الكود ده المفروض يحسب الـ factorial، بس دايمًا بيرجّع 0:<pre>def factorial(n):\n    if n &gt; 0:\n        return n * factorial(n-1)\n    else:\n        return 0</pre>ليه؟",
+    "o": [
+     "الشرط لازم يكون n < 0",
+     "الـ base case بيرجّع 0، وأي رقم في 0 بـ 0",
+     "محتاج variable اسمه answer",
+     "الـ recursion مش بينفع مع الضرب"
+    ],
+    "a": 1,
+    "e": "في الضرب الـ base case بيبقى 1.",
+    "sol": "def factorial(n):\n    if n > 0:\n        return n * factorial(n-1)\n    else:\n        return 1"
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "اكتب <code>double_sum(n)</code> في Python بأسلوب functional (من غير loops ولا variables)، بتجمع 2 + 4 + ... + 2*n. مثال: <code>double_sum(3)</code> = <code>12</code>",
+    "sol": "def double_sum(n):\n    if n > 0:\n        return 2*n + double_sum(n-1)\n    else:\n        return 0"
+   },
+   {
+    "code": true,
+    "q": "حوّل الكود ده من imperative لـ functional:<pre>def count(n):\n    total = 0\n    while n &gt; 0:\n        total = total + 1\n        n = n - 1\n    return total</pre>مثال: <code>count(4)</code> = <code>4</code>",
+    "sol": "def count(n):\n    if n > 0:\n        return 1 + count(n-1)\n    else:\n        return 0"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>multiply(a, b)</code> في Python بالـ recursion، بتضرب رقمين باستخدام الجمع بس (b أكبر من أو يساوي 0). مثال: <code>multiply(3, 4)</code> = <code>12</code>",
+    "sol": "def multiply(a, b):\n    if b > 0:\n        return a + multiply(a, b-1)\n    else:\n        return 0"
+   },
+   {
+    "code": true,
+    "q": "العكس بقى! حوّل الكود ده من functional لـ imperative باستخدام while:<pre>def power(x, n):\n    if n == 0:\n        return 1\n    else:\n        return x * power(x, n-1)</pre>مثال: <code>power(2, 5)</code> = <code>32</code>",
+    "sol": "def power(x, n):\n    result = 1\n    while n > 0:\n        result = result * x\n        n = n - 1\n    return result"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l1-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم الفرق بين imperative و functional كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
