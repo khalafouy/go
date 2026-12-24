@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2605 Lecture 9: Security</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2605 Lecture 9 – Security</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In "Write your answer", write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2605 Networks and Operating Systems · Lecture 9 · Security</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "Part 1: Multiple choice",
+  "qs": [
+   {
+    "q": "When is a system <b>secure<\/b>?",
+    "o": [
+     "when it has never been attacked",
+     "when it is not connected to a network",
+     "when its resources are used and accessed as intended under all circumstances",
+     "when all its data is encrypted"
+    ],
+    "a": 2,
+    "e": "Total security cannot be achieved, but security mechanisms can limit breaches."
+   },
+   {
+    "q": "What is a <b>threat<\/b>?",
+    "o": [
+     "a potential security violation that may or may not happen",
+     "a person who breaks into a system",
+     "an attempt to breach security",
+     "a type of encryption key"
+    ],
+    "a": 0,
+    "e": "An attack is the actual attempt. The person is the intruder."
+   },
+   {
+    "q": "Someone is trying to guess the administrator's password right now. What is this?",
+    "o": [
+     "a threat only",
+     "an accidental violation",
+     "a trap door",
+     "an attack"
+    ],
+    "a": 3,
+    "e": "An attack is an attempt to breach security."
+   },
+   {
+    "q": "An employee deletes a shared folder by mistake. How do we classify this violation?",
+    "o": [
+     "malicious",
+     "accidental",
+     "denial of service",
+     "masquerading"
+    ],
+    "a": 1,
+    "e": "Violations can be intentional (malicious) or accidental."
+   },
+   {
+    "q": "A thief copies credit-card details from a database and changes nothing. Which violation is it?",
+    "o": [
+     "breach of integrity",
+     "breach of availability",
+     "theft of service",
+     "breach of confidentiality"
+    ],
+    "a": 3,
+    "e": "Confidentiality is about unauthorised access to data."
+   },
+   {
+    "q": "An attacker changes the text of a message on its way to the receiver. Which violation is it?",
+    "o": [
+     "breach of integrity",
+     "breach of confidentiality",
+     "theft of service",
+     "denial of service"
+    ],
+    "a": 0,
+    "e": "Integrity is about unauthorised modification of data."
+   },
+   {
+    "q": "An intruder installs a daemon that turns your computer into their file server. Which violation is it?",
+    "o": [
+     "breach of integrity",
+     "denial of service",
+     "theft of service",
+     "breach of availability"
+    ],
+    "a": 2,
+    "e": "Theft of service is unauthorised use of resources."
+   },
+   {
+    "q": "A website is flooded with illegitimate traffic, so real users cannot reach it. Which violation is it?",
+    "o": [
+     "theft of service",
+     "denial of service",
+     "breach of confidentiality",
+     "breach of integrity"
+    ],
+    "a": 1,
+    "e": "Denial of service prevents legitimate use of the system."
+   },
+   {
+    "q": "An attacker emails the finance office, pretending to be the manager. Which method is this?",
+    "o": [
+     "masquerading",
+     "replay attack",
+     "session hijacking",
+     "port scanning"
+    ],
+    "a": 0,
+    "e": "Masquerading means pretending to be someone else. It is a breach of authentication."
+   },
+   {
+    "q": "An attacker records a valid “transfer £50” request and sends it again later. Which method is this?",
+    "o": [
+     "man-in-the-middle",
+     "session hijacking",
+     "masquerading",
+     "replay attack"
+    ],
+    "a": 3,
+    "e": "A replay attack is the malicious repeat of a valid data transmission."
+   },
+   {
+    "q": "An attacker sits in the data flow, acting as the sender to the receiver and as the receiver to the sender. Which method is this?",
+    "o": [
+     "logic bomb",
+     "man-in-the-middle attack",
+     "port scanning",
+     "replay attack"
+    ],
+    "a": 1,
+    "e": "Everything passes through the attacker."
+   },
+   {
+    "q": "What does <b>session hijacking<\/b> let an attacker avoid?",
+    "o": [
+     "encryption",
+     "port numbers",
+     "authentication",
+     "the network"
+    ],
+    "a": 2,
+    "e": "The attacker intercepts an active communication, so the login has already been done."
+   },
+   {
+    "q": "Which list gives the four levels of security measures?",
+    "o": [
+     "physical, human, operating system, network",
+     "application, transport, network, link",
+     "file, boot, macro, polymorphic",
+     "confidentiality, integrity, availability, service"
+    ],
+    "a": 0,
+    "e": "Security is as weak as the weakest link in the chain."
+   },
+   {
+    "q": "At which level do we defend against <b>phishing<\/b> and <b>dumpster diving<\/b>?",
+    "o": [
+     "physical",
+     "operating system",
+     "network",
+     "human"
+    ],
+    "a": 3,
+    "e": "Both try to trick people, or use what people throw away."
+   },
+   {
+    "q": "Which statement about a <b>Trojan horse<\/b> is correct?",
+    "o": [
+     "it can self-replicate",
+     "it pretends to be something else and cannot self-replicate",
+     "it is always triggered by a date",
+     "it scans ports"
+    ],
+    "a": 1,
+    "e": "It can block, modify or delete data, or install a backdoor, but it does not copy itself."
+   },
+   {
+    "q": "A developer leaves a hardcoded username and password in a program. What is this?",
+    "o": [
+     "a logic bomb",
+     "a virus",
+     "a trap door",
+     "a worm"
+    ],
+    "a": 2,
+    "e": "A trap door is a “hole” left for accessing the system."
+   },
+   {
+    "q": "A program deletes files only when the date is 1 January. What is it?",
+    "o": [
+     "a logic bomb",
+     "a trap door",
+     "a worm",
+     "a man-in-the-middle attack"
+    ],
+    "a": 0,
+    "e": "A logic bomb is activated under certain circumstances."
+   },
+   {
+    "q": "In a stack buffer overflow, what does the attacker want to overwrite?",
+    "o": [
+     "the IP address",
+     "the public key",
+     "the file name",
+     "the return address"
+    ],
+    "a": 3,
+    "e": "Then the function “returns” to an address that the attacker chose."
+   },
+   {
+    "q": "Why do <b>polymorphic<\/b> viruses keep changing?",
+    "o": [
+     "to run faster",
+     "to avoid having a virus signature",
+     "to become a worm",
+     "to encrypt the network"
+    ],
+    "a": 1,
+    "e": "Antivirus software looks for known signatures."
+   },
+   {
+    "q": "A virus hides in a document and runs when the document is opened. Which category is it?",
+    "o": [
+     "boot virus",
+     "source code virus",
+     "macro virus",
+     "memory virus"
+    ],
+    "a": 2,
+    "e": "The lecture's example uses <code>AutoOpen<\/code> in Visual Basic."
+   },
+   {
+    "q": "What is the main difference between a virus and a worm?",
+    "o": [
+     "a worm is standalone, a virus is embedded in a program",
+     "only a virus can self-replicate",
+     "only a worm can cause damage",
+     "a virus needs a network, a worm does not"
+    ],
+    "a": 0,
+    "e": "Both can self-replicate."
+   },
+   {
+    "q": "What is <b>port scanning<\/b>?",
+    "o": [
+     "blocking all the ports of a server",
+     "encrypting a port number",
+     "copying a program to every port",
+     "automated attempts to connect to a range of ports"
+    ],
+    "a": 3,
+    "e": "It can target one IP address or a range, and it is usually run from zombie systems."
+   },
+   {
+    "q": "In the Morris worm, what was the <b>grappling hook<\/b>?",
+    "o": [
+     "the main program",
+     "a small bootstrap program that fetched the main worm",
+     "an encryption key",
+     "a firewall"
+    ],
+    "a": 1,
+    "e": "It asked the infected system for the main worm."
+   },
+   {
+    "q": "Which attacks did the Morris worm use to enter a target system?",
+    "o": [
+     "DES, AES and RC4",
+     "macro, boot and file",
+     "rsh, finger and sendmail",
+     "replay and masquerading"
+    ],
+    "a": 2,
+    "e": "They exploited security vulnerabilities in UNIX."
+   },
+   {
+    "q": "What is <b>ciphertext<\/b>?",
+    "o": [
+     "the coded (encrypted) message",
+     "the original message",
+     "the key",
+     "the algorithm"
+    ],
+    "a": 0,
+    "e": "The original message is called plaintext."
+   },
+   {
+    "q": "What is <b>cryptanalysis<\/b>?",
+    "o": [
+     "the process of generating keys",
+     "a set of cryptographic algorithms",
+     "the original message",
+     "the study of how to crack encryption algorithms"
+    ],
+    "a": 3,
+    "e": "A set of cryptographic algorithms is a cryptosystem."
+   },
+   {
+    "q": "Why can't we trust a source IP address to identify the sender?",
+    "o": [
+     "it is always encrypted",
+     "it can be spoofed",
+     "it changes at every router",
+     "it is too long"
+    ],
+    "a": 1,
+    "e": "The sender writes the source address, and can lie."
+   },
+   {
+    "q": "A cipher shifts each letter three places forward (A becomes D). What is the ciphertext of <code>CAT<\/code>?",
+    "o": [
+     "ZXQ",
+     "DBU",
+     "FDW",
+     "CAT"
+    ],
+    "a": 2,
+    "e": "C becomes F, A becomes D, T becomes W."
+   },
+   {
+    "q": "In <code>E : K → (M → C)<\/code>, what does E give you for one key k?",
+    "o": [
+     "a function from messages to ciphertexts",
+     "a new key",
+     "a function from ciphertexts to messages",
+     "a list of all keys"
+    ],
+    "a": 0,
+    "e": "The function from ciphertexts to messages is D<sub>k<\/sub>."
+   },
+   {
+    "q": "Which sentence describes <b>symmetric<\/b> encryption?",
+    "o": [
+     "it uses two public keys",
+     "it needs no key",
+     "it uses a public and a private key",
+     "the same key encrypts and decrypts"
+    ],
+    "a": 3,
+    "e": "The key must be kept secret between the two parties."
+   },
+   {
+    "q": "Which of these is an <b>asymmetric<\/b> algorithm?",
+    "o": [
+     "AES",
+     "RSA",
+     "RC4",
+     "Triple DES"
+    ],
+    "a": 1,
+    "e": "DES, Triple DES and AES are block ciphers. RC4 is a stream cipher. All of them are symmetric."
+   },
+   {
+    "q": "Sara wants to send Omar a secret message with public-key encryption. Which key does she encrypt with?",
+    "o": [
+     "Sara's private key",
+     "Omar's private key",
+     "Omar's public key",
+     "Sara's public key"
+    ],
+    "a": 2,
+    "e": "Only Omar holds the private key that decrypts it."
+   },
+   {
+    "q": "Why is RSA often used only to exchange a shared key?",
+    "o": [
+     "it is relatively slow",
+     "it is not secure at all",
+     "it cannot encrypt numbers",
+     "it needs no keys"
+    ],
+    "a": 0,
+    "e": "The shared key is then used with a faster symmetric cipher."
+   },
+   {
+    "q": "RSA with p = 5 and q = 11. What are N and (p−1)(q−1)?",
+    "o": [
+     "16 and 40",
+     "55 and 54",
+     "50 and 40",
+     "55 and 40"
+    ],
+    "a": 3,
+    "e": "5 × 11 = 55, and 4 × 10 = 40."
+   }
+  ]
+ },
+ {
+  "title": "Part 2: Write your answer (the lecture's key points, plus two RSA calculations)",
+  "qs": [
+   {
+    "code": true,
+    "q": "What are the types of security violation? Can they be accidental?",
+    "sol": "Breach of confidentiality: unauthorised access to data\nBreach of integrity: unauthorised modification of data\nBreach of availability: unauthorised destruction of data\nTheft of service: unauthorised use of resources\nDenial of service: preventing legitimate use\n\nYes. Violations can be accidental or intentional (malicious)."
+   },
+   {
+    "code": true,
+    "q": "At which levels should security measures be taken? Give an example for each.",
+    "sol": "Physical: protect data centres, servers, connected terminals\nHuman: avoid social engineering, phishing, dumpster diving\nOperating system: protection mechanisms, debugging\nNetwork: intercepted communications, interruption, DOS\n\nSecurity is as weak as the weakest link."
+   },
+   {
+    "code": true,
+    "q": "Name the program threats, with one fact about each.",
+    "sol": "Trojan horse: pretends to be something else, cannot self-replicate\nTrap door: a hole left for access, e.g. hardcoded credentials\nLogic bomb: activated under certain circumstances\nStack and buffer overflow: overwrites the return address on the stack\nVirus: a fragment of code embedded in a legitimate program, self-replicates"
+   },
+   {
+    "code": true,
+    "q": "Name the system and network threats, and explain each in one line.",
+    "sol": "Worm: a standalone program that spawns copies of itself\nPort scanning: automated attempts to connect to a range of ports\nDenial of service: overload the target so it cannot do useful work"
+   },
+   {
+    "code": true,
+    "q": "Why do we need cryptography in a network?",
+    "sol": "No network can be trusted: IP addresses can be spoofed,\nand we cannot know if there is an eavesdropper.\nWith cryptography:\n1. only a computer with a certain key can decode the message\n2. the receiver can verify that the message was created by a computer with a certain key"
+   },
+   {
+    "code": true,
+    "q": "Compare symmetric and asymmetric encryption, with examples of algorithms.",
+    "sol": "Symmetric: one shared secret key encrypts and decrypts.\n  It needs a safe key exchange.\n  Block ciphers: DES, Triple DES, AES. Stream cipher: RC4 (insecure).\nAsymmetric: the public key encrypts, the private key decrypts.\n  The public key can be sent in cleartext. It is slower.\n  Example: RSA."
+   },
+   {
+    "code": true,
+    "q": "RSA with p = 7, q = 13 and k<sub>e<\/sub> = 5. Find N, k<sub>d<\/sub>, and the ciphertext of the message 69.",
+    "sol": "N = 7 x 13 = 91\n(p-1)(q-1) = 6 x 12 = 72\n5 x 29 = 145 = 2 x 72 + 1, so kd = 29\n\n69^2 mod 91 = 4761 mod 91 = 29\n69^4 mod 91 = 29^2 mod 91 = 841 mod 91 = 22\n69^5 mod 91 = 22 x 69 mod 91 = 1518 mod 91 = 62\n\nCiphertext: 62. Check: 62^29 mod 91 = 69"
+   },
+   {
+    "code": true,
+    "q": "RSA with p = 3, q = 11 and k<sub>e<\/sub> = 3. Find N and k<sub>d<\/sub>, then encrypt the message 4 and decrypt the result.",
+    "sol": "N = 3 x 11 = 33\n(p-1)(q-1) = 2 x 10 = 20\n3 x 7 = 21 = 1 x 20 + 1, so kd = 7\n\nEncrypt: 4^3 mod 33 = 64 mod 33 = 31\nDecrypt: 31^7 mod 33 = 4"
+   }
+  ]
+ }
+];
+const KEY = "cs2605-l9-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand security well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
