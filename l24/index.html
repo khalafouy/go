@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 24: Evaluation Strategies</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 24 – Evaluation Strategies</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 24 · Evaluation Strategies</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "في الـ strict evaluation، مين بيتحسب الأول؟",
+    "o": [
+     "الـ function اللي بره (outermost)",
+     "الـ function اللي جوه (innermost)",
+     "اللي على اليمين دايمًا",
+     "الترتيب عشوائي"
+    ],
+    "a": 1,
+    "e": "strict = innermost first."
+   },
+   {
+    "q": "Haskell بيستخدم أنهي طريقة by default؟",
+    "o": [
+     "حسب نظام التشغيل",
+     "الاتنين مع بعض عشوائي",
+     "lazy evaluation",
+     "strict evaluation"
+    ],
+    "a": 2,
+    "e": "Haskell lazy by default، أما ML و OCaml فـ strict."
+   },
+   {
+    "q": "عندنا:<pre>inc x = x + 1\nsquare x = x * x</pre>أول خطوة في الـ lazy evaluation لـ <code>square (inc 2)</code> إيه؟",
+    "o": [
+     "square (2 + 1)",
+     "inc 2 * inc 2",
+     "3 * 3",
+     "square 3"
+    ],
+    "a": 1,
+    "e": "بنطبّق اللي بره (square) الأول، و inc 2 بتفضل زي ما هي."
+   },
+   {
+    "q": "عندنا:<pre>inc x = x + 1\nsquare x = x * x</pre>أول خطوة في الـ strict evaluation لـ <code>square (inc 2)</code> إيه؟",
+    "o": [
+     "square 3",
+     "9 على طول",
+     "square 2",
+     "inc 2 * inc 2"
+    ],
+    "a": 0,
+    "e": "بنحسب اللي جوه (inc 2) الأول."
+   },
+   {
+    "q": "كتبنا في ghci:<pre>ghci&gt; let x = 1 + undefined\nghci&gt; let y = x + x\nghci&gt; let z = y / 2\nghci&gt; z</pre>الـ exception هيظهر عند أنهي سطر؟",
+    "o": [
+     "مش هيظهر خالص",
+     "السطر التاني",
+     "السطر الأول",
+     "السطر الرابع، لما طلبنا z"
+    ],
+    "a": 3,
+    "e": "مفيش حاجة بتتحسب غير لما نطلب قيمة z."
+   },
+   {
+    "q": "عندنا:<pre>f x = 1</pre>ناتج <code>f undefined</code> إيه؟",
+    "o": [
+     "*** Exception: Prelude.undefined",
+     "undefined",
+     "type error",
+     "1"
+    ],
+    "a": 3,
+    "e": "x مش مستخدمة، فمش بتتحسب."
+   },
+   {
+    "q": "ليه اللغات الـ imperative دايمًا strict؟",
+    "o": [
+     "عشان المبرمج يعرف ترتيب الـ side effects",
+     "عشان الـ strict دايمًا أسرع",
+     "عشان مفيهاش functions",
+     "عشان الـ lazy بيدّي إجابات غلط"
+    ],
+    "a": 0,
+    "e": "الترتيب مهم لما يكون فيه side effects زي الطباعة."
+   },
+   {
+    "q": "أنهي جملة صح؟",
+    "o": [
+     "lazy عمره ما بيطلّع error",
+     "لو strict وصل لإجابة، lazy هيوصل لنفس الإجابة",
+     "لو lazy وصل لإجابة، strict لازم يوصل لها",
+     "strict و lazy ممكن يدّوا إجابتين مختلفتين لنفس الـ pure expression"
+    ],
+    "a": 1,
+    "e": "العكس مش دايمًا صح: fst (1, 1 `div` 0) بيشتغل في lazy بس."
+   },
+   {
+    "q": "ناتج <code>fst (1, 1 `div` 0)</code> في Haskell إيه؟",
+    "o": [
+     "*** Exception: divide by zero",
+     "1",
+     "(1, error)",
+     "0"
+    ],
+    "a": 1,
+    "e": "العنصر التاني عمره ما بيتحسب."
+   },
+   {
+    "q": "عندنا:<pre>double (x, y) = (2*x, 2*y)</pre>كام عملية ضرب بتحصل لما نحسب <code>fst (double (3, 4))</code> بالـ lazy evaluation؟",
+    "o": [
+     "4",
+     "1",
+     "2",
+     "0"
+    ],
+    "a": 1,
+    "e": "2 * 3 بس، و 2 * 4 محدش طلبها."
+   },
+   {
+    "q": "كام مرة <code>(*2)</code> بتتنفّذ في <code>head (map (*2) [1..100])</code>؟",
+    "o": [
+     "100 مرة",
+     "مرة واحدة",
+     "ولا مرة",
+     "مرتين"
+    ],
+    "a": 1,
+    "e": "head عايزة أول عنصر بس: 2 * 1."
+   },
+   {
+    "q": "(تمرين المحاضرة) ناتج <code>fst (1, error &quot;error&quot;)</code> إيه؟",
+    "o": [
+     "1",
+     "\"error\"",
+     "type error",
+     "*** Exception: error"
+    ],
+    "a": 0,
+    "e": "fst مش محتاجة العنصر التاني."
+   },
+   {
+    "q": "(تمرين المحاضرة) إيه اللي هيظهر لما نكتب <code>show [10 `div` 2, 10 `div` 1, 10 `div` 0]</code>؟",
+    "o": [
+     "\"[5,10]\"",
+     "\"[5,10,0]\"",
+     "exception بس من غير أي أرقام",
+     "\"[5,10, وبعدها exception: divide by zero"
+    ],
+    "a": 3,
+    "e": "show بتطلّع العناصر واحد واحد لحد ما توصل للقسمة على صفر."
+   },
+   {
+    "q": "(تمرين المحاضرة) كتبنا:<pre>ghci&gt; let x = []\nghci&gt; let y = head x\nghci&gt; let z = y `div` 0\nghci&gt; z</pre>أنهي error هيظهر؟ (GHC 9.4)",
+    "o": [
+     "type error",
+     "divide by zero",
+     "مفيش error",
+     "head: empty list"
+    ],
+    "a": 1,
+    "e": "div بتشوف الصفر الأول، و y عمرها ما بتتحسب."
+   },
+   {
+    "q": "أنهي خطوة صح بعد <code>take 2 [1..100]</code> مباشرة؟",
+    "o": [
+     "1 : take 1 [2..100]",
+     "[1,2] : take 0 [3..100]",
+     "take 2 [1,2,3,...,100] كاملة",
+     "take 1 [1..100]"
+    ],
+    "a": 0,
+    "e": "بناخد أول عنصر ونكمّل على الباقي."
+   },
+   {
+    "q": "عندنا:<pre>all_1s = 1 : all_1s\nall_2s = zipWith (+) all_1s all_1s</pre>ناتج <code>take 3 all_2s</code> إيه؟",
+    "o": [
+     "[1,1,1]",
+     "مش هيخلص",
+     "[2,2,2]",
+     "[2,4,6]"
+    ],
+    "a": 2,
+    "e": "كل عنصر = 1 + 1."
+   },
+   {
+    "q": "عندنا:<pre>numbers n = n : numbers (n+1)</pre>ناتج <code>take 4 (numbers 5)</code> إيه؟",
+    "o": [
+     "[0,1,2,3]",
+     "[5,5,5,5]",
+     "[5,6,7,8]",
+     "[4,5,6,7]"
+    ],
+    "a": 2,
+    "e": "numbers 5 بتبدأ من 5 وتزوّد واحد كل مرة."
+   },
+   {
+    "q": "عندنا:<pre>numbers n = n : numbers (n+1)\neven_numbers = filter even (numbers 0)</pre>ناتج <code>take 4 even_numbers</code> إيه؟",
+    "o": [
+     "مش هيخلص",
+     "[0,2,4,6]",
+     "[2,4,6,8]",
+     "[0,1,2,3]"
+    ],
+    "a": 1,
+    "e": "بتبدأ من 0، و 0 عدد زوجي."
+   },
+   {
+    "q": "عندنا:<pre>sieve (x:xs) = x : filter (\\y -&gt; y `mod` x /= 0) (sieve xs)\n\nprimes = sieve [2..]</pre>ناتج <code>take 5 primes</code> إيه؟",
+    "o": [
+     "[2,3,5,7,11]",
+     "[2,3,5,7,9]",
+     "[2,4,6,8,10]",
+     "[1,2,3,5,7]"
+    ],
+    "a": 0,
+    "e": "أول 5 أعداد أولية."
+   },
+   {
+    "q": "عندنا:<pre>func a b = if a then b else 0</pre>ناتج <code>func False $ (error &quot;error&quot;)</code> إيه؟",
+    "o": [
+     "type error",
+     "0",
+     "False",
+     "*** Exception: error"
+    ],
+    "a": 1,
+    "e": "$ عادية وlazy، و b مش محتاجينها."
+   },
+   {
+    "q": "عندنا:<pre>func a b = if a then b else 0</pre>ناتج <code>func False $! (error &quot;error&quot;)</code> إيه؟",
+    "o": [
+     "0",
+     "type error",
+     "False",
+     "*** Exception: error"
+    ],
+    "a": 3,
+    "e": "$! بتحسب الـ argument الأول."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب في ghci:<pre>all_1s = 1 : all_1s\n\nghci&gt; all_1s</pre>إيه اللي هيحصل؟",
+    "o": [
+     "هيطبع [1,1..]",
+     "هيطبع وحايد للأبد لحد Ctrl+C",
+     "هيطبع [1]",
+     "compile error عشان مفيش base case"
+    ],
+    "a": 1,
+    "e": "التعريف صح، بس لازم take عشان نقف."
+   },
+   {
+    "q": "طالب عايز كل الأعداد من [0..] اللي أقل من 5، فكتب:<pre>filter (&lt; 5) [0..]</pre>المشكلة إيه؟",
+    "o": [
+     "هيطلّع [] على طول",
+     "type error",
+     "هيطبع 0 لحد 4 وعمره ما يقف؛ الصح takeWhile (< 5) [0..]",
+     "مفيش مشكلة وهيقف لوحده"
+    ],
+    "a": 2,
+    "e": "filter مش عارفة إن مفيش أرقام تانية أقل من 5، فبتفضل تدوّر."
+   },
+   {
+    "q": "طالب قال: <code>length [1 `div` 0, 2]</code> هيطلّع error. رأيك؟",
+    "o": [
+     "غلط، الناتج 1",
+     "صح، divide by zero",
+     "غلط، الناتج 2 لأن length مش محتاجة قيم العناصر",
+     "صح، بس type error"
+    ],
+    "a": 2,
+    "e": "length بتعد العناصر من غير ما تحسبها."
+   },
+   {
+    "q": "طالب قال إن <code>sum (take 3 [1..])</code> عمره ما هيخلص عشان الـ list ملهاش آخر. رأيك؟",
+    "o": [
+     "غلط، الناتج 6",
+     "غلط، الناتج 1",
+     "صح",
+     "غلط، الناتج 3"
+    ],
+    "a": 0,
+    "e": "take 3 بتدّي [1,2,3] بس، ومجموعهم 6."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "اكتب <code>all_7s</code> : list ملهاش آخر كلها 7. مثال: <code>take 3 all_7s</code> = <code>[7,7,7]</code>",
+    "sol": "all_7s = 7 : all_7s"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>evens_from n</code> ترجّع n وبعدها n+2 وبعدها n+4 وهكذا للأبد. مثال: <code>take 4 (evens_from 10)</code> = <code>[10,12,14,16]</code>",
+    "sol": "evens_from n = n : evens_from (n+2)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>powers_of_2</code> : list ملهاش آخر لقوى 2. مثال: <code>take 5 powers_of_2</code> = <code>[1,2,4,8,16]</code>",
+    "sol": "powers_of_2 = go 1\n    where go n = n : go (2*n)"
+   },
+   {
+    "code": true,
+    "q": "عندك:<pre>numbers n = n : numbers (n+1)</pre>استخدمها مع <code>map</code> واكتب <code>squares</code> : مربعات كل الأعداد من 0. مثال: <code>take 5 squares</code> = <code>[0,1,4,9,16]</code>",
+    "sol": "squares = map (\\x -> x * x) (numbers 0)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>my_cycle</code> تاخد list مش فاضية وتكررها للأبد. مثال: <code>take 5 (my_cycle [1,2])</code> = <code>[1,2,1,2,1]</code>",
+    "sol": "my_cycle xs = xs ++ my_cycle xs"
+   },
+   {
+    "code": true,
+    "q": "عندك:<pre>sieve (x:xs) = x : filter (\\y -&gt; y `mod` x /= 0) (sieve xs)\n\nprimes = sieve [2..]</pre>اكتب <code>primes_below n</code> ترجّع كل الأعداد الأولية الأقل من n. مثال: <code>primes_below 12</code> = <code>[2,3,5,7,11]</code>",
+    "sol": "primes_below n = takeWhile (< n) primes"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l24-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
