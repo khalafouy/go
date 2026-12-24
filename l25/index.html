@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 25: Tail Recursion</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 25 – Tail Recursion</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 25 · Tail Recursion</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "إمتى نقول على function إنها tail recursive؟",
+    "o": [
+     "لما يبقى فيها base case واحد بس",
+     "لما تشتغل على آخر عنصر في الـ list",
+     "لما ميبقاش فاضل أي حاجة تتعمل بعد الـ recursive call",
+     "لما تنادي نفسها مرتين"
+    ],
+    "a": 2,
+    "e": "النداء لازم يبقى آخر خطوة."
+   },
+   {
+    "q": "عندنا:<pre>fact 1 = 1\nfact n = n * fact (n-1)</pre>هل <code>fact</code> tail recursive؟",
+    "o": [
+     "لأ، لسه فاضل نضرب في n بعد النداء",
+     "أيوه، لأن النداء مكتوب في آخر السطر",
+     "لأ، لأن مفيهاش list",
+     "أيوه، لأن فيها base case"
+    ],
+    "a": 0,
+    "e": "مكان الكتابة مش مهم. المهم إن الضرب بيتعمل بعد ما النداء يرجع."
+   },
+   {
+    "q": "عندنا:<pre>is_even 0 = True\nis_even 1 = False\nis_even n = is_even (n-2)</pre>هل <code>is_even</code> tail recursive؟",
+    "o": [
+     "لأ، لأن مفيهاش accumulator",
+     "لأ، لأنها بترجّع Bool",
+     "لأ، لأن فيها اتنين base case",
+     "أيوه، مفيش حاجة بتتعمل بعد النداء"
+    ],
+    "a": 3,
+    "e": "الـ accumulator مش شرط، الشرط إن النداء آخر حاجة."
+   },
+   {
+    "q": "عندنا:<pre>fact 1 = 1\nfact n = n * fact (n-1)</pre>لو حسبنا <code>fact 4</code> بطريقة strict، إيه شكل الحسبة قبل ما نوصل للـ base case على طول؟",
+    "o": [
+     "4 * (3 * (2 * fact 1))",
+     "24 * fact 1",
+     "4 * 3 * 2 * 1 * 0",
+     "fact 1 24"
+    ],
+    "a": 0,
+    "e": "كل الضرب مستني لحد fact 1."
+   },
+   {
+    "q": "إيه هي الـ call stack؟",
+    "o": [
+     "list بنكتبها بإيدينا",
+     "ملف على الجهاز",
+     "نوع من أنواع الـ folds",
+     "المكان اللي بتتخزن فيه الحسابات المستنية لكل recursive call"
+    ],
+    "a": 3,
+    "e": "كل call بتزوّد حاجة على الـ stack، ولو كبر أوي الذاكرة بتخلص."
+   },
+   {
+    "q": "عندنا:<pre>fact_tail 1 acc = acc\nfact_tail n acc = fact_tail (n-1) (acc * n)\n\nfactorial n = fact_tail n 1</pre>لو الحساب strict، إيه الخطوة اللي بعد <code>fact_tail 3 4</code>؟",
+    "o": [
+     "fact_tail 2 12",
+     "fact_tail 4 12",
+     "3 * fact_tail 2 4",
+     "fact_tail 2 7"
+    ],
+    "a": 0,
+    "e": "n تقل واحد، والـ acc = 4 * 3 = 12."
+   },
+   {
+    "q": "عندنا:<pre>fact_tail 1 acc = acc\nfact_tail n acc = fact_tail (n-1) (acc * n)\n\nfactorial n = fact_tail n 1</pre>ليه الـ acc بيبدأ بـ 1 مش 0؟",
+    "o": [
+     "لأن أي حاجة في 0 بتطلع 0",
+     "مش فارقة",
+     "عشان يبقى tail recursive",
+     "لأن الـ list بتبدأ من 1"
+    ],
+    "a": 0,
+    "e": "1 هو العنصر المحايد للضرب."
+   },
+   {
+    "q": "عندنا:<pre>fact_tail 1 acc = acc\nfact_tail n acc = fact_tail (n-1) (acc * n)\n\nfactorial n = fact_tail n 1</pre>في الـ lazy evaluation، إيه المشكلة اللي لسه موجودة؟",
+    "o": [
+     "الناتج بيطلع غلط",
+     "الـ acc بيكبر كحسبة متأجلة ومش بيتحسب أول بأول",
+     "الـ function مش بتقف",
+     "مفيش base case"
+    ],
+    "a": 1,
+    "e": "المشكلة اتنقلت من الـ call stack للـ accumulator."
+   },
+   {
+    "q": "الـ operator <code>$!</code> بيعمل إيه في الكود ده؟<pre>fact_tail 1 acc = acc\nfact_tail n acc = fact_tail (n-1) $! (acc * n)\n\nfactorial n = fact_tail n 1</pre>",
+    "o": [
+     "بيوقّف الـ recursion",
+     "بيأجّل حساب acc * n",
+     "بيقلب ترتيب الـ arguments",
+     "بيحسب acc * n الأول وبعدين ينادي fact_tail"
+    ],
+    "a": 3,
+    "e": "$! بيعمل strict evaluation للـ argument."
+   },
+   {
+    "q": "عندنا:<pre>m_tail []     acc = acc\nm_tail (x:xs) acc = m_tail xs $! (x + acc)\n\nmystery list = m_tail list 0</pre>ناتج <code>mystery [2,3,5]</code> إيه؟",
+    "o": [
+     "[5,3,2]",
+     "10",
+     "30",
+     "0"
+    ],
+    "a": 1,
+    "e": "دي sum: 0 ثم 2 ثم 5 ثم 10."
+   },
+   {
+    "q": "عندنا:<pre>m2_tail []     acc = acc\nm2_tail (x:xs) acc = m2_tail xs $! (x:acc)\n\nmystery2 list = m2_tail list []</pre>ناتج <code>mystery2 &quot;cat&quot;</code> إيه؟",
+    "o": [
+     "\"tac\"",
+     "3",
+     "\"act\"",
+     "\"cat\""
+    ],
+    "a": 0,
+    "e": "دي reverse: كل عنصر بيتحط قدام الـ acc."
+   },
+   {
+    "q": "عندنا:<pre>m2_tail []     acc = acc\nm2_tail (x:xs) acc = m2_tail xs $! (x:acc)\n\nmystery2 list = m2_tail list []</pre>إيه الخطوة اللي بعد <code>m2_tail [2,3] [1]</code>؟",
+    "o": [
+     "m2_tail [2] [3,1]",
+     "m2_tail [3] [1,2]",
+     "m2_tail [] [2,1]",
+     "m2_tail [3] [2,1]"
+    ],
+    "a": 3,
+    "e": "الـ 2 بيتحط قدام [1]."
+   },
+   {
+    "q": "عندنا:<pre>foldl f acc []     = acc\nfoldl f acc (x:xs) = foldl f (f acc x) xs</pre>ناتج <code>foldl (-) 10 [1,2,3]</code> إيه؟",
+    "o": [
+     "-8",
+     "8",
+     "16",
+     "4"
+    ],
+    "a": 3,
+    "e": "((10-1)-2)-3 = 4."
+   },
+   {
+    "q": "عندنا:<pre>foldl&#x27; f acc []     = acc\nfoldl&#x27; f acc (x:xs) = (foldl&#x27; f $! (f acc x)) xs</pre>إيه الفرق بين <code>foldl&#x27;</code> و <code>foldl</code>؟",
+    "o": [
+     "foldl' بتمشي من اليمين",
+     "foldl' بتشتغل على infinite lists",
+     "foldl' بترجّع list",
+     "foldl' بتحسب الـ acc في كل خطوة، فغالبًا بتستخدم ذاكرة أقل"
+    ],
+    "a": 3,
+    "e": "نفس الكود بس فيه $!."
+   },
+   {
+    "q": "إيه اللي هيحصل؟<pre>take 4 (foldl (\\acc x -&gt; acc ++ [x]) [] [1..])</pre>",
+    "o": [
+     "[1,2,3,4]",
+     "[]",
+     "[4,3,2,1]",
+     "مش هتقف أبدًا"
+    ],
+    "a": 3,
+    "e": "foldl لازم توصل لآخر الـ list، والـ list دي ملهاش آخر."
+   },
+   {
+    "q": "إيه اللي هيحصل؟<pre>take 4 (foldr (\\x acc -&gt; x : acc) [] [1..])</pre>",
+    "o": [
+     "[1,2,3,4]",
+     "مش هتقف أبدًا",
+     "[4,3,2,1]",
+     "error"
+    ],
+    "a": 0,
+    "e": "foldr بتحافظ على الـ laziness وبتطلّع الناتج حتة حتة."
+   },
+   {
+    "q": "في Haskell، أنهي fold نستخدمها بشكل أساسي (by default)؟",
+    "o": [
+     "foldr",
+     "foldl'",
+     "foldl",
+     "scanl"
+    ],
+    "a": 0,
+    "e": "عشان بتحافظ على الـ laziness."
+   },
+   {
+    "q": "إمتى <code>foldl&#x27;</code> تبقى اختيار كويس؟",
+    "o": [
+     "لما نبقى عايزين أول عنصر بس",
+     "لما الـ list تبقى infinite",
+     "لما نبقى عارفين إننا هنلف على الـ list كلها",
+     "دايمًا بدل foldr"
+    ],
+    "a": 2,
+    "e": "ساعتها الـ laziness مش هتفيد، والـ strict أوفر."
+   },
+   {
+    "q": "في الامتحان، في قسم الـ Recursion، أنهي واحدة ممنوعة؟",
+    "o": [
+     "الـ operator ++",
+     "if",
+     "list comprehension",
+     "where"
+    ],
+    "a": 2,
+    "e": "ممنوع library functions و list comprehensions، لكن الـ infix operators والـ syntax العادي مسموحين."
+   },
+   {
+    "q": "في الامتحان، لو في function واحدة مش بتعمل compile قبل التسليم، تعمل إيه؟",
+    "o": [
+     "تحطها في comment وتسلّم الملف وهو بيعمل compile",
+     "متسلّمش حاجة",
+     "تسلّم الملف زي ما هو",
+     "تمسح الملف كله"
+    ],
+    "a": 0,
+    "e": "الملف اللي مش بيعمل compile ملوش درجات خالص."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب كتب sum_evens كده وقال إنها tail recursive:<pre>sum_evens 0 = 0\nsum_evens n\n    | even n    = n + sum_evens (n-1)\n    | otherwise = sum_evens (n-1)</pre>المشكلة؟",
+    "o": [
+     "ناقص base case",
+     "الكود tail recursive فعلًا",
+     "الناتج غلط",
+     "في الـ n الزوجي لسه فاضل جمع بعد النداء، فمش tail recursive"
+    ],
+    "a": 3,
+    "e": "الناتج صح، بس n + ... بيتحسب بعد النداء. لازم accumulator."
+   },
+   {
+    "q": "طالب كتب:<pre>length&#x27; list = go list 0\n  where\n    go []     acc = 0\n    go (_:xs) acc = go xs $! (acc + 1)</pre>ناتج <code>length&#x27; &quot;abc&quot;</code> إيه؟",
+    "o": [
+     "0",
+     "3",
+     "error",
+     "2"
+    ],
+    "a": 0,
+    "e": "الـ base case بيرجّع 0 بدل acc، فالعدّ كله ضاع."
+   },
+   {
+    "q": "طالب كتب:<pre>list_product list = go list 0\n  where\n    go []     acc = acc\n    go (x:xs) acc = go xs $! (acc * x)</pre>ناتج <code>list_product [2,3,4]</code> إيه؟",
+    "o": [
+     "24",
+     "9",
+     "1",
+     "0"
+    ],
+    "a": 3,
+    "e": "بدأ الـ acc بـ 0. الصح 1."
+   },
+   {
+    "q": "طالب كتب scanl كده:<pre>scanl&#x27; f init list = go list init []\n  where\n    go []     acc out = acc:out\n    go (x:xs) acc out = go xs (f acc x) (acc:out)</pre>ناتج <code>scanl&#x27; (+) 0 [1,2,3]</code> إيه؟",
+    "o": [
+     "[0,1,3,6]",
+     "[6]",
+     "[1,3,6]",
+     "[6,3,1,0]"
+    ],
+    "a": 3,
+    "e": "نسي يعمل reverse في الآخر، فالناتج مقلوب."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين 1) اكتب <code>sum_evens :: Int -&gt; Int</code> بـ tail recursion، تاخد n وتجمع كل الأرقام الزوجية من 0 لـ n. مثال: <code>sum_evens 6</code> تطلع 12.",
+    "sol": "sum_evens :: Int -> Int\nsum_evens n = go n 0\n  where\n    go 0 acc = acc\n    go n acc\n        | even n    = go (n-1) $! (acc + n)\n        | otherwise = go (n-1) acc"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 2) اكتب <code>length&#x27; :: [a] -&gt; Int</code> بـ tail recursion، تحسب طول الـ list. مثال: <code>length&#x27; &quot;abc&quot;</code> تطلع 3.",
+    "sol": "length' :: [a] -> Int\nlength' list = go list 0\n  where\n    go []     acc = acc\n    go (_:xs) acc = go xs $! (acc + 1)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 3) اكتب <code>list_product :: [Int] -&gt; Int</code> بـ tail recursion، تضرب كل عناصر الـ list. مثال: <code>list_product [2,3,4]</code> تطلع 24.",
+    "sol": "list_product :: [Int] -> Int\nlist_product list = go list 1\n  where\n    go []     acc = acc\n    go (x:xs) acc = go xs $! (acc * x)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين 4 ⭐) اكتب <code>scanl&#x27; :: (b -&gt; a -&gt; b) -&gt; b -&gt; [a] -&gt; [b]</code> بـ tail recursion. مثال: <code>scanl&#x27; (+) 0 [1,2,3]</code> تطلع <code>[0,1,3,6]</code>.",
+    "sol": "scanl' :: (b -> a -> b) -> b -> [a] -> [b]\nscanl' f init list = go list init []\n  where\n    go []     acc out = rev (acc:out) []\n    go (x:xs) acc out = (go xs $! (f acc x)) (acc:out)\n\n    rev []     acc = acc\n    rev (x:xs) acc = rev xs (x:acc)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>count_char :: Char -&gt; String -&gt; Int</code> بـ tail recursion، تعدّ الحرف اتكرر كام مرة. مثال: <code>count_char &#x27;l&#x27; &quot;hello&quot;</code> تطلع 2.",
+    "sol": "count_char :: Char -> String -> Int\ncount_char c str = go str 0\n  where\n    go [] acc = acc\n    go (x:xs) acc\n        | x == c    = go xs $! (acc + 1)\n        | otherwise = go xs acc"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>max_list :: [Int] -&gt; Int</code> بـ tail recursion، ترجّع أكبر رقم في list مش فاضية. مثال: <code>max_list [3,9,4]</code> تطلع 9.",
+    "sol": "max_list :: [Int] -> Int\nmax_list (x:xs) = go xs x\n  where\n    go [] acc = acc\n    go (y:ys) acc\n        | y > acc   = go ys y\n        | otherwise = go ys acc"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>sum_squares :: [Int] -&gt; Int</code> بـ <code>foldl&#x27;</code> تجمع مربعات الأرقام. مثال: <code>sum_squares [1,2,3]</code> تطلع 14.",
+    "sol": "import Data.List\n\nsum_squares :: [Int] -> Int\nsum_squares list = foldl' (\\acc x -> acc + x * x) 0 list"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l25-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
