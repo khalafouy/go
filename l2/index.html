@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 2: Pure Functions</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 2 – Pure Functions</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 2 · Pure Functions</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "إيه اللي يهمّنا في الـ pure function؟",
+    "o": [
+     "طريقة الحساب جوه",
+     "اللغة اللي مكتوبة بيها",
+     "عدد السطور",
+     "الـ inputs والـ outputs بس"
+    ],
+    "a": 3,
+    "e": "الـ pure function صندوق أسود."
+   },
+   {
+    "q": "أنهي جملة صح؟",
+    "o": [
+     "مفيش pure function تتكتب في Python",
+     "كل subroutine تبقى pure function",
+     "كل pure function نقدر نكتبها كـ subroutine، بس مش كل subroutine تبقى pure function",
+     "الاتنين نفس الحاجة بالظبط"
+    ],
+    "a": 2,
+    "e": "الـ subroutine تقدر تعمل حاجات زيادة، زي الـ side effects."
+   },
+   {
+    "q": "يعني إيه side effect؟",
+    "o": [
+     "الـ return value نفسها",
+     "أي تغيير يبان من بره الـ subroutine غير الـ return value",
+     "إن الـ function تاخد أكتر من input",
+     "error في الكود"
+    ],
+    "a": 1,
+    "e": "زي تغيير global variable أو الطباعة أو الـ network."
+   },
+   {
+    "q": "عندنا:<pre>def store_square(x):\n    global store\n    store = x\n    return x * x</pre>ليه <code>store_square</code> مش pure؟",
+    "o": [
+     "مش بترجّع قيمة",
+     "بترجّع رقم عشوائي",
+     "بتطبع على الشاشة",
+     "بتغيّر global variable"
+    ],
+    "a": 3,
+    "e": "السطر <code>store = x</code> side effect."
+   },
+   {
+    "q": "عندنا:<pre>def store_square(x):\n    global store\n    store = x\n    return x * x</pre>بعد ما نشغّل <code>y = store_square(5)</code>، قيمة <code>y</code> و <code>store</code> إيه؟",
+    "o": [
+     "y = 25 و store = 5",
+     "y = 5 و store = 25",
+     "y = 25 و store = 25",
+     "y = 25 و store متغيرش"
+    ],
+    "a": 0,
+    "e": "بترجّع x * x، وبتخزّن x نفسها في store."
+   },
+   {
+    "q": "عندنا:<pre>int polite_plus_one(int x)\n{\n    printf(&quot;Hello there!&quot;);\n    return x + 1;\n}</pre>أنهي سطر بيخلّيها مش pure؟",
+    "o": [
+     "printf(\"Hello there!\");",
+     "return x + 1;",
+     "مفيش، دي pure",
+     "int polite_plus_one(int x)"
+    ],
+    "a": 0,
+    "e": "الطباعة side effect."
+   },
+   {
+    "q": "أنهي واحد من دول <b>مش</b> side effect؟",
+    "o": [
+     "إنها تطبع على الشاشة",
+     "إنها تبعت حاجة على الـ network",
+     "إنها ترجّع قيمة بـ return",
+     "إنها تغيّر global variable"
+    ],
+    "a": 2,
+    "e": "الـ return value هي الطريقة الوحيدة المسموحة للـ pure function."
+   },
+   {
+    "q": "عندنا:<pre>def f(x):\n    print(x)\n    return 2 * x + 1</pre>إيه اللي هيتطبع لما نشغّل <code>y = f(2) + f(1)</code>؟",
+    "o": [
+     "2 وبعدها 1",
+     "5 وبعدها 3",
+     "1 وبعدها 2",
+     "8 بس"
+    ],
+    "a": 0,
+    "e": "Python بيحسب من الشمال لليمين: f(2) الأول."
+   },
+   {
+    "q": "عندنا:<pre>def f(x):\n    print(x)\n    return 2 * x + 1</pre>بعد <code>y = f(1) + f(2)</code> قيمة <code>y</code> إيه؟",
+    "o": [
+     "6",
+     "8",
+     "3",
+     "None"
+    ],
+    "a": 1,
+    "e": "f(1) = 3 و f(2) = 5."
+   },
+   {
+    "q": "إمتى نقدر نبدّل <code>f(1) + f(2)</code> بـ <code>f(2) + f(1)</code> وإحنا مطمّنين؟",
+    "o": [
+     "لو f مكتوبة في Python",
+     "عمرنا ما نقدر",
+     "لو f pure function",
+     "دايمًا، لأن الجمع مش بيفرق فيه الترتيب"
+    ],
+    "a": 2,
+    "e": "لو فيها side effects، الترتيب ممكن يفرق."
+   },
+   {
+    "q": "عندنا:<pre>def f(x):\n    print(x)\n    return 2 * x + 1</pre>الفرق بين <code>f(3) + f(3)</code> و <code>2 * f(3)</code> إيه؟",
+    "o": [
+     "مفيش أي فرق",
+     "القيمة مختلفة",
+     "التانية بتطبع مرتين",
+     "نفس القيمة، بس الأولى بتطبع مرتين والتانية مرة"
+    ],
+    "a": 3,
+    "e": "الاتنين بـ 14، بس عدد مرات الطباعة مختلف."
+   },
+   {
+    "q": "ليه الـ pure functions أسهل في الـ parallelization؟",
+    "o": [
+     "لأنها بتستخدم global variables",
+     "لأنها بتشتغل من غير processor",
+     "مفيش side effects، فمفيش نداء بيأثر على التاني",
+     "لأنها أقصر"
+    ],
+    "a": 2,
+    "e": "الترتيب مش بيفرق، فينفع يشتغلوا مع بعض."
+   },
+   {
+    "q": "ليه مفيش فايدة من pure function نوعها <code>void</code>؟",
+    "o": [
+     "لأن الحاجة الوحيدة اللي بتطلع منها هي الـ return value",
+     "لأن void موجودة في C بس",
+     "لأنها هتطبع كتير",
+     "لأن void بطيئة"
+    ],
+    "a": 0,
+    "e": "من غير return value ومن غير side effects، مفيش أي نتيجة."
+   },
+   {
+    "q": "يعني إيه deterministic؟",
+    "o": [
+     "نفس الـ arguments بتدّي نفس الإجابة كل مرة",
+     "بترجّع رقم عشوائي",
+     "بتستخدم variables",
+     "بتخلص بسرعة"
+    ],
+    "a": 0,
+    "e": "لو f(1) = 10 مرة، يبقى 10 على طول."
+   },
+   {
+    "q": "عندنا:<pre>def f(x):\n    return random.randint(0, x)</pre>احتمال إن <code>f(1) + f(1)</code> تطلع 1 كام؟",
+    "o": [
+     "100%",
+     "50%",
+     "25%",
+     "0%"
+    ],
+    "a": 1,
+    "e": "0+1 أو 1+0: حالتين من أربعة."
+   },
+   {
+    "q": "عندنا:<pre>def f(x):\n    return random.randint(0, x)</pre>احتمال إن <code>2 * f(1)</code> تطلع 1 كام؟",
+    "o": [
+     "0%",
+     "50%",
+     "25%",
+     "100%"
+    ],
+    "a": 0,
+    "e": "يا 0 يا 2 بس، لأنها رمية واحدة مضروبة في 2."
+   },
+   {
+    "q": "(تمرين المحاضرة) الكود ده Python 2:<pre>import string\n\nf = open(&quot;input&quot;, &quot;r&quot;)\nl = f.readline()\nu = string.upper(l)\nl = string.lower(l)\nprint u, l</pre>أنهي subroutines فيه pure؟",
+    "o": [
+     "string.upper و string.lower",
+     "كلهم ما عدا print",
+     "string.upper و print",
+     "open و f.readline"
+    ],
+    "a": 0,
+    "e": "open و readline بيعتمدوا على ملف بره، و print side effect."
+   },
+   {
+    "q": "ليه <code>f.readline()</code> مش pure مع إنها بترجّع قيمة؟",
+    "o": [
+     "كل نداء بيحرّك مكان القراية، فالنداء اللي بعده يرجّع سطر تاني",
+     "لأنها بترجّع string",
+     "لأنها بتطبع السطر",
+     "لأن اسمها طويل"
+    ],
+    "a": 0,
+    "e": "side effect على الملف، ونفس النداء بيدّي إجابات مختلفة."
+   },
+   {
+    "q": "في الـ functional programming، البرنامج بيتبني من إيه؟",
+    "o": [
+     "pure functions بتتركّب على بعض",
+     "global variables",
+     "loops و variables",
+     "خطوات بتتنفذ بالترتيب"
+    ],
+    "a": 0,
+    "e": "بنبني functions كبيرة من functions أصغر."
+   },
+   {
+    "q": "عندنا:<pre>def square(x):\n    return x * x\n\ndef square_plus_one(x):\n    return square(x) + 1</pre>ناتج <code>square_plus_one(4)</code> إيه؟",
+    "o": [
+     "16",
+     "17",
+     "25",
+     "9"
+    ],
+    "a": 1,
+    "e": "square(4) + 1 = 16 + 1."
+   },
+   {
+    "q": "عندنا:<pre>square(x) = x * x\nf(x) = square(x) + x</pre>ناتج <code>f(3)</code> إيه؟",
+    "o": [
+     "9",
+     "12",
+     "18",
+     "6"
+    ],
+    "a": 1,
+    "e": "9 + 3."
+   },
+   {
+    "q": "في الـ functional programming بنستخدم إيه بدل الـ loops؟",
+    "o": [
+     "recursion",
+     "global variables",
+     "while",
+     "goto"
+    ],
+    "a": 0,
+    "e": "الـ loops محتاجة variables تتغيّر، والـ recursion لأ."
+   },
+   {
+    "q": "لو البرنامج محتاج يطبع، الـ functional programming بيتعامل إزاي؟",
+    "o": [
+     "جزء صغير IO، والباقي pure",
+     "ممنوع يطبع خالص",
+     "بيستخدم global variables",
+     "كل function بتطبع لنفسها"
+    ],
+    "a": 0,
+    "e": "جزء صغير بس من الكود محتاج يتواصل مع العالم."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب قال: \"الـ function دي pure عشان بترجّع قيمة\":<pre>count = 0\n\ndef next_id():\n    global count\n    count = count + 1\n    return count</pre>رأيك؟",
+    "o": [
+     "صح، أي function بترجّع قيمة تبقى pure",
+     "غلط، بتغيّر global variable وكل نداء بيرجّع رقم مختلف",
+     "صح، لأن مفيهاش print",
+     "غلط، لأنها مش بترجّع قيمة"
+    ],
+    "a": 1,
+    "e": "الـ return لوحده مش كفاية."
+   },
+   {
+    "q": "طالب قال إن دي pure عشان مفيهاش side effects:<pre>rate = 3\n\ndef price(x):\n    return x * rate</pre>رأيك؟ (<code>rate</code> ممكن تتغيّر في مكان تاني)",
+    "o": [
+     "غلط، نفس الـ x ممكن يدّي إجابة مختلفة لو rate اتغيّرت",
+     "صح، لأنها مش بتطبع",
+     "غلط، لأنها بتغيّر rate",
+     "صح، لأن فيها return"
+    ],
+    "a": 0,
+    "e": "الناتج لازم يعتمد على الـ inputs بس."
+   },
+   {
+    "q": "طالب عايز يسرّع الكود، فبدّل <code>f(x) + f(x)</code> بـ <code>2 * f(x)</code>، و f هي:<pre>def f(x):\n    return random.randint(0, x)</pre>المشكلة إيه؟",
+    "o": [
+     "2 * f(x) أبطأ",
+     "f مش بترجّع قيمة",
+     "مفيش مشكلة، الاتنين واحد دايمًا",
+     "f مش deterministic، فالنتايج الممكنة اتغيّرت"
+    ],
+    "a": 3,
+    "e": "رميتين منفصلين غير رمية واحدة مضروبة في 2."
+   },
+   {
+    "q": "طالب قال: \"الـ subroutine دي pure عشان مش بتعمل حاجة غلط\":<pre>def show_sum(x, y):\n    print(x + y)</pre>رأيك؟",
+    "o": [
+     "صح، لأن الجمع pure",
+     "غلط، بتطبع ومش بترجّع الناتج",
+     "غلط، لأنها بتغيّر x",
+     "صح، لأنها deterministic"
+    ],
+    "a": 1,
+    "e": "الصح: <code>return x + y</code>."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "اكتب في Python نسخة pure من الـ subroutine دي (من غير طباعة):<pre>def polite_double(x):\n    print(&quot;Hello!&quot;)\n    return 2 * x</pre>",
+    "sol": "def polite_double(x):\n    return 2 * x"
+   },
+   {
+    "code": true,
+    "q": "الـ subroutine دي بتغيّر global variable:<pre>total = 0\n\ndef add(x):\n    global total\n    total = total + x</pre>اكتب <code>add</code> كـ pure function تاخد <code>total</code> و <code>x</code> وترجّع المجموع الجديد. مثال: <code>add(10, 5)</code> = <code>15</code>",
+    "sol": "def add(total, x):\n    return total + x"
+   },
+   {
+    "code": true,
+    "q": "عندك:<pre>def square(x):\n    return x * x</pre>اكتب <code>sum_squares(x, y)</code> في سطر return واحد باستخدام <code>square</code>. مثال: <code>sum_squares(3, 4)</code> = <code>25</code>",
+    "sol": "def sum_squares(x, y):\n    return square(x) + square(y)"
+   },
+   {
+    "code": true,
+    "q": "عندك:<pre>def square(x):\n    return x * x</pre>اكتب <code>fourth(x)</code> ترجّع x أس 4، باستخدام <code>square</code> بس. مثال: <code>fourth(2)</code> = <code>16</code>",
+    "sol": "def fourth(x):\n    return square(square(x))"
+   },
+   {
+    "code": true,
+    "q": "الكود ده فيه loop و variable بيتغيّر:<pre>def total(n):\n    s = 0\n    while n &gt; 0:\n        s = s + n\n        n = n - 1\n    return s</pre>اكتبه بالـ recursion من غير loop (n عدد صحيح من 0 وطالع). مثال: <code>total(4)</code> = <code>10</code>",
+    "sol": "def total(n):\n    if n > 0:\n        return n + total(n - 1)\n    else:\n        return 0"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l2-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم الـ pure functions كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
