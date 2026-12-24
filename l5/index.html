@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسئلة تدريب – Haskell Lecture 5: Tuples and Lists</title>
+<script>
+  // ⬇️ سيبه فاضي "" علشان الصفحة دي (الأسئلة التفاعلية) هي اللي تظهر.
+  // لو حطيت لينك هنا، الـ QR هيحوّل الطالب على اللينك ده بدل الصفحة.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>أسئلة تدريب: Lecture 5 – Tuples and Lists</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">ابدأ من الأول</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">جاوب على كل سؤال وهتعرف على طول إذا كانت إجابتك صح ولا غلط، مع الشرح. في جزء "اكتب الكود" اكتب الحل في ورقة أو في ghci، وبعدين اضغط "اظهر الحل" وقارن بنفسك.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>COMP105 · Lecture 5 · Tuples and Lists</footer>
+
+<script>
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+ {
+  "title": "الجزء الأول: اختيار من متعدد",
+  "qs": [
+   {
+    "q": "أنهي واحدة من دول tuple صحيحة؟",
+    "o": [
+     "(6, \"six\")",
+     "[6, \"six\"]",
+     "{6, \"six\"}",
+     "6, \"six\""
+    ],
+    "a": 0,
+    "e": "الـ tuple بأقواس عادية، وينفع تخلط أنواع."
+   },
+   {
+    "q": "أنهي جملة صح عن الـ tuples؟",
+    "o": [
+     "حجمها ثابت، ولازم نفس النوع",
+     "لازم تكون عنصرين بالظبط",
+     "حجمها بيتغيّر، ولازم نفس النوع",
+     "حجمها ثابت، وينفع تخلط أنواع"
+    ],
+    "a": 3,
+    "e": "الحجم ثابت (2 أو أكتر)، والأنواع ممكن تختلف."
+   },
+   {
+    "q": "عندنا:<pre>area_and_perimeter r =\n  (pi * r * r, 2 * pi * r)</pre>الـ function دي بترجّع إيه؟",
+    "o": [
+     "list فيها قيمتين",
+     "رقم واحد",
+     "string",
+     "tuple فيها قيمتين"
+    ],
+    "a": 3,
+    "e": "القوسين والفاصلة = tuple: المساحة والمحيط."
+   },
+   {
+    "q": "عندنا:<pre>rect_area (width, height) = width * height</pre>أنهي استدعاء صح؟",
+    "o": [
+     "rect_area 2, 4",
+     "rect_area (2, 4)",
+     "rect_area 2 4",
+     "rect_area [2, 4]"
+    ],
+    "a": 1,
+    "e": "الـ function معرّفة بـ tuple واحدة، فلازم نبعت tuple."
+   },
+   {
+    "q": "أنهي list من دول هتطلّع error؟",
+    "o": [
+     "[1, 2, 3]",
+     "[1, \"two\", 3]",
+     "[]",
+     "[\"one\", \"two\"]"
+    ],
+    "a": 1,
+    "e": "كل عناصر الـ list لازم من نفس النوع."
+   },
+   {
+    "q": "ناتج <code>[1,2] ++ [3]</code> إيه؟",
+    "o": [
+     "error",
+     "[3,1,2]",
+     "[1,2,3]",
+     "[[1,2],3]"
+    ],
+    "a": 2,
+    "e": "++ بتلزق list في آخر list."
+   },
+   {
+    "q": "ghci هيطبع إيه لو كتبنا <code>[&#x27;c&#x27;, &#x27;a&#x27;, &#x27;t&#x27;]</code>؟",
+    "o": [
+     "cat",
+     "\"cat\"",
+     "['c','a','t']",
+     "error"
+    ],
+    "a": 1,
+    "e": "الـ string هي list of characters."
+   },
+   {
+    "q": "(تمرين المحاضرة) ناتج <code>&quot;Hello&quot; !! 1</code> إيه؟",
+    "o": [
+     "'H'",
+     "\"e\"",
+     "'e'",
+     "'l'"
+    ],
+    "a": 2,
+    "e": "العدّ من صفر، والناتج حرف مش string."
+   },
+   {
+    "q": "(تمرين المحاضرة) ناتج <code>([5, 4, 3] ++ [2, 1]) !! (2 + 1)</code> إيه؟",
+    "o": [
+     "2",
+     "4",
+     "1",
+     "3"
+    ],
+    "a": 0,
+    "e": "[5,4,3,2,1] !! 3 = 2."
+   },
+   {
+    "q": "(تمرين المحاضرة) ناتج <code>[(1, 2), (3, 4), (5, 6)] !! 0</code> إيه؟",
+    "o": [
+     "(3,4)",
+     "[1,2]",
+     "(1,2)",
+     "1"
+    ],
+    "a": 2,
+    "e": "كل tuple عنصر واحد، و index 0 أول عنصر."
+   },
+   {
+    "q": "ليه <code>!!</code> على عنصر بعيد في list طويلة مكلّفة؟",
+    "o": [
+     "عشان بينسخ الـ list كلها",
+     "عشان بيرتّب الـ list الأول",
+     "مش مكلّفة خالص",
+     "عشان Haskell بيمشي على الـ list من الأول لحد ما يوصله"
+    ],
+    "a": 3,
+    "e": "الـ lists في Haskell هي linked lists."
+   },
+   {
+    "q": "ناتج <code>tail [7,8,9]</code> إيه؟",
+    "o": [
+     "[7,8]",
+     "8",
+     "[8,9]",
+     "9"
+    ],
+    "a": 2,
+    "e": "tail = كل حاجة ما عدا أول عنصر."
+   },
+   {
+    "q": "ناتج <code>init [7,8,9]</code> إيه؟",
+    "o": [
+     "7",
+     "9",
+     "[7,8]",
+     "[8,9]"
+    ],
+    "a": 2,
+    "e": "init = كل حاجة ما عدا آخر عنصر."
+   },
+   {
+    "q": "ناتج <code>1 : (2 : (3 : []))</code> إيه؟",
+    "o": [
+     "6",
+     "[1,2,3]",
+     "[[1],[2],[3]]",
+     "[3,2,1]"
+    ],
+    "a": 1,
+    "e": "كل : بتركّب head جديد في الأول."
+   },
+   {
+    "q": "عندنا:<pre>triple_head (x:xs) = 3 * x</pre>لو ناديناها على <code>[5,6,7]</code>، الـ <code>xs</code> هتبقى بكام؟",
+    "o": [
+     "[5,6,7]",
+     "[6,7]",
+     "6",
+     "7"
+    ],
+    "a": 1,
+    "e": "x = 5 (الـ head)، و xs = [6,7] (الـ tail)."
+   },
+   {
+    "q": "عندنا:<pre>triple_head (x:xs) = 3 * x</pre>إيه اللي هيحصل مع <code>triple_head []</code>؟",
+    "o": [
+     "3",
+     "exception، لأن مفيش match",
+     "0",
+     "[]"
+    ],
+    "a": 1,
+    "e": "الـ list الفاضية مفيهاش head، فالـ pattern مش بيركب."
+   },
+   {
+    "q": "عندنا:<pre>mult_first_two (x:y:xs) = x * y</pre>ناتج <code>mult_first_two [4,5,6]</code> إيه؟",
+    "o": [
+     "30",
+     "20",
+     "24",
+     "120"
+    ],
+    "a": 1,
+    "e": "x = 4 و y = 5، والباقي في xs."
+   },
+   {
+    "q": "عندنا:<pre>double_second (_:y:_) = 2 * y</pre>الـ <code>_</code> معناها إيه؟",
+    "o": [
+     "كرّر القيمة اللي قبلها",
+     "فيه قيمة هنا بس مش مهتم بيها",
+     "القيمة لازم تكون صفر",
+     "الـ list فاضية"
+    ],
+    "a": 1,
+    "e": "دي الـ wildcard pattern."
+   },
+   {
+    "q": "ناتج <code>take 2 [9,8,7,6]</code> إيه؟",
+    "o": [
+     "[9,8,7]",
+     "[7,6]",
+     "[9,8]",
+     "8"
+    ],
+    "a": 2,
+    "e": "أول عنصرين."
+   },
+   {
+    "q": "ناتج <code>drop 1 [9,8,7,6]</code> إيه؟",
+    "o": [
+     "[8,7,6]",
+     "8",
+     "[9]",
+     "[9,8,7]"
+    ],
+    "a": 0,
+    "e": "كل حاجة ما عدا أول عنصر، زي tail."
+   },
+   {
+    "q": "ناتج <code>product [2,3,4]</code> إيه؟",
+    "o": [
+     "3",
+     "9",
+     "24",
+     "[2,3,4]"
+    ],
+    "a": 2,
+    "e": "2 * 3 * 4 = 24."
+   },
+   {
+    "q": "ناتج <code>3 `elem` [1,2,4]</code> إيه؟",
+    "o": [
+     "True",
+     "False",
+     "error",
+     "2"
+    ],
+    "a": 1,
+    "e": "3 مش موجودة في الـ list."
+   },
+   {
+    "q": "أحسن طريقة تعرف بيها إن الـ list فاضية؟",
+    "o": [
+     "xs !! 0",
+     "head xs == 0",
+     "length xs == 0",
+     "null xs"
+    ],
+    "a": 3,
+    "e": "null أسرع، لأن length بتعدّي على الـ list كلها."
+   },
+   {
+    "q": "ناتج <code>and [5 &gt; 1, 2 &gt; 7, True]</code> إيه؟",
+    "o": [
+     "error",
+     "False",
+     "True",
+     "[True,False,True]"
+    ],
+    "a": 1,
+    "e": "2 > 7 بـ False، وواحدة False تكفي."
+   },
+   {
+    "q": "ناتج <code>or [False, 3 == 3, False]</code> إيه؟",
+    "o": [
+     "True",
+     "[True]",
+     "False",
+     "error"
+    ],
+    "a": 0,
+    "e": "or يكفيها True واحدة."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التاني: صحح الغلط",
+  "qs": [
+   {
+    "q": "طالب عايز ضعف العنصر اللي قبل الأخير، فكتب:<pre>double_second_last list = 2 * (last list - 1)</pre>المشكلة إيه؟",
+    "o": [
+     "لازم يكتب last list - 2",
+     "مفيش مشكلة",
+     "last مش بتشتغل على أرقام",
+     "بيطرح 1 من قيمة آخر عنصر؛ الصح 2 * last (init list)"
+    ],
+    "a": 3,
+    "e": "مع [10,20,30] هيطلّع 58 بدل 40."
+   },
+   {
+    "q": "طالب كتب:<pre>thin list = init tail list</pre>عشان يشيل أول وآخر عنصر. المشكلة إيه؟",
+    "o": [
+     "مفيش مشكلة",
+     "ناقص أقواس: init (tail list)",
+     "init بتشيل الأول مش الأخير",
+     "لازم tail init list"
+    ],
+    "a": 1,
+    "e": "من غير أقواس، init هتاخد tail و list كإنهم اتنين arguments."
+   },
+   {
+    "q": "طالب عايز العنصر الرابع، فكتب:<pre>fourth list = list !! 4</pre>رأيك؟",
+    "o": [
+     "غلط، الصح list !! 5",
+     "صح",
+     "غلط، الصح fourth !! list",
+     "غلط، الصح list !! 3"
+    ],
+    "a": 3,
+    "e": "العدّ من صفر، فالرابع رقمه 3."
+   },
+   {
+    "q": "طالب كتب <code>[1,2] : [3,4]</code> عشان يلزق الاتنين في بعض. الصح إيه؟",
+    "o": [
+     "[1,2] ++ [3,4]",
+     "[1,2] + [3,4]",
+     "[[1,2],[3,4]]",
+     "[1,2] !! [3,4]"
+    ],
+    "a": 0,
+    "e": ": بتركّب عنصر واحد، و ++ بتلزق اتنين lists."
+   },
+   {
+    "q": "طالب كتب:<pre>four_and_five list = elem [4,5] list</pre>المشكلة إيه؟",
+    "o": [
+     "مفيش مشكلة",
+     "elem بتدوّر على عنصر واحد؛ الصح elem 4 list && elem 5 list",
+     "لازم يكتب elem list [4,5]",
+     "elem مش بترجّع Bool"
+    ],
+    "a": 1,
+    "e": "كل رقم محتاج elem لوحده، وبينهم &&."
+   }
+  ]
+ },
+ {
+  "title": "الجزء التالت: اكتب الكود",
+  "qs": [
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>x_and_double x</code> ترجّع tuple فيها x وضعفه. مثال: <code>x_and_double 4</code> = <code>(4,8)</code>",
+    "sol": "x_and_double x = (x, 2 * x)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>middle</code> تاخد tuple من 3 عناصر وترجّع اللي في النص. مثال: <code>middle (1,2,3)</code> = <code>2</code>",
+    "sol": "middle (_, y, _) = y"
+   },
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>happy s</code> تضيف <code>&quot; :-)&quot;</code> لآخر الـ string. مثال: <code>happy &quot;hello&quot;</code> = <code>&quot;hello :-)&quot;</code>",
+    "sol": "happy s = s ++ \" :-)\""
+   },
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>thin list</code> تشيل أول وآخر عنصر. مثال: <code>thin [1,2,3,4]</code> = <code>[2,3]</code>",
+    "sol": "thin list = init (tail list)"
+   },
+   {
+    "code": true,
+    "q": "(تمرين المحاضرة) اكتب <code>split_at x list</code> ترجّع tuple: أول x عناصر، والباقي. مثال: <code>split_at 2 [1,2,3,4,5]</code> = <code>([1,2],[3,4,5])</code>",
+    "sol": "split_at x list = (take x list, drop x list)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>swap</code> تاخد tuple من عنصرين وتبدّل مكانهم. مثال: <code>swap (1,&quot;a&quot;)</code> = <code>(&quot;a&quot;,1)</code>",
+    "sol": "swap (a, b) = (b, a)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>sum_first_three</code> بالـ pattern matching، تجمع أول 3 عناصر. مثال: <code>sum_first_three [1,2,3,9]</code> = <code>6</code>",
+    "sol": "sum_first_three (x:y:z:_) = x + y + z"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>first_and_last list</code> ترجّع tuple فيها أول وآخر عنصر. مثال: <code>first_and_last [4,5,6]</code> = <code>(4,6)</code>",
+    "sol": "first_and_last list = (head list, last list)"
+   },
+   {
+    "code": true,
+    "q": "اكتب <code>is_palindrome s</code> ترجّع True لو الكلمة بتتقري زي ما هي من الناحيتين. مثال: <code>is_palindrome &quot;level&quot;</code> = <code>True</code>",
+    "sol": "is_palindrome s = s == reverse s"
+   }
+  ]
+ }
+];
+const KEY = "haskell-l5-quiz-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">سؤال ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="font-family:monospace;direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">اظهر الحل</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>حليتها صح؟</span><button class="btn g" data-s="1">✓ أيوه</button><button class="btn r" data-s="0">✗ لأ</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ إجابة صح! " : `✗ إجابة غلط. الصح هو <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ عاش! حليتها صح." : "✗ ولا يهمك، راجع الحل وجرب تكتبه تاني من غير ما تبص.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  فاضل ${total-answered}`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>خلصت كل الأسئلة 🎉</div><b>${right} من ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"ممتاز! انت فاهم map و filter كويس.":pct>=50?"كويس، راجع الأسئلة اللي باللون الأحمر وحلها تاني.":"ارجع اتفرج على الفيديو تاني، وبعدين جرب الأسئلة من الأول."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("هتمسح كل إجاباتك وتبدأ من الأول؟")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
