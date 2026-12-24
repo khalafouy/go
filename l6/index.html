@@ -358,9 +358,9 @@ const SECTIONS = [
    {
     "q": "طالب عايز 10 نسخ من x وكتب:<pre>ten_of x = take 10 repeat x</pre>المشكلة إيه؟",
     "o": [
-     "ناقص أقواس: take 10 (repeat x)",
-     "الصح repeat (take 10 x)",
-     "الصح take x (repeat 10)",
+     "ناقص أقواس: ⁦take 10 (repeat x)⁩",
+     "الصح ⁦repeat (take 10 x)⁩",
+     "الصح ⁦take x (repeat 10)⁩",
      "مفيش مشكلة"
     ],
     "a": 0,
@@ -372,13 +372,13 @@ const SECTIONS = [
      "error لأن elem مش بتشتغل مع الحروف",
      "مفيش مشكلة",
      "بتشيل الحروف السمول",
-     "بتشيل المسافات كمان؛ الصح not (c `elem` ['A'..'Z'])"
+     "بتشيل المسافات كمان؛ الصح ⁦not (c `elem` ['A'..'Z'])⁩"
     ],
     "a": 3,
     "e": "الشرط ده بيسيب السمول بس، فأي حاجة تانية بتتشال."
    },
    {
-    "q": "طالب عايز عوامل n وكتب:<pre>factors n = [x | x &lt;- [1..n], x `mod` n == 0]</pre>ناتج <code>factors 6</code> إيه؟ بالكود ده",
+    "q": "طالب عايز عوامل n وكتب:<pre>factors n = [x | x &lt;- [1..n], x `mod` n == 0]</pre>بالكود ده، ناتج <code>factors 6</code> إيه؟",
     "o": [
      "error",
      "[1,2,3,6]",
@@ -389,7 +389,7 @@ const SECTIONS = [
     "e": "عكس الترتيب. الصح n `mod` x == 0."
    },
    {
-    "q": "طالب عايز مجموع أطوال كل الـ lists وكتب:<pre>total_length xxs = length xxs</pre>ناتج <code>total_length [[1,2,3],[4],[5,6]]</code> إيه؟ بالكود ده",
+    "q": "طالب عايز مجموع أطوال كل الـ lists وكتب:<pre>total_length xxs = length xxs</pre>بالكود ده، ناتج <code>total_length [[1,2,3],[4],[5,6]]</code> إيه؟",
     "o": [
      "[3,1,2]",
      "3",
