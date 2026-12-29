@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2601 Lecture 2: Class Diagrams</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2601 Lecture 2 – Class Diagrams</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In Part 2, draw or write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2601 Software Development and Management · Lecture 2 · Class Diagrams</footer>
+
+<script>
+const T='#eef0ff';
+const cb=(x,y,l,w=100,k='#a78bfa',ab)=>`<rect x="${x-w/2}" y="${y-(ab?26:20)}" width="${w}" height="${ab?52:40}" fill="#22274d" stroke="${k}" stroke-width="2"/>`+(ab?`<text x="${x}" y="${y-6}" text-anchor="middle" fill="#fbbf24" font-size="12">{abstract}</text>`:'')+`<text x="${x}" y="${y+(ab?14:5)}" text-anchor="middle" fill="${T}" font-size="15">${l}</text>`;
+const ln=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${T}" stroke-width="2"/>`;
+const da=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${T}" stroke-width="2" stroke-dasharray="6 5"/>`;
+const gn=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${T}" stroke-width="2" marker-end="url(#tr)"/>`;
+const nv=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${T}" stroke-width="2" marker-end="url(#op)"/>`;
+const dm=(x,y,s,f)=>`<path d="M${x} ${y}l${11*s} -7l${11*s} 7l${-11*s} 7Z" fill="${f?T:'#191d3a'}" stroke="${T}" stroke-width="2"/>`;
+const tx=(x,y,l,k='#34d399')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${k}" font-size="16">${l}</text>`;
+const svg=(w,h,s)=>`<svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${w*1.25}px;margin:12px auto" role="img"><defs><marker id="op" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="${T}" stroke-width="1.8"/></marker><marker id="tr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#191d3a" stroke="${T}" stroke-width="1.3"/></marker></defs>${s}</svg>`;
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+{title:"Part 1: Multiple choice", qs:[
+ {q:"In UML, <b><u>annaMiller:Professor</u></b> (underlined) is written at the top of a box. What is it?",o:["a subclass of Professor","an object of the class Professor","an abstract class","an association called annaMiller"],a:1,e:"Underlined name:Class is the notation for an object, an instance of the class."},
+ {q:"A class has the attribute <b># salary: int</b>. Who can access it?",o:["everybody","only the class itself","the class itself and its subclasses","nobody, it is read-only"],a:2,e:"# is protected. + is public, - is private, ~ is package."},
+ {q:"In a class box, the attribute <b>- <u>counter: int</u></b> is underlined. What does that mean?",o:["It is private","It is static: one value shared by the whole class","It is calculated from other attributes","It can never change"],a:1,e:"Underlined means static (a class variable). The minus sign is what makes it private."},
+ {q:"Which class-box line matches this Java code?<br><code>public static int getCount()</code>",o:["- getCount(): int","+ getCount(): int, not underlined","+ getCount(): int, underlined","# getCount(): int, underlined"],a:2,e:"public is +, and static is shown by underlining."},
+ {q:"Which statement matches this diagram?"+svg(420,70,cb(80,35,"Doctor")+cb(340,35,"Patient")+ln(130,35,290,35)+tx(145,25,"1")+tx(278,30,"*")),o:["Each patient has exactly one doctor; a doctor can have any number of patients","Each doctor has exactly one patient; a patient can have any number of doctors","Every doctor must have at least one patient","A patient can have no doctor"],a:0,e:"Read the number at the far end. From Patient, look across: 1 doctor. From Doctor, look across: *, which includes zero."},
+ {q:"How do you write \"at least one\" as a multiplicity?",o:["0..1","*","1","1..*"],a:3,e:"1..* means one or more. * on its own also allows zero."},
+ {q:"What does this diagram say about navigability?"+svg(420,70,cb(80,35,"A")+cb(340,35,"B")+nv(130,35,290,35)+`<path d="M145 27l16 16M161 27l-16 16" stroke="#f87171" stroke-width="3"/>`),o:["A inherits from B","A can reach B, but B cannot reach A","B can reach A, but A cannot reach B","Both can reach each other"],a:1,e:"The open arrow head at B means A can navigate to B. The cross at A means B cannot navigate to A."},
+ {q:"A parcel is delivered <b>either</b> to a home <b>or</b> to a locker, never to both. What do you add between the two associations?",o:["an association class","{abstract}","{xor}","a solid diamond"],a:2,e:"The xor constraint: an object is linked to one or the other, but not both."},
+ {q:"Students enrol in many modules, and each module has many students. For each enrolment we store a <b>grade</b>. Where does the grade belong?",o:["in Student","in Module","in an association class on the line between them","in a superclass of Student and Module"],a:2,e:"The association is many to many, and the grade belongs to the student-module pair."},
+ {q:"In this diagram, which statement is true?"+svg(420,150,cb(80,35,"Member")+cb(340,35,"Gym")+ln(130,35,290,35)+tx(142,25,"*")+tx(278,30,"*")+da(210,35,210,95)+cb(210,115,"Contract",110,'#fbbf24')),o:["One member can have two contracts with the same gym","One member can have contracts with several different gyms","A contract belongs to several members","Each gym has exactly one member"],a:1,e:"The association class gives one contract per member-gym pair, so several gyms means several contracts, but only one with each gym."},
+ {q:"An order consists of order lines. If the order is deleted, its order lines are deleted too, and a line belongs to exactly one order. Which model is right?",o:["solid diamond at Order","hollow diamond at Order","solid diamond at OrderLine","hollow triangle at Order"],a:0,e:"The part dies with the whole, so it is composition, and the diamond is always at the whole."},
+ {q:"Which multiplicity is <b>impossible</b> next to a solid (composition) diamond?",o:["1","0..1","*"],a:2,e:"A part can be contained in at most one composite object at a time."},
+ {q:"A song can be in several playlists. If a playlist is deleted, the songs stay. Which relationship is Playlist to Song?",o:["composition","shared aggregation","generalisation","xor"],a:1,e:"The part can be shared and survives on its own: a hollow diamond at Playlist."},
+ {q:"Look at the diagram. Which statement is true?"+svg(420,180,cb(210,35,"Vehicle",110)+cb(110,145,"Car")+cb(310,145,"Truck")+gn(125,125,185,57)+gn(295,125,235,57)),o:["No Vehicle objects can exist","A Vehicle object can exist, because Vehicle is not marked abstract","Vehicle inherits from Car and Truck","Every Car is also a Truck"],a:1,e:"Having subclasses does not make a class abstract. It must be marked {abstract} or have its name in italics."},
+ {q:"Which statement about generalisation is correct?",o:["The triangle points to the subclass","A subclass cannot add its own attributes","It is transitive: if C is a B, and B is an A, then C is an A","A subclass can never change how an inherited method works"],a:2,e:"The triangle points to the superclass. A subclass can add attributes and override methods."},
+ {q:"What does a <b>dashed</b> line with a hollow triangle mean?",o:["a class extends another class","a class implements an interface","a class is part of another class","an association class"],a:1,e:"Solid line with a hollow triangle: extends. Dashed line with a hollow triangle: implements."},
+ {q:"\"Each faculty is led by a dean, who is an employee.\" The dean has no extra attributes. What is the simplest good model?",o:["a new class Dean","a role name +dean on an association between Employee and Faculty","an association class Dean","an attribute dean in every Employee"],a:1,e:"Dean is just the role an employee plays in the association leads."}
+]},
+{title:"Part 2: Draw or write your answer", qs:[
+ {code:true,q:"Draw a class diagram: a restaurant has at least one kitchen, and a kitchen cannot exist without its restaurant. Waiters take orders: each order is taken by exactly one waiter, and a waiter can take any number of orders.",sol:"Restaurant (solid diamond) 1 ---- 1..* Kitchen\n\nWaiter 1 ---- takes ---- * Order"},
+ {code:true,q:"LocalBank Pro: a customer has an id and a name, and owns accounts. Nobody opens just an \"account\": it is always a savings account (with an interest rate) or a current account (with an overdraft limit). Every account has an id and a balance. Money can be deposited into and withdrawn from any account, but the withdrawal rules depend on the type. Assume each account has exactly one owner. List the classes with their attributes and operations, then the relationships.",sol:"Customer\n  customerId: String, name: String\n  addAccount(), getAccounts()\n\nAccount {abstract}\n  accountId: String, balance: double\n  deposit()\n  withdraw() {abstract}\n\nSavingsAccount\n  interestRate: double\n  withdraw()\n\nCurrentAccount\n  overdraftLimit: double\n  withdraw()\n\nRelationships:\n  Customer 1 ---- * Account\n  SavingsAccount --(hollow triangle)--> Account\n  CurrentAccount --(hollow triangle)--> Account\n\nThis is one good design, not the only one."},
+ {code:true,q:"In your own words: what two questions help you choose between a hollow and a solid diamond?",sol:"1. If I delete the whole, does the part die with it?\n   Yes: solid (composition). No: hollow (shared aggregation).\n\n2. Can one part belong to several wholes at the same time?\n   Yes: it must be hollow."}
+]}
+];
+const KEY = "cs2601-l2-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand class diagrams well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
