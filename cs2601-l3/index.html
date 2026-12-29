@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions – CS2601 Lecture 3: Sequence Diagrams</title>
+<script>
+  // ⬇️ Leave empty "" to show this interactive quiz page.
+  // Put a link here to make the QR code redirect students to that link instead.
+  var TARGET = "";
+  if (TARGET) { window.location.replace(TARGET); }
+</script>
+<style>
+  :root{--bg:#0f1226;--panel:#191d3a;--panel2:#22274d;--text:#eef0ff;--muted:#9aa0c8;--purple:#a78bfa;--yellow:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,18,38,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--panel2);padding:12px 16px}
+  .hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.15rem;margin:0;flex:1;min-width:200px}
+  @media (max-width:600px){h1{font-size:.95rem;min-width:100%} header{padding:8px 12px} .btn.ghost{padding:4px 10px;font-size:.85rem}}
+  .score{font-weight:700;color:var(--yellow);white-space:nowrap}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;width:100%;max-width:860px;margin:8px auto 0}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .intro{color:var(--muted);font-size:.95rem}
+  h2{font-size:1.1rem;color:var(--purple);margin:28px 0 10px;border-bottom:1px solid var(--panel2);padding-bottom:6px}
+  .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .2s}
+  .q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+  .qn{color:var(--muted);font-size:.85rem}
+  .qt{font-weight:700;margin:4px 0 10px}
+  code,pre{font-family:Consolas,"JetBrains Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--yellow);font-size:.92em}
+  pre{background:#0a0c1a;border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;margin:8px 0;color:var(--text);font-size:.92rem}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--purple)}
+  .opt:disabled{cursor:default}
+  .opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;color:var(--muted)}
+  .opt.correct{border-color:var(--green);background:rgba(52,211,153,.15)} .opt.correct .l{background:var(--green);color:var(--bg)}
+  .opt.picked-wrong{border-color:var(--red);background:rgba(248,113,113,.15)} .opt.picked-wrong .l{background:var(--red);color:var(--bg)}
+  .opt.dim{opacity:.5}
+  .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95rem}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(52,211,153,.12);color:#b8f5dc} .fb.no{background:rgba(248,113,113,.12);color:#fcd2d2}
+  .btn{background:var(--purple);color:var(--bg);border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--panel2)}
+  .btn.g{background:var(--green)} .btn.r{background:var(--red)}
+  .sol{display:none;margin-top:10px} .sol.show{display:block}
+  .self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .self span{color:var(--muted);font-size:.9rem}
+  .final{background:var(--panel);border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+  .final b{color:var(--yellow);font-size:1.4rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <h1>Practice Questions: CS2601 Lecture 3 – Sequence Diagrams</h1>
+    <div class="score" id="score">0 / 0</div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <p class="intro">Answer each question and you will see right away whether you are right, with an explanation. In Part 2, draw or write your answer on paper, then press "Show solution" and mark yourself.</p>
+  <div id="quiz"></div>
+  <div class="final" id="final"></div>
+</main>
+<footer>CS2601 Software Development and Management · Lecture 3 · Sequence Diagrams</footer>
+
+<script>
+const T='#eef0ff';
+const sd=(H,M,h,F=[])=>{const w=460,g=(w-80)/(H.length-1||1),X=i=>40+i*g;let s='';H.forEach((n,i)=>{const bw=Math.max(56,n.length*9+22);s+=`<path d="M${X(i)} 45V${h}" stroke="#9aa0c8" stroke-width="1.6" stroke-dasharray="6 5"/><rect x="${X(i)-bw/2}" y="12" width="${bw}" height="33" fill="#22274d" stroke="#a78bfa" stroke-width="2"/><text x="${X(i)}" y="34" text-anchor="middle" fill="${T}" font-size="15" font-weight="700">:${n}</text>`});F.forEach(([op,a,b,dv=[],p=0])=>{const tw=op.length*8.5+16;s+=`<rect x="${6+p}" y="${a}" width="${w-12-2*p}" height="${b-a}" fill="none" stroke="#fbbf24" stroke-width="2"/><path d="M${6+p} ${a}h${tw+8}v10l-8 9h-${tw}Z" fill="#fbbf24"/><text x="${12+p}" y="${a+14}" fill="#0f1226" font-size="13" font-weight="700" font-family="monospace">${op}</text>`;dv.forEach(y=>s+=`<path d="M6 ${y}H${w-6}" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="8 6"/>`)});M.forEach(([l,a,b,y,k])=>{s+=`<path d="M${X(a)} ${y}H${X(b)}" stroke="${T}" stroke-width="2.2" marker-end="url(#${k=='s'?'fl':'op'})"/><text x="${(X(a)+X(b))/2}" y="${y-6}" text-anchor="middle" fill="#fbbf24" font-size="16" font-weight="700">${l}</text>`});return `<svg viewBox="0 0 ${w} ${h+6}" style="display:block;width:100%;max-width:${w*1.2}px;margin:12px auto" role="img"><defs><marker id="op" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="${T}" stroke-width="1.8"/></marker><marker id="fl" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L11 6L1 11Z" fill="${T}"/></marker></defs>${s}</svg>`};
+// type: "mcq" = auto-checked, "code" = show solution + self check
+const SECTIONS = [
+{title:"Part 1: Multiple choice", qs:[
+ {q:"In a sequence diagram, what does the vertical direction show?",o:["The importance of each object", "Time, running from top to bottom", "The classes in the system", "The number of messages"],a:1,e:"Vertical is time, and it only runs down. Horizontal is just who takes part."},
+ {q:"The Account lifeline is drawn to the <b>left</b> of the User lifeline. What does this tell you?",o:["Account acts first", "Account is a superclass of User", "Nothing about the order of messages", "Account is created before User"],a:2,e:"Left to right has no time meaning. You can swap lifelines freely."},
+ {q:"A lifeline head shows <b>:Account</b>. What is it?",o:["The class Account itself", "An anonymous object of the class Account", "An object called Account with no class", "A package"],a:1,e:"The syntax is objectName : ClassName. With no name before the colon, the object is anonymous."},
+ {q:"What does the thin rectangle on a lifeline mean?",o:["The object is busy: running code or waiting for a call to return", "The object has been deleted", "The object is locked for ever", "The message was lost"],a:0,e:"It is the activation bar, also called the execution specification."},
+ {q:"Which message is this?"+sd(['App','Bank'],[['getBalance()',0,1,75,'s']],110),o:["asynchronous", "response", "synchronous", "create"],a:2,e:"A solid line with a filled arrowhead is a synchronous call: the sender waits."},
+ {q:"The app sends a push notification and carries on straight away without waiting. Which arrow do you draw?",o:["solid line, filled head", "solid line, open head", "dashed line, open head", "a line ending in a big cross"],a:1,e:"Asynchronous: solid line, open head. The sender does not wait."},
+ {q:"Which statement about the response message is true?",o:["You must always draw it", "It is a solid line", "It can be left out when it is obvious", "It creates a new object"],a:2,e:"The response is dashed, and you may omit it when its content and position are obvious."},
+ {q:"A dashed arrow labelled «new» points straight at a lifeline's head. What happens?",o:["The object is destroyed", "The object is created at that moment", "The message is lost", "The object waits"],a:1,e:"A create message points to the head, and the head sits lower down because the object did not exist before."},
+ {q:"An arrow starts from a black dot and arrives at :UserApp. What is it?",o:["a lost message", "a found message", "a self call", "a destroy message"],a:1,e:"Found: the sender is unknown or not relevant. Lost is the opposite: the receiver is unknown."},
+ {q:"Which trace is possible?"+sd(['A','B','C','D'],[['a',0,1,75],['b',2,3,110],['c',1,2,145]],175),o:["c → a → b", "b → a → c", "a → c → b", "b → c → a"],a:1,e:"Lifeline B: a before c. Lifeline C: b before c. So c must be last, and a and b can go in either order."},
+ {q:"Which trace is possible?"+sd(['A','B','C','D','E'],[['a',0,1,75],['b',1,2,108],['c',3,4,141],['d',2,3,174]],204),o:["b → a → c → d", "a → b → d → c", "a → c → b → d", "d → c → a → b"],a:2,e:"Lifeline B: a before b. Lifeline C: b before d. Lifeline D: c before d. Only a, c, b, d respects all three."},
+ {q:"Money moves only if the balance is enough. Otherwise the user sees \"insufficient funds\". Which fragment?",o:["opt", "alt", "par", "loop"],a:1,e:"There is something to do in both cases, so it is if / else: alt."},
+ {q:"If the customer ticked \"email me\", send an email. If not, do nothing. Which fragment?",o:["alt", "break", "opt", "strict"],a:2,e:"An if with no else: opt."},
+ {q:"How many parts of an <b>alt</b> fragment run in one execution?",o:["All of them, in parallel", "At most one, chosen by the guards", "All of them, top to bottom", "Exactly two"],a:1,e:"The guards must not overlap, so never more than one runs. With an [else], exactly one runs."},
+ {q:"What does <code>loop(3)</code> mean?",o:["up to 3 times", "at least 3 times", "exactly 3 times", "every 3 seconds"],a:2,e:"loop(3) is short for loop(3,3)."},
+ {q:"Which trace is possible?"+sd(['A','B','C'],[['a',0,1,95],['b',1,2,125],['c',1,2,170]],200,[['loop(2,2)',62,142]]),o:["a → b → c", "a → b → a → b → c", "a → a → b → b → c", "a → b → c → a → b → c"],a:1,e:"Two full rounds of a then b, and only then c. On lifeline B, b of round one is sent before a of round two arrives."},
+ {q:"A <b>break</b> fragment's guard is true. What happens?",o:["Its content runs, then the rest of the surrounding fragment runs too", "Its content is skipped", "Its content runs, then the rest of the surrounding fragment is skipped", "The whole system stops"],a:2,e:"That is the difference from opt: after a break, you leave the surrounding fragment."},
+ {q:"Which trace is possible?"+sd(['A','B','C','D'],[['a',0,1,98],['b',2,3,150]],185,[['strict',62,168,[115]]]),o:["b → a", "a → b", "both of them", "neither of them"],a:1,e:"strict: the upper part finishes on every lifeline before the lower part starts. With seq, both would be possible, because a and b share no lifeline."},
+ {q:"Which trace is possible?"+sd(['A','B','C'],[['a',0,1,98],['b',1,2,130],['c',1,2,175]],205,[['par',62,190,[145]]]),o:["b → a → c", "c → b → a", "a → c → b", "b → c → a"],a:2,e:"In par, the parts can overlap, but inside each part the order holds: a before b. c can go anywhere."},
+ {q:"Which trace is possible?"+sd(['A','B','C'],[['a',0,1,115],['b',1,2,145],['c',1,2,195]],225,[['par',58,212,[165]],['critical',78,157,[],10]]),o:["a → c → b", "c → a → b", "b → a → c", "b → c → a"],a:1,e:"critical keeps a and b together, so c cannot jump in between. And a comes before b, because they share lifeline B."}
+]},
+{title:"Part 2: Draw or write your answer", qs:[
+ {code:true,q:"Find <b>all</b> the possible traces of this diagram. Write the pairs first."+sd(['A','B','C','D','E'],[['a',0,1,75],['b',2,3,108],['c',3,4,141],['d',0,1,174]],204),sol:"Pairs:\n  lifelines A and B: a before d\n  lifeline D: b before c\n\nSix traces:\n  a b c d\n  a b d c\n  a d b c\n  b a c d\n  b a d c\n  b c a d"},
+ {code:true,q:"Draw a sequence diagram: the user asks the app to withdraw money. The app asks the bank for the balance. If the balance is enough, the bank pays out, and if the user wants a receipt, it is printed. Otherwise, the user sees an error.",sol:"Lifelines: User, :App, :Bank\n\nUser -> App: withdraw(amount)        (filled head)\nApp -> Bank: getBalance()            (filled head)\nBank --> App: balance                (dashed)\n\nalt [balance >= amount]\n    App -> Bank: payOut(amount)      (filled head)\n    Bank --> App: ok                 (dashed)\n    App --> User: take your money    (dashed)\n    opt [wants receipt]\n        App -> App: printReceipt()\n[else]\n    App --> User: insufficient funds (dashed)\n\nOther designs are fine if the balance check comes before the money moves."},
+ {code:true,q:"In your own words: what is the difference between seq and strict?",sol:"seq (the default): only events on the same lifeline are ordered.\nMessages that share no lifeline can happen in either order.\n\nstrict: the upper part must finish on every lifeline\nbefore the lower part starts."}
+]}
+];
+const KEY = "cs2601-l3-quiz-en-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L = ["A","B","C","D"];
+const isAr = s => /[؀-ۿ]/.test(s);
+let total = 0; const all = [];
+
+function build(){
+  const root = document.getElementById("quiz"); root.innerHTML = ""; let n = 0;
+  SECTIONS.forEach(sec => {
+    const h = document.createElement("h2"); h.textContent = sec.title; root.appendChild(h);
+    sec.qs.forEach(q => {
+      n++; const id = "q"+n; all.push({id,q});
+      const d = document.createElement("div"); d.className = "q"; d.id = id;
+      let html = `<div class="qn">Question ${n}</div><div class="qt">${q.q}</div>`;
+      if (!q.code){
+        html += `<div class="opts">` + q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${L[i]}</span><span ${isAr(o)?'':'style="direction:ltr;unicode-bidi:isolate"'}>${esc(o)}</span></button>`).join("") + `</div>`;
+        html += `<div class="fb"></div>`;
+        if (q.sol) html += `<div class="sol"><pre>${esc(q.sol)}</pre></div>`;
+      } else {
+        html += `<button class="btn showsol">Show solution</button><div class="sol"><pre>${esc(q.sol)}</pre><div class="self"><span>Did you get it right?</span><button class="btn g" data-s="1">✓ Yes</button><button class="btn r" data-s="0">✗ No</button></div></div><div class="fb"></div>`;
+      }
+      d.innerHTML = html; root.appendChild(d);
+      if (!q.code){
+        d.querySelectorAll(".opt").forEach(b => b.onclick = () => { state[id] = +b.dataset.i; save(); render(); });
+      } else {
+        d.querySelector(".showsol").onclick = () => { state[id+"_open"] = 1; save(); render(); };
+        d.querySelectorAll(".self .btn").forEach(b => b.onclick = () => { state[id] = b.dataset.s === "1" ? "ok" : "no"; save(); render(); });
+      }
+    });
+  });
+  total = n;
+}
+
+function render(){
+  let answered = 0, right = 0;
+  all.forEach(({id,q}) => {
+    const d = document.getElementById(id); const fb = d.querySelector(".fb"); const sol = d.querySelector(".sol");
+    d.classList.remove("right","wrong"); fb.className = "fb"; fb.innerHTML = "";
+    if (!q.code){
+      const pick = state[id];
+      d.querySelectorAll(".opt").forEach((b,i) => {
+        b.className = "opt"; b.disabled = pick !== undefined;
+        if (pick === undefined) return;
+        if (i === q.a) b.classList.add("correct");
+        else if (i === pick) b.classList.add("picked-wrong");
+        else b.classList.add("dim");
+      });
+      if (sol) sol.classList.toggle("show", pick !== undefined);
+      if (pick !== undefined){
+        answered++; const ok = pick === q.a; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "✓ Correct! " : `✗ Not quite. The correct answer is <b>${L[q.a]}</b>. `) + (q.e || "");
+      }
+    } else {
+      const open = !!state[id+"_open"];
+      sol.classList.toggle("show", open);
+      d.querySelector(".showsol").style.display = open ? "none" : "";
+      if (state[id]){
+        answered++; const ok = state[id] === "ok"; if (ok) right++;
+        d.classList.add(ok ? "right" : "wrong");
+        fb.classList.add("show", ok ? "ok" : "no");
+        fb.textContent = ok ? "✓ Well done!" : "✗ No problem. Review the solution, then try writing it again without looking.";
+      }
+    }
+  });
+  document.getElementById("score").textContent = `${right} / ${answered}  ·  ${total-answered} left`;
+  document.getElementById("prog").style.width = (answered/total*100)+"%";
+  const f = document.getElementById("final");
+  if (answered === total){
+    const pct = Math.round(right/total*100);
+    f.style.display = "block";
+    f.innerHTML = `<div>You finished all the questions 🎉</div><b>${right} of ${total} (${pct}%)</b><div style="color:var(--muted);margin-top:6px">${pct>=80?"Excellent! You understand sequence diagrams well.":pct>=50?"Good. Review the questions in red and try them again.":"Watch the video again, then try the questions from the start."}</div>`;
+  } else f.style.display = "none";
+}
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear all your answers and start over?")) { state = {}; save(); render(); window.scrollTo(0,0); } };
+build(); render();
+</script>
+</body>
+</html>
