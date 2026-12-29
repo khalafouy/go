@@ -33,3 +33,4 @@ Each lecture's quiz lives in its own folder inside `CS2605 Networks and Operatin
 
 - `https://khalafouy.github.io/go/cs2601-l1/` → Lecture 1 (Use Case Diagrams) interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/cs2601-l2/` → Lecture 2 (Class Diagrams) interactive practice questions (TARGET empty = show the quiz page itself)
+- `https://khalafouy.github.io/go/cs2601-l4/` → Lecture 4 (State Machine Diagrams) interactive practice questions (TARGET empty = show the quiz page itself)
