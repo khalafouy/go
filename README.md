@@ -28,3 +28,7 @@ Each lecture's quiz lives in its own folder inside `CS2605 Networks and Operatin
 - `https://khalafouy.github.io/go/CS2605%20Networks%20and%20Operating%20Systems/lecture6/` → Lecture 6 (Operating Systems I) interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/CS2605%20Networks%20and%20Operating%20Systems/lecture8/` → Lecture 8 (Network Layer) interactive practice questions (TARGET empty = show the quiz page itself)
 - `https://khalafouy.github.io/go/CS2605%20Networks%20and%20Operating%20Systems/lecture9/` → Lecture 9 (Security) interactive practice questions (TARGET empty = show the quiz page itself)
+
+## CS2601 Software Development and Management
+
+- `https://khalafouy.github.io/go/cs2601-l1/` → Lecture 1 (Use Case Diagrams) interactive practice questions (TARGET empty = show the quiz page itself)
